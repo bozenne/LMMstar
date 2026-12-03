@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Jun  7 2021 (14:57) 
 ## Version: 
-## Last-Updated: okt 19 2026 (11:33) 
+## Last-Updated: dec  2 2026 (13:36) 
 ##           By: Brice Ozenne
-##     Update #: 278
+##     Update #: 281
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -159,7 +159,7 @@ model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.ind
         if(is.null(newdata) && (is.null(formula$index.na) || na.rm)){
             out <- formula$data
             index.na <- formula$index.na
-            index.data <- formula$design[c("index.cluster","index.clusterTime","index.clusterStrata")]
+            index.data <- formula$design[c("index.cluster","index.time","index.clusterStrata")]
         }else{ ## new data or obtain model frame without removing the row with missing values
             
             if(is.null(newdata)){
@@ -201,7 +201,7 @@ model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.ind
         
         ## *** reorder data by cluster and time
         newdata.index.cluster <- attr(design$index.cluster,"vectorwise")
-        newdata.index.time <- attr(design$index.clusterTime,"vectorwise")                    
+        newdata.index.time <- attr(design$index.time,"vectorwise")                    
         vec.reorder <- order(newdata.index.cluster, newdata.index.time)
         if(is.null(newdata)){
             newdata <- formula$data[vec.reorder,,drop=FALSE]
@@ -236,7 +236,7 @@ model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.ind
     ## ** add missing row (NA outcome)
     if(type == "extended"){
 
-        n.clusterTime <- lengths(index.data$index.clusterTime)
+        n.clusterTime <- lengths(index.data$index.time)
         incomplete.cluster <- which(n.clusterTime!=n.time)
 
         if(length(incomplete.cluster)>0){

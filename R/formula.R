@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:53) 
 ## Version: 
-## Last-Updated: okt 16 2026 (14:14) 
+## Last-Updated: dec  3 2026 (15:12) 
 ##           By: Brice Ozenne
-##     Update #: 330
+##     Update #: 343
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -19,30 +19,37 @@
 ##' @export
 formula.lmm <- function(x, effects = "mean", simplify = TRUE, ...){
 
+    ls.formula <- x$design$structure$formula
+
     ## ** normalize user imput
+
+    ## *** dots
     dots <- list(...)
     if(length(dots)>0){
         stop("Unknown argument(s) \'",paste(names(dots),collapse="\' \'"),"\'. \n")
     }
 
+    ## *** effects
+    valid.effects <- c("mean",names(ls.formula)[which(lengths(ls.formula)>0)])
     if(identical(effects,"all")){
-        effects <- c("mean",names(x$design$vcov$formula)[sapply(x$design$vcov$formula,is.null)==FALSE])
+        effects <- valid.effects
+    }else{
+        effects <- match.arg(effects, valid.effects, several.ok = TRUE)
     }
-    effects <- match.arg(effects, c("mean","variance","correlation","correlation.cross"), several.ok = TRUE)
-
+    
     ## ** extract formula
     out <- list()
     if("mean" %in% effects){
-        out$mean <- formula(attr(x$design$mean,"terms"))
+        out$mean <- attr(x$design$mean,"formula")
     }
     if("variance" %in% effects){
-        out$variance <- x$design$vcov$formula$variance
+        out$variance <- ls.formula$variance
     }
     if("correlation" %in% effects){
-        out$correlation <- x$design$vcov$formula$correlation
+        out$correlation <- ls.formula$correlation
     }
     if("correlation.cross" %in% effects){
-        out$correlation.cross <- x$design$vcov$formula$correlation.cross
+        out$correlation.cross <- ls.formula$correlation.cross
     }
 
     ## ** export

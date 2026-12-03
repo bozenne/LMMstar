@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 18 2021 (10:32) 
 ## Version: 
-## Last-Updated: okt 16 2026 (14:41) 
+## Last-Updated: dec  2 2026 (14:19) 
 ##           By: Brice Ozenne
-##     Update #: 21
+##     Update #: 32
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -30,25 +30,23 @@
 ##' @export
 levels.lmm <- function(x){
 
-    x.formula <- formula(x, effects = "mean")
-    
-    data.X <- x$data[all.vars(stats::delete.response(x.formula))]
-    C <- lapply(data.X, function(iCol){
+    ## ** deal with special case where there is no covariate or there are all numeric
+    out <- list(xfactor = x$xfactor$mean, contrast = NULL, reference = NULL)
+    if(is.null(out$xfactor)){
+        return(out)
+    }
+
+    ## ** find names of the variable(s) influencing the mean structure
+    x.param <- stats::model.tables(x, effects = "param")
+    name.X <- unique(unlist(x.param[x.param$type=="mu","variable"]))
+    if(any(x.param$reference)){
+        out$reference <- x.param[which(x.param$reference),"level"][[1]]
+    }
+    ## ** generate the contrast matrix
+    out$contrast <- lapply(x$data[name.X], function(iCol){
         if(inherits(iCol,"factor")){stats::contrasts(iCol)}else if(inherits(iCol,"character")){stats::contrasts(as.factor(iCol))}
     })
-    if(length(C)>0){
-        C <- C[!unlist(lapply(C, is.null))]
-        if(length(C)>0 && "(Intercept)" %in% x$design$param$name){
-            ref.level <- unlist(lapply(names(C), function(iC){
-                stats::setNames(rownames(C[[iC]])[1],iC)
-            }))  
-        }else{
-            ref.level <- NULL
-        }
-    }else{
-        ref.level <- NULL
-    }
-    return(list(all = C, reference = ref.level))
+    return(out)
 }
 
 ##----------------------------------------------------------------------

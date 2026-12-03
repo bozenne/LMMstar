@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Apr 25 2021 (11:22) 
 ## Version: 
-## Last-Updated: okt 15 2026 (14:40) 
+## Last-Updated: dec  3 2026 (18:21) 
 ##           By: Brice Ozenne
-##     Update #: 898
+##     Update #: 913
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -213,6 +213,7 @@ reparametrize <- function(p, type, level, sigma, k.x, k.y,
                 })
             }
         }
+
         out <- transformFCT.sigma(p = p, out = out,
                                   index = index.sigma,
                                   level = level.sigma, type = "sigma",

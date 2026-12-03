@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:40) 
 ## Version: 
-## Last-Updated: okt 19 2026 (11:32) 
+## Last-Updated: dec  2 2026 (13:37) 
 ##           By: Brice Ozenne
-##     Update #: 1556
+##     Update #: 1557
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -402,7 +402,7 @@ residuals.lmm <- function(object, type = "response", variable = NULL, at = NULL,
     }
     precompute.XX <- design$precompute.XX
     index.cluster <- attr(design$index.cluster,"vectorwise")
-    index.time <- attr(design$index.clusterTime,"vectorwise")
+    index.time <- attr(design$index.time,"vectorwise")
     pattern <- as.character(design$vcov$pattern)
     n.pattern <-  NROW(design$vcov$Upattern)
 

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep  8 2021 (17:56) 
 ## Version: 
-## Last-Updated: okt 16 2026 (09:42) 
+## Last-Updated: dec  2 2026 (13:36) 
 ##           By: Brice Ozenne
-##     Update #: 2613
+##     Update #: 2639
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -24,6 +24,16 @@
 ##' @param structure [structure]
 ##' @param data [data.frame] dataset
 ##' @param indexData pre-computed quantity
+##'
+##' @details structure$param is a table containing \itemize{
+##' \item name: parameter name (unique)
+##' \item type: type of parameter (sigma, k, rho)
+##' \item term: suffix used after the type of parameter
+##' \item order: strata (named order for compatibility with the mean parameters)
+##' \item constraint: is the parameter fixed to a pre-defined values?
+##' \item variable: sigma, k.x, k.y parameters relative the current parameters
+##' \item level: code of the linear predictor
+##' }
 ##'
 ##' @keywords internal
 ##' 
@@ -74,7 +84,7 @@
     structure <- .skeletonK(structure, U.strata = U.strata, sep = options$sep[c("k.cov","k.strata")])
 
     ## ** export
-    structure$param <- structure$param[order(structure$param$index.strata),,drop=FALSE]
+    structure$param <- structure$param[order(structure$param$order),,drop=FALSE]
     rownames(structure$param) <- NULL
     structure$var$X <- NULL
     return(structure)
@@ -108,7 +118,6 @@
     U.strata <- indexData$U.strata
     n.strata <- length(U.strata)
 
-    index.clusterTime <- indexData$index.clusterTime ## list of index relative to the time at which the observations are made within cluster
     index.clusterStrata <- indexData$index.clusterStrata ## vector of index relative to which strata each cluster belong to
     index.cluster <- indexData$index.cluster ## list of positions of the observation belonging to each cluster in the dataset
 
@@ -117,7 +126,7 @@
     structure <- .skeletonK(structure, U.strata = U.strata, sep = options$sep[c("k.cov","k.strata")])
 
     param.sigma <- structure$param[structure$param$type=="sigma","name"]
-    strataIndex.sigma <- structure$param[structure$param$type=="sigma","index.strata"]
+    strataIndex.sigma <- structure$param[structure$param$type=="sigma","order"]
     param.k <- structure$param[structure$param$type=="k","name"]
 
     ## **  correlation parameters
@@ -176,7 +185,7 @@
     ## ***  retrieve k
     if(length(param.k)>0){
         ## from linear predictor (variance) to k parameter
-        lp2param.k <- structure$param$name[match(rownames(structure$var$lp2X),structure$param$code)]
+        lp2param.k <- structure$param$name[match(rownames(structure$var$lp2X),unlist(structure$param$level))]
         lp2param.k[lp2param.k %in% param.sigma] <- NA
         
         ## from observation used to create the correlation parameter to k parameter
@@ -185,32 +194,33 @@
         
         k.xB <- lapply(outCrossBlock$indexObs, function(iM){lp2param.k[structure$var$lp[iM[,1]]]})
         k.yB <- lapply(outCrossBlock$indexObs, function(iM){lp2param.k[structure$var$lp[iM[,2]]]})
+    }else{
+        k.xW <- rep(NA, length(outDiagBlock$indexObs))
+        k.yW <- rep(NA, length(outDiagBlock$indexObs))
+        k.xB <- rep(NA, length(outCrossBlock$indexObs))
+        k.yB <- rep(NA, length(outCrossBlock$indexObs))
     }
     
     ## ***  collect    
     code.rho <- unname(c(outDiagBlock$code, outCrossBlock$code))
     level.rho <- unname(c(outDiagBlock$level, outCrossBlock$level))
     strata.rho <- unname(c(outDiagBlock$strata, outCrossBlock$strata))
-
     structure.rho <- data.frame(name = paste0("rho",level.rho),
-                                index.strata = strata.rho,
                                 type = rep("rho",length=length(level.rho)),
+                                term = level.rho,
+                                order = strata.rho,
                                 constraint = NA_real_,
-                                level = level.rho,
-                                code = NA,
-                                sigma = param.sigma[match(strata.rho,strataIndex.sigma)],
-                                k.x = NA,
-                                k.y = NA,                                  
+                                reference = NA,
                                 stringsAsFactors = FALSE)
-    structure.rho$code <- code.rho
-    if("k" %in% structure$param$type){
-        structure.rho$k.x <- c(k.xW, k.xB)
-        structure.rho$k.y <- c(k.yW, k.yB)
-    }
+    structure.rho$variable <- Map(c,
+                                  sigma = as.list(param.sigma[match(strata.rho,strataIndex.sigma)]),
+                                  k.x = c(k.xW, k.xB),
+                                  k.y = c(k.yW, k.yB))                     
+    structure.rho$level <- code.rho
 
     ## *** export
-    rownames(structure.rho) <- NULL
     structure$param <- rbind(structure$param, structure.rho)
+    rownames(structure$param) <- NULL
     structure$cor$X <- NULL
     return(structure)
 }

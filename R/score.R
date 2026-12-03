@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (12:59) 
 ## Version: 
-## Last-Updated: okt 15 2026 (14:19) 
+## Last-Updated: dec  1 2026 (14:04) 
 ##           By: Brice Ozenne
-##     Update #: 1041
+##     Update #: 1044
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -460,7 +460,7 @@ score.mlmm <- function(x, effects = "contrast", indiv = FALSE, p = NULL, newdata
                 idTrace <- precompute$Omega$dTrace[[iPattern]]
                 iRR <- precompute$RR[[iPattern]]## has already been weigthed
                 idOmegaM1 <- precompute$Omega$dOmegaM1[[iPattern]]
-                iNameVcov <- intersect(name.vcovcoef,names(idTrace))
+                iNameVcov <- intersect(name.vcovcoef,names(idTrace))                
                 Score[iNameVcov] <- Score[iNameVcov] - 0.5 * iWeight * idTrace[iNameVcov] + 0.5 * (iRR %*% idOmegaM1)[,iNameVcov,drop=FALSE]
             }
         }

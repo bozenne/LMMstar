@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: feb  9 2022 (14:51) 
 ## Version: 
-## Last-Updated: okt 15 2026 (10:37) 
+## Last-Updated: dec  3 2026 (18:27) 
 ##           By: Brice Ozenne
-##     Update #: 1690
+##     Update #: 1713
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -85,8 +85,15 @@ confint.lmm <- function (object, parm = NULL, level = 0.95, effects = NULL, robu
 
     ## ** extract from object
     table.param <- stats::model.tables(object, effects = "param")
+    table.param$effect <- sapply(table.param$type, FUN = switch,
+                                 "mu" = "mean",
+                                 "sigma" = "variance",
+                                 "k" = "variance",
+                                 "rho" = "correlation")
+    if(any(lengths(table.param$variable)==0)){
+        table.param$variable[lengths(table.param$variable)==0] <- NA
+    }
     name.param <- table.param$name
-    type.param <- stats::setNames(table.param$type, name.param)
 
     ## ** normalize user imput
     ## *** dots
@@ -201,9 +208,9 @@ confint.lmm <- function (object, parm = NULL, level = 0.95, effects = NULL, robu
     beta <- stats::coef(object, effects = effects, 
                         transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho, transform.names = transform.names, options = options)
     p <- length(beta)
-    nameNoTransform.beta <- stats::model.tables(object, effects = c("param",effects))$name
+    nameNoTransform.beta <- table.param[table.param$effect %in% effects,"name"]
+    type.beta <- table.param[table.param$effect %in% effects,"type"]
     name.beta <- names(beta)
-    type.beta <- type.param[name.beta]
 
     ## ** get uncertainty
     vcov.beta <- stats::vcov(object, effects = effects, df = df, robust = robust,
@@ -217,31 +224,31 @@ confint.lmm <- function (object, parm = NULL, level = 0.95, effects = NULL, robu
             warning("when using REML with expected information, the degrees-of-freedom of the mean parameters may depend on the parametrisation of the variance parameters. \n")
         }
     }else{
-        df <- stats::setNames(rep(Inf,p),names(beta))
+        df <- stats::setNames(rep(Inf,p),name.beta)
     }
     
     ## ** get null
     if(is.null(null)){
         if(transform.k %in% c("sd","logsd","var","logvar")){
-            null <- stats::setNames(sapply(type.param[nameNoTransform.beta],switch,
-                           "mu" = 0,
-                           "sigma" = NA,
-                           "k" = NA,
-                           "rho" = 0),nameNoTransform.beta)
+            null <- stats::setNames(sapply(type.beta,switch,
+                                           "mu" = 0,
+                                           "sigma" = NA,
+                                           "k" = NA,
+                                           "rho" = 0),nameNoTransform.beta)
         }else if(transform.k %in% c("log")){
-            null <- stats::setNames(sapply(type.param[nameNoTransform.beta],switch,
-                           "mu" = 0,
-                           "sigma" = NA,
-                           "k" = 0,
-                           "rho" = 0),nameNoTransform.beta)
+            null <- stats::setNames(sapply(type.beta,switch,
+                                           "mu" = 0,
+                                           "sigma" = NA,
+                                           "k" = 0,
+                                           "rho" = 0),nameNoTransform.beta)
         }else{
-            null <- stats::setNames(sapply(type.param[nameNoTransform.beta],switch,
-                           "mu" = 0,
-                           "sigma" = NA,
-                           "k" = 1,
-                           "rho" = 0), nameNoTransform.beta)
+            null <- stats::setNames(sapply(type.beta,switch,
+                                           "mu" = 0,
+                                           "sigma" = NA,
+                                           "k" = 1,
+                                           "rho" = 0), nameNoTransform.beta)
         }
-               
+        
     }else{
         if(length(null)!=p){
             stop("Incorrect argument \'null\': there should be exactly one null hypothesis per coefficients. \n",
@@ -257,7 +264,6 @@ confint.lmm <- function (object, parm = NULL, level = 0.95, effects = NULL, robu
     }
 
     ## ** combine
-    name.beta <- names(beta)
     out <- data.frame(estimate = beta, se = sqrt(diag(vcov.beta[name.beta,name.beta,drop=FALSE])),
                       df = df[name.beta], lower = as.numeric(NA), upper = as.numeric(NA), statistic = as.numeric(NA), null = null, p.value = as.numeric(NA),
                       stringsAsFactors = FALSE)
@@ -283,12 +289,36 @@ confint.lmm <- function (object, parm = NULL, level = 0.95, effects = NULL, robu
                                   transform.rho = backtransform)
 
         }else{
-            backtransform.names <- stats::model.tables(object, effects = c("param",effects), 
-                                                       transform.sigma = gsub("log","",transform.sigma), transform.k = gsub("log","",transform.k), transform.rho = gsub("atanh","",transform.rho),
-                                                       transform.names = transform.names)$trans.name
+
+            if(transform.names){ ## find back-transformed names, e.g. log(sigma) -> sigma and log(sigma^2) -> sigma^2
+                backtransform.sigma <- gsub("log","",transform.sigma)
+                if(nchar(backtransform.sigma)==0){backtransform.sigma <- "none"}
+                backtransform.k <- gsub("log","",transform.k)
+                if(nchar(backtransform.k)==0){backtransform.k <- "none"}
+                backtransform.rho <- gsub("atanh","",transform.rho)
+                if(nchar(backtransform.rho)==0){backtransform.rho <- "none"}
+
+                paramTrans.sigma <- stats::setNames(sapply(table.param[table.param$effect %in% effects,"variable"],"[","sigma"), table.param[table.param$effect %in% effects,"name"])
+                paramTrans.k.x <- stats::setNames(sapply(table.param[table.param$effect %in% effects,"variable"],"[","k.x"), table.param[table.param$effect %in% effects,"name"])
+                paramTrans.k.y <- stats::setNames(sapply(table.param[table.param$effect %in% effects,"variable"],"[","k.y"), table.param[table.param$effect %in% effects,"name"])
+                paramTrans.level <- stats::setNames(table.param[table.param$effect %in% effects,"term"], table.param[table.param$effect %in% effects,"name"])
+                backtransform.names <- .reparametrize(p = stats::setNames(beta, nameNoTransform.beta),  
+                                                      type = type.beta,
+                                                      sigma = paramTrans.sigma,
+                                                      k.x = paramTrans.k.x,
+                                                      k.y = paramTrans.k.y,
+                                                      level = paramTrans.level,                                              
+                                                      Jacobian = FALSE, dJacobian = FALSE, inverse = FALSE,
+                                                      transform.sigma = backtransform.sigma,
+                                                      transform.k = backtransform.k,
+                                                      transform.rho = backtransform.rho,
+                                                      transform.names = transform.names)$newname
+            }else{
+                backtransform.names <- nameNoTransform.beta
+            }
 
             out <- .backtransform(out,
-                                  type.param = type.param[match(nameNoTransform.beta, names(type.param))],
+                                  type.param = type.beta,
                                   backtransform = backtransform, backtransform.names = backtransform.names,
                                   transform.mu = "none",
                                   transform.sigma = transform.sigma,

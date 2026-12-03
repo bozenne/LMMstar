@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: apr 14 2026 (15:55) 
 ## Version: 
-## Last-Updated: okt 19 2026 (14:57) 
+## Last-Updated: dec  1 2026 (10:48) 
 ##           By: Brice Ozenne
-##     Update #: 50
+##     Update #: 99
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -22,8 +22,10 @@
 ##' @param object [structure] ID, IND, CS, UN, DUN, ...
 ##' @param form [character] should information be extracted w.r.t a variance-covariance pattern (\code{"covariance"}),
 ##' a variance pattern (\code{"variance"}), or a correlation pattern (\code{"correlation"}).
-##' @param level [character] name of the pattern.
+##' @param level [character] name of pattern (covariance, variance, or correlation).
+##' When specifying a variance (resp. correlation) pattern, argument form should then be (\code{"variance"}) (resp. \code{"correlation"}).
 ##' @param data [character] information to extract: \itemize{
+##' \item \code{"index.cluster"}: position of the observations with the pattern in the original dataset
 ##' \item \code{"cluster"}: index of the clusters with the pattern
 ##' \item \code{"data"}: dataset relative to the pattern (number of rows: number of repetitions for a specific cluster with the pattern)
 ##' \item \code{"lp"}: linear predictor relative to the pattern (length: number of repetitions for a specific cluster with the pattern)
@@ -38,8 +40,10 @@
 ##' @export
 getGroups.structure <- function(object, form, level, data, sep){
 
+    pattern2param <- object$structure$pattern2param
+    
     ## ** check input
-
+    
     ## *** form
     form <- match.arg(form, c("covariance","variance","correlation"))
     form.norm <- switch(form,
@@ -47,16 +51,11 @@ getGroups.structure <- function(object, form, level, data, sep){
                         "variance" = "var",
                         "correlation" = "cor")
 
+    
     ## *** data
-    data <- match.arg(data, c("cluster","data","lp","pattern","strata","X","Xpattern"))
-    if(form=="covariance"){
-        if(data == "data"){
-            stop("Argument \'form\' can only be \"variance\" or \"correlation\" when argument \'data\' equals \"data\". \n")
-        }
-        if(data != "pattern"){
-            level.var <- object$Upattern[object$Upattern$name == level,"var"]
-            level.cor <- object$Upattern[object$Upattern$name == level,"cor"]
-        }
+    data <- match.arg(data, c("index.cluster","cluster","data","lp","pattern","strata","X","Xpattern","param"))
+    if(form=="covariance" && data == "data"){
+        stop("Argument \'form\' can only be \"variance\" or \"correlation\" when argument \'data\' equals \"data\". \n")
     }
     
     ## *** level
@@ -64,60 +63,87 @@ getGroups.structure <- function(object, form, level, data, sep){
         if(data != "pattern"){
             stop("Missing value for argument \'level\'. \n")
         }
+    }else if(data == "pattern"){
+        warning("Value for argument \'level\' ignored when argument \'data\' equals \"pattern\". \n")
     }else{
-
-        if(data == "pattern"){
-            warning("Value for argument \'level\' ignored when argument \'data\' equals \"pattern\". \n")
+        if(length(level)>1){
+            stop("Argument \'level\' should have length 1. \n")
         }
-
-        if(any(level %in% object$Upattern[[form.norm]] == FALSE)){
-            Ulevel <- unique(object$Upattern[[form.norm]])
-            if(all(level %in% 1:length(Ulevel))){
-                level <- Ulevel[match(level,1:length(Ulevel))]
-            }else{
+        if(is.character(level)){
+            if(level %in% stats::na.omit(c(pattern2param$name,pattern2param$var,pattern2param$cor)) == FALSE){
                 stop("Incorrect value for argument \'level\'. \n",
-                     "Valid values: \"",paste(Ulevel, collapse="\", \""),"\". \n")
+                     "Valid values (covariance pattern): \"",paste(pattern2param$name, collapse="\", \""),"\". \n",
+                     "Valid values (variance pattern): \"",paste(pattern2param$var, collapse="\", \""),"\". \n",
+                     "Valid values (correlation pattern): \"",paste(stats::na.omit(pattern2param$cor), collapse="\", \""),"\". \n")
             }
-        }
-
-        if(length(level)>1 && data %in% c("Xpattern","lp","X")){
-            stop("Argument \'level\' should have length 1 when argument \'data\' equal \"Xpattern\", \"lp\", or \"X\". \n")
+            if(level %in% pattern2param$name){
+                if(form == "covariance"){
+                    level.var <- pattern2param[pattern2param$name == level,"var"]
+                    level.cor <- pattern2param[pattern2param$name == level,"cor"]
+                }else{
+                    level.form <- pattern2param[pattern2param$name == level, form.norm]
+                }            
+            }else{
+                if(level %in% pattern2param$var){
+                    if(form != "variance"){
+                        stop("Argument \'form\' must be \"variance\" when argument \'level\' refers to a variance pattern. \n")
+                    }
+                }else if(level %in% pattern2param$cor){
+                    if(form != "correlation"){
+                        stop("Argument \'form\' must be \"correlation\" when argument \'level\' refers to a correlation pattern. \n")
+                    }
+                }
+                level.form <- level
+                level <- pattern2param[pattern2param[[form.norm]] == level, "name"]
+            }
+        }else{
+            stop("Argument \'level\' should be a character. \n")
         }
     }
     
     ## ** extract information
     if(data == "pattern"){
-        out <- object$Upattern[[form.norm]]
+        out <- pattern2param[[form.norm]]
     }else if(data == "strata"){
-        out <- object$Upattern[object$Upattern[[form.norm]] %in% level,"index.strata"]
-    }else if(data == "cluster"){
-        out <- unlist(object$Upattern[object$Upattern[[form.norm]] %in% level,"index.cluster"])
+        out <- pattern2param[pattern2param$name == level,"index.strata"]
+    }else if(data == "index.cluster"){ ## in the original dataset
+        out <- which(object$index.clusterPattern$vcov[object$index.cluster] == level) ## observations matching the covariance pattern
+    }else if(data == "cluster"){ ## in the reordered dataset
+        out <- which(object$index.clusterPattern$vcov == level) ## clusters matching the covariance pattern
     }else if(data=="Xpattern"){
         if(form=="covariance"){
-            out <- array(c(object$var$Xpattern[[level.var]],
-                           object$cor$Xpattern[[level.cor]]),
-                         dim = c(dim(object$var$Xpattern[[level.var]])[1:2], dim(object$var$Xpattern[[level.var]])[3] + dim(object$cor$Xpattern[[level.var]])[3]),
-                         dimnames = list(NULL,NULL,c(dimnames(object$var$Xpattern[[level.var]])[[3]], dimnames(object$cor$Xpattern[[level.var]])[[3]])))
+            out <- array(c(object$variance$Xpattern[[level.var]],
+                           object$correlation$Xpattern[[level.cor]]),
+                         dim = c(dim(object$variance$Xpattern[[level.var]])[1:2], dim(object$variance$Xpattern[[level.var]])[3] + dim(object$correlation$Xpattern[[level.var]])[3]),
+                         dimnames = list(NULL,NULL,c(dimnames(object$variance$Xpattern[[level.var]])[[3]], dimnames(object$correlation$Xpattern[[level.var]])[[3]])))
         }else{ ## variance or correlation
-            out <- object[[form.norm]]$Xpattern[[level]]
+            out <- object[[form]]$Xpattern[[level.form]]
         }
     }else if(data=="lp"){
         if(form=="covariance"){
-            out <- cbind(var = object$var$pattern2lp[[level.var]],
-                         cor = object$cor$pattern2lp[[level.cor]])
+            out <- cbind(var = object$variance$pattern2lp[[level.var]],
+                         cor = object$correlation$pattern2lp[[level.cor]])
         }else{
-            out <- object[[form.norm]]$pattern2lp[[level]]
+            out <- object[[form]]$pattern2lp[[level.form]]
         }
     }else if(data=="X"){
         if(form=="covariance"){
-            out <- cbind(object$var$lp2X[object$var$pattern2lp[[level.var]],,drop=FALSE],
-                         object$cor$lp2X[object$cor$pattern2lp[[level.cor]],,drop=FALSE])
+            out <- cbind(object$variance$lp2X[object$variance$pattern2lp[[level.var]],,drop=FALSE],
+                         object$correlation$lp2X[object$correlation$pattern2lp[[level.cor]],,drop=FALSE])
         }else{
-            out <- object[[form.norm]]$lp2X[object[[form.norm]]$pattern2lp[[level]],,drop=FALSE]
+            out <- object[[form]]$lp2X[object[[form]]$pattern2lp[[level.form]],,drop=FALSE]
         }
     }else if(data=="data"){
-        out <- object[[form.norm]]$lp2data[object[[form.norm]]$pattern2lp[[level]],,drop=FALSE]
-    }    
+        ## cannot be covariance: would trigger an error earlier
+        out <- object[[form]]$lp2data[object[[form]]$pattern2lp[[level.form]],,drop=FALSE]
+    }else if(data=="param"){
+        if(form=="covariance"){
+            out <- unique(c(as.vector(object$variance$Xpattern[[level.var]]),
+                            as.vector(object$correlation$Xpattern[[level.cor]])))
+        }else{
+            out <- unique(as.vector(object[[form]]$Xpattern[[level.form]]))
+        }
+    }
 
     ## ** export
     return(out)

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: May 31 2021 (15:28) 
 ## Version: 
-## Last-Updated: okt 16 2026 (17:23) 
+## Last-Updated: nov 27 2026 (18:02) 
 ##           By: Brice Ozenne
-##     Update #: 1995
+##     Update #: 2013
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -99,6 +99,7 @@ ID <- function(formula = ~1){
                 formula = list(variance = outCov$formula$variance,
                                correlation = NULL,
                                correlation.cross = NULL),
+                twin = FALSE,
                 class = c(variance = "ID", correlation = NA, correlation.cross = NA))
     attr(out$formula,"inherit.formula.arg") <- inherit.formula.arg
     attr(out$formula,"update.time") <- c(variance = TRUE, correlation = FALSE, correlation.cross = FALSE) 
@@ -117,6 +118,7 @@ ID <- function(formula = ~1){
 ##' @param formula [formula] variables influencing the residual variance,
 ##' using either as a multiplicative factor (right hand side) or stratification (left hand side) to model their effect.
 ##' @param heterogeneous [logical] should a repetition-specific variance model be considered?
+##' @param time [character] time variable relative to which the variance structure is constructed.
 ##'
 ##' @details A typical formula would be \code{~time}. It will model: \itemize{
 ##' \item \eqn{\sigma^2_{j}=\sigma^2 k^2_j}: a variance specific to each repetition. This is achieved using a baseline standard deviation parameter (\eqn{\sigma}) and a multiplier parameter (\eqn{k_j}) for each repetition \eqn{j}, with \eqn{k_1=1}.
@@ -181,7 +183,7 @@ ID <- function(formula = ~1){
 
 ## * IND (independence, code)
 ##' @export
-IND <- function(formula = ~1, heterogeneous =  TRUE){
+IND <- function(formula = ~1, heterogeneous =  TRUE, time){
 
     ## ** check input
     ## *** formula
@@ -190,20 +192,30 @@ IND <- function(formula = ~1, heterogeneous =  TRUE){
         stop("Argument \'formula\' should be a formula. \n")
     }
 
-    ## *** var.time
+    ## *** heterogeneous
     if(any(inherits(heterogeneous,"formula"))){ ## possible user mistake IND(~1,~1) instead of InD(list(~1,~1))
         stop("Argument \'heterogeneous\' should not be a formula. \n",
              "Consider using a list to collect the formula for the variance and correlation structure. \n")
-    }else if(length(heterogeneous) == 1 && heterogeneous %in% 0:1){
-        update.time <- c(variance = heterogeneous, correlation = FALSE, correlation.cross = FALSE) 
-    }else{
-        stop("Argument \'heterogeneous\' should have length 1 and be TRUE or FALSE. \n")
     }
 
+    ## *** time
+    if(!missing(time)){
+        update.time <- c(variance = FALSE, correlation = FALSE, correlation.cross = FALSE)
+        ls.time <- list(variance = NULL, correlation = NULL, correlation.cross = NULL)
+        if(heterogeneous){ls.time$variance <- time}
+    }else{
+        time <- NA
+        if(length(heterogeneous) == 1 && heterogeneous %in% 0:1){
+            update.time <- c(variance = heterogeneous, correlation = FALSE, correlation.cross = FALSE)
+            ls.time <- list(variance = NULL, correlation = NULL, correlation.cross = NULL)        
+        }else{
+            stop("Argument \'heterogeneous\' should have length 1 and be TRUE or FALSE. \n")
+        }
+    }
+
+    
     ## ** identify strata variable and covariate variables
-    outCov <- .formulaStructure(list(variance = formula, correlation = NULL, correlation.cross = NULL), correlation = FALSE)
-    if(update.time["variance"] && is.null(formula$variance)){outCov$formula$variance <- ~1}
-    if(update.time["variance"] && !is.null(formula$variance)){outCov$formula$variance <- formula$variance}
+    outCov <- .formulaStructure(list(variance = formula, correlation = NULL, correlation.cross = NULL), ls.time = ls.time, correlation = FALSE)
 
     ## ** create structure
     out <- list(call = match.call(),
@@ -217,6 +229,7 @@ IND <- function(formula = ~1, heterogeneous =  TRUE){
                 formula = list(variance = outCov$formula$variance,
                                correlation = NULL,
                                correlation.cross = NULL),
+                twin = FALSE,
                 class = c(variance = "IND", correlation = NA, correlation.cross = NA))
     attr(out$formula,"update.time") <- update.time
     attr(out$formula,"inherit.formula.arg") <- inherit.formula.arg
@@ -440,9 +453,9 @@ CS <- function(formula = ~1, heterogeneous = FALSE, cross = "CS", twin = TRUE, t
         warning("CS covariance structure has not been developped for more 1 covariate defining blocks in the correlation structure. \n")
     }
 
-    if(update.time["variance"] && is.null(formula$variance)){outCov$formula$variance <- ~1}
-    if(update.time["variance"] && !is.null(formula$variance)){outCov$formula$variance <- formula$variance}
-    if(update.time["correlation.cross"]){outCov$formula$correlation.cross <- formula$correlation.cross}
+    ## if(update.time["variance"] && is.null(formula$variance)){outCov$formula$variance <- ~1}
+    ## if(update.time["variance"] && !is.null(formula$variance)){outCov$formula$variance <- formula$variance}
+    ## if(update.time["correlation.cross"]){outCov$formula$correlation.cross <- formula$correlation.cross}
 
     ## ** create structure
     out <- list(call = match.call(),
@@ -825,10 +838,10 @@ TOEPLITZ <- function(formula = ~1, heterogeneous = TRUE, cross = "TOEPLITZ", twi
         warning("TOEPLITZ covariance structure has not been developped for more 1 covariate defining blocks in the correlation structure. \n")
     }
 
-    if(update.time["variance"] && is.null(formula$variance)){outCov$formula$variance <- ~1}
-    if(update.time["variance"] && !is.null(formula$variance)){outCov$formula$variance <- formula$variance}
-    if(update.time["correlation"]){outCov$formula$correlation <- formula$correlation}
-    if(update.time["correlation.cross"]){outCov$formula$correlation.cross <- formula$correlation.cross}
+    ## if(update.time["variance"] && is.null(formula$variance)){outCov$formula$variance <- ~1}
+    ## if(update.time["variance"] && !is.null(formula$variance)){outCov$formula$variance <- formula$variance}
+    ## if(update.time["correlation"]){outCov$formula$correlation <- formula$correlation}
+    ## if(update.time["correlation.cross"]){outCov$formula$correlation.cross <- formula$correlation.cross}
 
     ## ** create structure
     out <- list(call = match.call(),
@@ -912,10 +925,7 @@ UN <- function(formula = ~1, heterogeneous = TRUE, cross = "DUN", twin = FALSE, 
         stop("Argument \'twin\' be binary: TRUE or FALSE. \n")
     }
 
-    
-    ## ** normalize input
-
-    ## *** add time
+    ## *** time
     if(!missing(time)){
         update.time <- c(variance = FALSE, correlation = FALSE, correlation.cross = FALSE)
         ls.time <- list(variance = NULL, correlation = time, correlation.cross = NULL)
@@ -940,10 +950,10 @@ UN <- function(formula = ~1, heterogeneous = TRUE, cross = "DUN", twin = FALSE, 
         warning("UN covariance structure has not been developped for more 1 covariate defining blocks in the correlation structure. \n")
     }
 
-    if(update.time["variance"] && is.null(formula$variance)){outCov$formula$variance <- ~1}
-    if(update.time["variance"] && !is.null(formula$variance)){outCov$formula$variance <- formula$variance}
-    if(update.time["correlation"]){outCov$formula$correlation <- formula$correlation}
-    if(update.time["correlation.cross"]){outCov$formula$correlation.cross <- formula$correlation.cross}
+    ## if(update.time["variance"] && is.null(formula$variance)){outCov$formula$variance <- ~1}
+    ## if(update.time["variance"] && !is.null(formula$variance)){outCov$formula$variance <- formula$variance}
+    ## if(update.time["correlation"]){outCov$formula$correlation <- formula$correlation}
+    ## if(update.time["correlation.cross"]){outCov$formula$correlation.cross <- formula$correlation.cross}
 
     ## ** create structure
     out <- list(call = match.call(),

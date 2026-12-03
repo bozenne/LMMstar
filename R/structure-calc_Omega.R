@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Apr 21 2021 (18:12) 
 ## Version: 
-## Last-Updated: okt 19 2026 (17:24) 
+## Last-Updated: nov 30 2026 (12:08) 
 ##           By: Brice Ozenne
-##     Update #: 704
+##     Update #: 706
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -73,11 +73,11 @@
 ## * calc_Omega.ID
 .calc_Omega.ID <- function(object, param, transform.sigma, transform.k, transform.rho,
                            Upattern = NULL, simplify = TRUE){
-    
+
     ## ** prepare
     ## pattern
     if(is.null(Upattern)){
-        Upattern <- object$Upattern
+        Upattern <- object$structure$pattern2param
     }
     n.Upattern <- NROW(Upattern)
     X.var <- object$var$Xpattern

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:50) 
 ## Version: 
-## Last-Updated: okt 20 2026 (16:37) 
+## Last-Updated: dec  3 2026 (15:11) 
 ##           By: Brice Ozenne
-##     Update #: 4155
+##     Update #: 4278
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -34,7 +34,7 @@
 ##' \item \code{Y}: vector of outcome values
 ##' \item \code{vcov}: list of elements for the variance and correlation models.
 ##' \item \code{index.cluster}: list containing, for each cluster, the location of the corresponding observations in the processed dataset.
-##' \item \code{index.clusterTime}: list containing, for each cluster, the repetition index corresponding observations.
+##' \item \code{index.time}: list containing, for each cluster, the repetition index corresponding observations.
 ##' \item \code{index.clusterStrata}: list containing, for each cluster, the strata index corresponding observations.
 ##' \item \code{param}: data.frame describing the modle parameters.
 ##' \item \code{drop.X}: logical value indicating whether columns in the design matrix should be dropped if it has not full rank.
@@ -181,7 +181,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
             }
             design$index.cluster <- outInit$index.cluster
             design$index.clusterStrata <- outInit$index.clusterStrata
-            design$index.clusterTime <- outInit$index.clusterTime
+            design$index.time <- outInit$index.time
             design$index.na <- newdata.norm$index.na
             newdata <- newdata.norm$data 
                         
@@ -291,7 +291,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
 
             ## find covariance patterns
             design$vcov <- .findUpatterns(design$vcov,
-                                          index.clusterTime = outInit$index.clusterTime, U.time = outInit$U.time,
+                                          index.time = outInit$index.time, U.time = outInit$U.time,
                                           index.cluster = outInit$index.cluster, U.cluster = outInit$U.cluster,
                                           index.clusterStrata = outInit$index.clusterStrata, U.strata = outInit$U.strata,
                                           sep = options$sep["pattern"])
@@ -414,39 +414,39 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
 
         ## *** design matrix
         if(structure.CUSTOM){
-            iX <- iData[,iVars,drop=FALSE]                    
+            iX <- list(X = iData[,iVars,drop=FALSE])
         }else if(!is.null(iFormula)){
             if(test.newdata == FALSE){ ## model fit (structure)
-                iX <- .model.matrix_regularize(iFormula, data = iData, augmodel = TRUE, type = iMoment, drop.X = drop.X)                
-                attr(iX, "original.colnames") <- colnames(iX)                
+                iX <- .model.matrix_regularize(iFormula, data = iData, type = iMoment, drop.X = drop.X, augmodel = TRUE)
+                attr(iX$X, "original.colnames") <- colnames(iX$X)                
             }else{ ## newdata
                 iAttr.X <- structure[[iMoment]]$X.attr
                 iKeep.attr <- setdiff(names(iAttr.X), c("dim","dimnames"))
-                iX <- stats::model.matrix(iFormula, data = iData)[,iAttr.X$original.colnames,drop=FALSE]
-                colnames(iX) <- iAttr.X$dimnames[[2]]
+                iX <- list(iX =  stats::model.matrix(iFormula, data = iData)[,iAttr.X$original.colnames,drop=FALSE])
+                colnames(iX$X) <- iAttr.X$dimnames[[2]]
                 for(iAssign in iKeep.attr){
-                attr(iX,iAssign) <- iAttr.X[[iAssign]]
+                    attr(iX$X,iAssign) <- iAttr.X[[iAssign]]
                 }
             }
         }
+
         ## *** linear predictors
         ## linear predictor for each observation
-        iLp <- nlme::collapse(iX, sep = sep, as.factor = !test.newdata)
+        iLp <- nlme::collapse(iX$X, sep = sep, as.factor = !test.newdata)
         
         if(!test.newdata){
             ## position of the observations with distinct linear predictors
             iIndex.Ulp <- which(!duplicated(iLp))
             ## convert linear predictor to numeric, possible updating the order of the level to match "natural ordering"
-            if(NCOL(iX)>1){
+            if(NCOL(iX$X)>1){
                 if(is.na(var.strata)){
-                    iNewlevel <- orderLtoR(iX[iIndex.Ulp,,drop=FALSE], strata = NULL)
+                    iNewlevel <- orderLtoR(iX$X[iIndex.Ulp,,drop=FALSE], strata = NULL)
                 }else if(structure.CUSTOM){
-                    iNewOrder <- c(setdiff(colnames(iX),var.strata),var.strata)
-                    iNewlevel <- orderLtoR(iX[iIndex.Ulp,iNewOrder,drop=FALSE], strata = NULL)
+                    iNewOrder <- c(setdiff(colnames(iX$X),var.strata),var.strata)
+                    iNewlevel <- orderLtoR(iX$X[iIndex.Ulp,iNewOrder,drop=FALSE], strata = NULL)
                 }else{
                     iU.strata <- levels(iData[[var.strata]])
-                    iNewlevel <- orderLtoR(iX[iIndex.Ulp,,drop=FALSE], strata = factor(attr(iX,"M.level")[[var.strata]], iU.strata))
-                ##  iX[iIndex.Ulp[order(iNewlevel)],,drop=FALSE]
+                    iNewlevel <- orderLtoR(iX$X[iIndex.Ulp,,drop=FALSE], strata = factor(sapply(iX$param$level,"[[",var.strata), iU.strata))
                 }
                 iLp.num <- as.numeric(factor(iLp, levels = iLp[iIndex.Ulp][order(iNewlevel)]))
             }else{
@@ -457,15 +457,16 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
             if(length(iIndex.Ulp)>1){
                 iIndex.Ulp <- iIndex.Ulp[order(iLp.num[iIndex.Ulp], decreasing = FALSE)]
             }
-            ## re-express the linear predictor in term of design matrix or original data
+            
+            ## re-express the linear predictor in term of design matrix or original data            
             if(structure.CUSTOM){
                 iLp2X <- NULL
-                iLp2data <- iX[iIndex.Ulp,,drop=FALSE]
+                iLp2data <- iX$X[iIndex.Ulp,,drop=FALSE]
                 rownames(iLp2data) <- iLp[iIndex.Ulp]
             }else{
-                iLp2X <- iX[iIndex.Ulp,,drop=FALSE]
+                iLp2X <- iX$X[iIndex.Ulp,,drop=FALSE]
                 rownames(iLp2X) <- iLp[iIndex.Ulp]
-                iLp2data <- iData[iIndex.Ulp,attr(iX,"variable"),drop=FALSE]
+                iLp2data <- iData[iIndex.Ulp,unique(unlist(iX$param$variable)),drop=FALSE]
                 rownames(iLp2data) <- iLp[iIndex.Ulp]
             }
         }else{
@@ -487,16 +488,17 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
         }else{
             iPattern2lp <- structure[[iMoment]][[paste0("pattern2lp",iSuffix)]]
         }
-        
+
         ## *** update
         out[[iMoment]][[paste0("xfactor",iSuffix)]] <- iXfactor
         out[[iMoment]][[paste0("xnumeric",iSuffix)]] <- iXnumeric
-        out[[iMoment]][[paste0("X",iSuffix)]] <- iX 
+        out[[iMoment]][[paste0("X",iSuffix)]] <- iX$X
+        attr(out[[iMoment]][[paste0("X",iSuffix)]], "level") <- do.call(rbind,iX$param$level)
         out[[iMoment]][[paste0("lp",iSuffix)]] <- iLp.num
         out[[iMoment]][[paste0("lp2X",iSuffix)]] <- iLp2X
         out[[iMoment]][[paste0("lp2data",iSuffix)]] <- iLp2data
         out[[iMoment]][[paste0("pattern",iSuffix)]] <- iPattern
-        out[[iMoment]][[paste0("pattern2lp",iSuffix)]] <- iPattern2lp        
+        out[[iMoment]][[paste0("pattern2lp",iSuffix)]] <- iPattern2lp
     }
     
     ## ** export
@@ -517,7 +519,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     n.strata <- length(U.strata)
     index.cluster <- outInit$index.cluster
     index.clusterStrata <- outInit$index.clusterStrata
-    index.clusterTime <- outInit$index.clusterTime
+    index.time <- outInit$index.time
 
     ## ** mean
     ## use stats::model.frame to handle splines
@@ -536,10 +538,11 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
 
     ## *** covariance pattern
     structure <- .findUpatterns(structure, 
-                                index.clusterTime = index.clusterTime, U.time = U.time,
+                                index.time = index.time, U.time = U.time,
                                 index.cluster = index.cluster, U.cluster = U.cluster,
                                 index.clusterStrata = index.clusterStrata, U.strata = U.strata,
                                 sep = options$sep[c("rho.name","pattern")])
+
     n.pattern <- NROW(structure$Upattern)
     name.pattern <- structure$Upattern$name
     pattern.cluster <- structure$Upattern$index.cluster
@@ -636,10 +639,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     }
 
     ## ** param
-    browser()
-    skeleton.param <- rbind(skeleton.mu,                            
-                            structure$param[,names(skeleton.mu),drop=FALSE]
-                            )    
+    skeleton.param <- rbind(outMean$param, structure$param)    
     rownames(skeleton.param) <- NULL
     structure$param <- NULL
 
@@ -649,20 +649,22 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     }
 
     ## ** gather and export
-    structure$pattern2param <- structure$Upattern[c("name","var","cor","index.strata","n.time")]
+    attr(outMean$X, "drop.X") <- drop.X
+
+    structure$pattern2param <- structure$Upattern[c("name","var","cor","index.strata","n.time","param")]
     structure$pattern2param$index.cluster1 <- sapply(structure$Upattern$index.cluster,"[",1)
     out <- list(param = skeleton.param,
                 index.cluster = attr(index.cluster,"vectorwise"),
                 index.clusterPattern = structure$pattern,
-                index.clusterTime = attr(index.clusterTime,"vectorwise"),
+                index.time = attr(index.time,"vectorwise"),
                 index.clusterStrata = index.clusterStrata,
-                mean = X.mean, drop.X = drop.X,
+                mean = outMean$X, 
                 structure = structure[c("call","name","formula","twin","class","pattern2param")],
                 variance = structure$var[c("Xpattern","pattern2lp","lp2data","lp2X")],
                 correlation = structure$cor[c("Xpattern","pattern2lp","lp2data","lp2X")],                                
                 weights = weights
                 )
-
+    class(out) <- class(structure)
     return(out)
 }
 
@@ -676,12 +678,10 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     X <- stats::model.matrix(formula, data)
     X.qr <- qr(X)
     if(X.qr$rank==NCOL(X)){
-        if(NCOL(X)==0){
-            return(X)
+        if(NCOL(X)==0 || !augmodel){
+            return(list(X = X))
         }else if(augmodel){
             return(.augmodel.matrix(formula,data))
-        }else{
-            return(X)
         }
     }else if(drop.X==FALSE){
         type <- switch(type, "var" = "variance", "cor" = "correlation", type)
@@ -733,7 +733,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
         if(augmodel){
             X <- .augmodel.matrix(formula, data)            
         }
-        attr(X,"regularize") <- regularize
+        X$regularize <- regularize
         return(X)        
     }else{ ## get information about the full design matrix
         outAug <- .augmodel.matrix(term.rhs, data)
@@ -813,8 +813,9 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     ## ** export
     X.qr <- qr(outAug$X)
     if(X.qr$rank==NCOL(outAug$X)){
-        return(c(outAug, regularize))
-    }else if(drop.X==FALSE){
+        outAug$regularize <- regularize
+        return(outAug)
+    }else{
         type <- switch(type, "var" = "variance", "cor" = "correlation", type)
         stop("The design matrix for the ",type," structure does not have full rank according to the QR decomposition. \n", sep = "")
     }    
@@ -900,9 +901,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     for(iCol in 1:p){ ## iCol <- 1
 
         if(X.order[iCol]==0){
-            ## reference level for intercept
-            X.level[[iCol]] <- data.frame(reference,stringsAsFactors = FALSE)
-            rownames(X.level[[iCol]]) <- NULL
+            ## Nothing
         }else if(X.order[iCol]>0){
             ## variables involved
             iVar <- rownames(var2term)[var2term[,X.term[iCol]]>=1]
@@ -934,16 +933,24 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
             }
         }
     }
-
+    
     ## ** export
-    M.level <- cbind(term = X.term,
-                     order = X.order,
-                     reference = NA,
-                     variable = NA,
-                     constraint = NA,
-                     do.call(rbind,X.level2))
-    M.level$reference <- rowSums(M.level[names(reference2)] != do.call(rbind, replicate(reference2, n = NROW(M.level), simplify = FALSE)))==0
-    M.level$variable <- lapply(X.level, function(iDf){setdiff(names(iDf),"reference")})
+    M.level <- data.frame(name = X.names,
+                          type = "mu",
+                          term = X.term,
+                          order = X.order,
+                          constraint = NA,
+                          reference = NA)
+
+    if(length(var2term)>0){
+        M.level$variable <- lapply(X.level, names)
+        M.level$level <- X.level2
+        M.level$reference <- (lengths(M.level$variable)==0)
+    }else{
+        M.level$variable <- list(NULL)
+        M.level$level <- list(NULL)
+        M.level$reference <- TRUE
+    }
 
     ## reference2
     return(list(X = X,
@@ -967,14 +974,14 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     data.order <- data[order(data[[var.time]]),c("XXindexXX",var.cluster,var.time)]
     index.cluster <- unname(tapply(data.order$XXindexXX,data.order[[var.cluster]],base::identity, simplify = FALSE))
     attr(index.cluster, "vectorwise") <- as.numeric(factor(data[[var.cluster]], levels = U.cluster))
-    index.clusterTime <- unname(tapply(data.order[[var.time]],data.order[[var.cluster]],base::identity, simplify = FALSE))
-    attr(index.clusterTime, "vectorwise") <- as.numeric(factor(data[[var.time]], levels = U.time))
+    index.time <- unname(tapply(data.order[[var.time]],data.order[[var.cluster]],base::identity, simplify = FALSE))
+    attr(index.time, "vectorwise") <- as.numeric(factor(data[[var.time]], levels = U.time))
 
     ## index.cluster <- unname(split(1:NROW(data),data[[var.cluster]]))
-    ## index.clusterTime <- unname(split(as.numeric(factor(data[[var.time]],levels = U.time)),data[[var.cluster]]))
-    ## order.clusterTime <- lapply(index.clusterTime, order)
+    ## index.time <- unname(split(as.numeric(factor(data[[var.time]],levels = U.time)),data[[var.cluster]]))
+    ## order.clusterTime <- lapply(index.time, order)
     ## index.cluster <- mapply(x = index.cluster, y = order.clusterTime, function(x,y){x[y]}, SIMPLIFY = FALSE)
-    ## index.clusterTime <- mapply(x = index.clusterTime, y = order.clusterTime, function(x,y){x[y]}, SIMPLIFY = FALSE)
+    ## index.time <- mapply(x = index.time, y = order.clusterTime, function(x,y){x[y]}, SIMPLIFY = FALSE)
 
     ## *** find strata corresponding to each cluster
     if(!is.na(var.strata)){
@@ -989,7 +996,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
                 U.time = U.time,
                 U.strata = U.strata,
                 index.cluster = index.cluster,
-                index.clusterTime = index.clusterTime,
+                index.time = index.time,
                 index.clusterStrata = index.clusterStrata
                 )
     return(out)

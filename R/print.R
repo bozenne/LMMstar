@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:39) 
 ## Version: 
-## Last-Updated: nov 21 2025 (14:37) 
+## Last-Updated: dec  2 2026 (13:30) 
 ##           By: Brice Ozenne
-##     Update #: 321
+##     Update #: 331
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -69,10 +69,12 @@ print.lmm <- function(x, ...){
     param.sigma <- param.value[names(which(param.type=="sigma"))]
     param.k <- param.value[names(which(param.type=="k"))]
     param.rho <- param.value[names(which(param.type=="rho"))]
-    structure <- x$design$vcov
+    structure <- x$design
     logLik <- stats::logLik(x)
     nobs <- stats::nobs(x)
-
+    name.variable <- stats::variable.names(x)
+    n.time <- stats::model.tables(x, effects = "variables")["time","n"]
+    
     ## ** prepare
     M.print <- NULL
     
@@ -96,59 +98,59 @@ print.lmm <- function(x, ...){
         }        
     }else{
         if(inherits(structure,"UN")){
-            if(is.na(structure$name$strata)){
+            if(is.na(structure$structure$name$strata)){
                 txt.strata <- "an"
             }else{
                 txt.strata <- "a stratified"
             }
             cat("\t\tLinear Mixed Model with ",txt.strata," unstructured covariance matrix \n", sep = "")
         }else if(inherits(structure,"CS")){
-            if(is.na(structure$name$strata)){
+            if(is.na(structure$structure$name$strata)){
                 txt.strata <- "a"
             }else{
                 txt.strata <- "a stratified"
             }
-            if(all(is.na(structure$name$cor))){
+            if(all(is.na(structure$structure$name$cor))){
                 cat("\t\tLinear Mixed Model with ",txt.strata," compound symmetry covariance matrix \n", sep = "")
-            }else if(!structure$diagonal & structure$homogeneous){
+            }else if(!structure$structure$diagonal & structure$homogeneous){
                 cat("\t\tLinear Mixed Model with ",txt.strata," block compound symmetry covariance matrix \n", sep = "")
-            }else if(!structure$diagonal & !structure$homogeneous){
+            }else if(!structure$structure$diagonal & !structure$homogeneous){
                 cat("\t\tLinear Mixed Model with ",txt.strata," block unstructured covariance matrix \n", sep = "")
-            }else if(structure$diagonal & structure$homogeneous){
+            }else if(structure$structure$diagonal & structure$homogeneous){
                 cat("\t\tLinear Mixed Model with ",txt.strata," crossed compound symmetry covariance matrix \n", sep = "")
-            }else if(structure$diagonal & !structure$homogeneous){
+            }else if(structure$structure$diagonal & !structure$homogeneous){
                 cat("\t\tLinear Mixed Model with ",txt.strata," crossed unstructured covariance matrix \n", sep = "")
             }
         }else if(inherits(structure,"TOEPLITZ")){            
-            if(is.na(structure$name$strata)){
+            if(is.na(structure$structure$name$strata)){
                 txt.strata <- "a"
             }else{
                 txt.strata <- "a stratified"
             }
-            if(all(is.na(structure$name$cor))){
+            if(all(is.na(structure$structure$name$cor))){
                 cat("\t\tLinear Mixed Model with ",txt.strata," Toeplitz covariance matrix \n", sep = "")
-            }else if(structure$type == "heterogeneous"){
+            }else if(structure$structure$type == "heterogeneous"){
                 cat("\t\tLinear Mixed Model with ",txt.strata," unstructured covariance matrix with constant subdiagonal \n", sep = "")                
-            }else if(tolower(structure$type) == "lag"){
+            }else if(tolower(structure$structure$type) == "lag"){
                 cat("\t\tLinear Mixed Model with ",txt.strata," block Toeplitz covariance matrix \n", sep = "")
-            }else if(structure$type == "homogeneous"){
+            }else if(structure$structure$type == "homogeneous"){
                 cat("\t\tLinear Mixed Model with ",txt.strata," block compound symmetry covariance matrix with specific subdiagonal \n", sep = "")
             }
-        }else if(inherits(structure,"CUSTOM")){
+        }else if(inherits(structure$structure,"CUSTOM")){
             cat("\t\tLinear Mixed Model with user-defined covariance matrix \n", sep = "")
         }
     }
 
     ## ** outcome/cluster/time
     txt.var <- "outcome"
-    value.var <- x$outcome$var
-    if(!is.null(x$cluster$var)){
+    value.var <- attr(name.variable,"outcome")
+    if(!is.null(attr(name.variable,"cluster"))){
         txt.var <- c(txt.var,"cluster")
-        value.var <- c(value.var,x$cluster$var)
+        value.var <- c(value.var,attr(name.variable,"cluster"))
     }
-    if(!all(is.na(x$time$var))){
+    if(!is.null(attr(name.variable,"time"))){
         txt.var <- c(txt.var,"time")
-        value.var <- c(value.var,paste(x$time$var, collapse = ", "))
+        value.var <- c(value.var,paste(attr(name.variable,"time"), collapse = ", "))
     }
     Ctxt.var <- paste(txt.var,collapse="/")
 
@@ -157,14 +159,14 @@ print.lmm <- function(x, ...){
 
     ## ** dataset
     if(length(param.rho) == 0){
-        if(x$time$n==1){
+        if(n.time==1){
             M.print <- rbind(M.print, cbind("data",": ",paste(nobs["obs"], " observations",sep="")))
         }else{
-            M.print <- rbind(M.print, cbind("data",": ",paste(nobs["obs"], " observations measured at ",x$time$n," occasions",sep="")))
+            M.print <- rbind(M.print, cbind("data",": ",paste(nobs["obs"], " observations measured at ",n.time," occasions",sep="")))
         }
     }else{
         M.print <- rbind(M.print,
-                         cbind("data",": ",paste(nobs["obs"], " observations from ", nobs["cluster"], " clusters measured at ",x$time$n," occasions",sep="")))
+                         cbind("data",": ",paste(nobs["obs"], " observations from ", nobs["cluster"], " clusters measured at ",n.time," occasions",sep="")))
     }
     
     ## ** parameters

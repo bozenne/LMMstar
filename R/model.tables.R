@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 20 2021 (10:48) 
 ## Version: 
-## Last-Updated: okt 16 2026 (16:04) 
+## Last-Updated: dec  3 2026 (18:05) 
 ##           By: Brice Ozenne
-##     Update #: 460
+##     Update #: 467
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -69,8 +69,8 @@ model.tables.lmm <- function(x, level = 0.95, effects = NULL, robust = FALSE, nu
         if(!is.character(effects) || !is.vector(effects)){
             stop("Argument \'effects\' must be a character vector. \n")
         }
-        valid.effects <- c("param","mean","fixed","variance","correlation","all",
-                           "args","opt","variables")
+        valid.effects <- c("mean","fixed","variance","correlation","all",
+                           "param","args","opt","variables")
         if(any(effects %in% valid.effects == FALSE)){
             stop("Incorrect value for argument \'effect\': \"",paste(setdiff(effects,valid.effects), collapse ="\", \""),"\". \n",
                  "Valid values: \"",paste(valid.effects, collapse ="\", \""),"\". \n")
@@ -112,8 +112,9 @@ model.tables.lmm <- function(x, level = 0.95, effects = NULL, robust = FALSE, nu
     }else if(!is.null(effects) && "variables" %in% effects){
         out <- x$variables
     }else if(!is.null(effects) && "param" %in% effects){
-        
-        out <- cbind(trans.name = transform(x, type = "name"), x$design$param)
+        out <- cbind(trans.name = transform(x, type = "name",
+                                            transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho),
+                     x$design$param)
         ## subset
         effects2 <- setdiff(effects,"param")
         if(length(effects2)>0){

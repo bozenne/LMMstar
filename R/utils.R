@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar 23 2021 (09:41) 
 ## Version: 
-## Last-Updated: okt 20 2026 (17:09) 
+## Last-Updated: dec  2 2026 (17:49) 
 ##           By: Brice Ozenne
-##     Update #: 403
+##     Update #: 423
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -24,21 +24,46 @@
 ##' addLeading0(c(1,9,19))
 ##' addLeading0(c(1,9,100))
 ##' addLeading0(c(-13,-1,1,13))
+##' addLeading0(c(-13,-1,1,13), as.factor = TRUE)
+##' addLeading0(c(-13,-1,-2,-10), as.factor = TRUE)
 addLeading0 <- function(object, as.factor = FALSE, code = NULL){
+
+    ## ** check user input
     if(!is.numeric(object)){
         stop("Argument \'object\' must be a numeric vector. \n")
     }
+
+    ## ** convert to character with leading 0
     if(is.null(code)){
         n.0 <- ceiling(log10(max(abs(object)))+0.1)
         code <- paste0("%0",n.0,"d")
     }    
     out <- sprintf(code, abs(object))
-    if(any(object<0)){
-        out[object<0] <- paste0("-",out[object<0])
-    }
+    index.minus <- which(object<0)
+    
+    ## ** find order
     if(as.factor){
-        out <- as.factor(out)
+        if(length(index.minus)==0){
+            out.level <- unique(sort(out))
+        }else if(length(index.minus)==length(out)){
+            out.level <- paste0("-",rev(unique(sort(out))))
+        }else{
+            out.level <- c(paste0("-",rev(unique(sort(out[index.minus])))),
+                           unique(sort(out[-index.minus])))
+        }
     }
+
+    ## ** restaure sign
+    if(any(object<0)){
+        out[index.minus] <- paste0("-",out[index.minus])
+    }else{
+        index.minus <- NULL
+    }
+
+    ## ** export
+    if(as.factor){
+        out <- factor(out, levels = out.level)
+    }    
     attr(out,"code") <- code
     return(out)
 }
@@ -448,23 +473,31 @@ ncharTable <- function(object, digits, format = "f"){
 ##' @examples
 ##' df <- rbind(data.frame(time = c("a","b","c","d"), gender = "M"),
 ##'             data.frame(time = c("a","b","c","d"), gender = "F"))
+##' df$time2 <- factor(df$time, levels = c("a","c","d","b"))
 ##'
 ##' X0 <- unique(model.matrix(~1, df))
 ##' X1 <- unique(model.matrix(~time, df))
-##' X2 <- .model.matrix_regularize(~0+gender + time:gender, data = df, augmodel = TRUE)
+##' X2 <- unique(model.matrix(~time2, df))
+##' X1G <- .model.matrix_regularize(~0+gender + time:gender, data = df, augmodel = TRUE)
 ##'
-##' orderLtoR(X0)
+##' X0[orderLtoR(X0),,drop=FALSE]
+##'
 ##' orderLtoR(X1)
-##' orderLtoR(X2, strata = attr(X2,"M.level")$gender)
-##' orderLtoR(X2[8:1,], strata = attr(X2,"M.level")$gender)
+##' X1[order(orderLtoR(X1)),]
+##'
+##' orderLtoR(X2)
+##' X2[order(orderLtoR(X2)),]
+##'
+##' orderLtoR(X1G$X, strata = X1G$param$gender)
+##' X1G$X[order(orderLtoR(X1G$X, strata = X1G$param$gender)),]
 orderLtoR <- function(object, strata = NULL){
+
     if(is.null(strata)){
         new.order <- rev(1:NCOL(object))
-    }else{
+    }else{        
         new.order <- unlist(rev(tapply(colnames(object),strata,rev, simplify = FALSE)))
     }
     out <- as.numeric(nlme::collapse(object[,new.order,drop=FALSE], sep=""))
-    ## object[order(out),]
     return(out)
 
 }
@@ -543,7 +576,7 @@ unorderedPairs <- function(x, distinct = FALSE){
 }
 
 
-p##' @title Form All Triplets
+##' @title Form All Triplets
 ##' @description Form all triplets of values
 ##' @noRd
 ##'

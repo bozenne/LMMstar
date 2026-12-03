@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Jul  8 2021 (17:09) 
 ## Version: 
-## Last-Updated: okt 19 2026 (11:33) 
+## Last-Updated: dec  2 2026 (13:35) 
 ##           By: Brice Ozenne
-##     Update #: 440
+##     Update #: 441
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -204,12 +204,12 @@ fitted.lmm <- function(object, newdata = NULL, type = "mean", se = NULL, df = NU
         newdata <- object$data
         index.na <- object$index.na
         newdata.index.cluster <- attr(object$design$index.cluster,"vectorwise")
-        newdata.index.time <- attr(object$design$index.clusterTime,"vectorwise")                    
+        newdata.index.time <- attr(object$design$index.time,"vectorwise")                    
     }else if(format == "wide"){
         index.na <- NULL
         newdata.design <- stats::model.matrix(object, newdata = newdata, effects = "index", na.rm = FALSE, options = options)
         newdata.index.cluster <- attr(newdata.design$index.cluster, "vectorwise")
-        newdata.index.time <- attr(newdata.design$index.clusterTime, "vectorwise")        
+        newdata.index.time <- attr(newdata.design$index.time, "vectorwise")        
     }
 
     ## *** keep.data

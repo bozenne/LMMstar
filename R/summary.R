@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt  7 2020 (11:13) 
 ## Version: 
-## Last-Updated: okt 15 2026 (09:39) 
+## Last-Updated: dec  3 2026 (16:23) 
 ##           By: Brice Ozenne
-##     Update #: 1874
+##     Update #: 1893
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -142,27 +142,41 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
                         hide.data = FALSE, hide.fit = FALSE, hide.cor = NULL, type.cor = NULL, hide.var = NULL, hide.sd = NULL, hide.re = NULL, hide.mean = FALSE, ...){
 
     ## ** extract from object
-    param.value <- object$param
-    param.type <- stats::setNames(object$design$param$type, object$design$param$name)
+    ## *** param
+    table.param <- model.tables(object, effects = "param")
+    param.mu <- table.param[table.param$type=="mu","name"]
+    param.sigma <- table.param[table.param$type=="sigma","name"]
+    param.k <- table.param[table.param$type=="k","name"]
+    param.rho <- table.param[table.param$type=="rho","name"]
+
+    ## *** args
+    table.args <- model.tables(object, effects = "args")
+    method.fit <- table.args$method.fit
+    type.information <- table.args$type.information
+
+    ## *** optim
+    ls.optim <- model.tables(object, effects = "opt")
+
+    ## *** formula
+    ls.formula <- formula(object, effects = "all")
     
-    param.mu <- param.value[names(which(param.type=="mu"))]
-    param.sigma <- param.value[names(which(param.type=="sigma"))]
-    param.k <- param.value[names(which(param.type=="k"))]
-    param.rho <- param.value[names(which(param.type=="rho"))]
+    ## *** variables
+    table.variables <- model.tables(object, effects = "variables")
+    n.strata <- table.variables["strata","n"]
+    var.strata <- table.variables["strata","var"]
+    U.strata <- table.variables["strata","levels"][[1]]
+    n.time <- table.variables["time","n"]
+
+    ## *** others
     data <- object$data
     object.call <- object$call
-    structure <- object$design$vcov
-    structure.ranef <- structure$ranef
+    design <- object$design
+    structure.ranef <- design$ranef
 
     logLik <- stats::logLik(object)
-    nobs <- stats::nobs(object)
-    method.fit <- object$args$method.fit
-    type.information <- object$args$type.information
-    nobsByCluster <- lengths(object$design$index.cluster)
-    formula <- object$formula
-
-    n.strata <- object$strata$n
-    U.strata <- object$strata$levels
+    n.obs <- stats::nobs(object)
+    ls.index_cluster <- lava::index(object, variable = "cluster", type = "index", format = "cluster", na.rm = FALSE)
+    n.obs_cluster <- sapply(ls.index_cluster, function(iVec){sum(!is.na(iVec))})
     
     ## ** normalize user input
     ## *** dots
@@ -179,7 +193,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
 
     ## *** df
     if(is.null(df)){
-        df <- !is.null(object$df)
+        df <- table.args$df
     }
     
     ## *** columns
@@ -208,13 +222,13 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
     }
 
     ## *** hide
-    if(inherits(structure,"RE")){
+    if(inherits(design,"RE")){
         if(is.null(hide.cor)){hide.cor <- TRUE}
         if(is.null(hide.sd)){hide.sd <- TRUE}
         if(is.null(hide.var)){hide.var <- TRUE}
         if(is.null(hide.re)){hide.re <- FALSE}
     }else{
-        if(is.null(hide.cor)){hide.cor <- is.null(object$formula$cor)}
+        if(is.null(hide.cor)){hide.cor <- is.null(ls.formula$cor)}
         if(is.null(hide.sd)){hide.sd <- FALSE}
         if(is.null(hide.var)){hide.var <- TRUE}
         if(is.null(hide.re)){hide.re <- TRUE}
@@ -238,29 +252,29 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         }else{
             cat("Dataset:\n\n")
         }
-        if(nobs["missing.obs"]>0){
-            if(nobs["missing.cluster"]>0){
-                cat("  - ", nobs["cluster"], " clusters were analyzed, ",nobs["missing.cluster"]," were excluded because of missing values \n" , sep = "")
+        if(n.obs["missing.obs"]>0){
+            if(n.obs["missing.cluster"]>0){
+                cat("  - ", n.obs["cluster"], " clusters were analyzed, ",n.obs["missing.cluster"]," were excluded because of missing values \n" , sep = "")
             }else{
-                cat("  - ", nobs["cluster"], " clusters \n" , sep = "")
+                cat("  - ", n.obs["cluster"], " clusters \n" , sep = "")
             }
-            cat("  - ", nobs["obs"], " observations were analyzed, ",nobs["missing.obs"]," were excluded because of missing values \n",  sep = "")
+            cat("  - ", n.obs["obs"], " observations were analyzed, ",n.obs["missing.obs"]," were excluded because of missing values \n",  sep = "")
         }else{
-            cat("  - ", nobs["cluster"], " clusters \n" , sep = "")
-            cat("  - ", nobs["obs"], " observations \n",  sep = "")
+            cat("  - ", n.obs["cluster"], " clusters \n" , sep = "")
+            cat("  - ", n.obs["obs"], " observations \n",  sep = "")
         }
-        if(length(unique(nobsByCluster))==1){
-            if(nobsByCluster[1]==1){
-                cat("  - ", nobsByCluster[1], " observation per cluster \n", sep = "")
+        if(length(unique(n.obs_cluster))==1){
+            if(n.obs_cluster[1]==1){
+                cat("  - ", n.obs_cluster[1], " observation per cluster \n", sep = "")
             }else{
-                cat("  - ", nobsByCluster[1], " observations per cluster \n", sep = "")
+                cat("  - ", n.obs_cluster[1], " observations per cluster \n", sep = "")
             }
         }else{
-            cat("  - between ", min(nobsByCluster), " and ",max(nobsByCluster)," observations per cluster \n", sep = "")
+            cat("  - between ", min(n.obs_cluster), " and ",max(n.obs_cluster)," observations per cluster \n", sep = "")
         }
 
         cat("\nSummary of the outcome and covariates: \n\n")
-        data.XY <- data[all.vars(stats::terms(formula$mean))]
+        data.XY <- data[all.vars(stats::terms(ls.formula$mean))]
         str.XY <- utils::capture.output(utils::str(data.XY))[-1]
         str.XY[1] <- paste0(" ",str.XY[1])
         cat(paste0("  ",str.XY,"\n"))
@@ -282,12 +296,12 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         }
         cat("  - log-likelihood :", as.double(logLik), "\n",sep="")
         cat("  - parameters: mean = ",length(param.mu),", variance = ",length(c(param.sigma,param.k)),", correlation = ",length(param.rho),"\n", sep = "")
-        abs.score <- abs(object$score)
-        abs.diff <- abs(object$opt$previous.estimate-object$param)
+        abs.score <- abs(ls.optim$score)
+        abs.diff <- abs(ls.optim$previous.estimate-ls.optim$estimate)
         name.score <- names(which.max(abs.score))[1]
         name.diff <- names(which.max(abs.diff))[1]
         
-        cat("  - convergence: ",object$opt$cv>0," (",object$opt$n.iter," iterations) \n",
+        cat("  - convergence: ",ls.optim$cv>0," (",ls.optim$n.iter," iterations) \n",
             "    largest |score| = ",max(abs.score)," for ",name.score,"\n",
             if(!is.null(name.diff)){paste0("            |change|= ",max(abs.diff)," for ",name.diff,"\n")},
             sep = "")
@@ -296,9 +310,10 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
     }
 
     ## ** vcov structure
+
     if(print && (!hide.cor || !hide.var || !hide.sd || !hide.re)){
         cat("Residual variance-covariance: ")
-        if(is.na(structure$name$strata)){
+        if(is.na(design$structure$name$strata)){
             txt.strata <- ""
         }else{
             txt.strata <- "stratified "
@@ -308,7 +323,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
             hide.sd <- TRUE
             hide.var <- TRUE
         }
-        if(inherits(structure,"RE")){
+        if(inherits(design,"RE")){
             if(structure.ranef$crossed==FALSE && structure.ranef$nested==FALSE){
                 cat("random intercept \n", sep = "")
             }else if(structure.ranef$crossed==FALSE && structure.ranef$nested==TRUE){
@@ -318,54 +333,54 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
             }else{
                 cat("random effects \n", sep = "")
             }        
-        }else if(inherits(structure,"ID")){
+        }else if(inherits(design,"ID")){
             cat(txt.strata,"identity \n\n",sep="")         
-        }else if(inherits(structure,"IND")){
+        }else if(inherits(design,"IND")){
             cat(txt.strata,"diagonal \n\n",sep="")
-        }else if(inherits(structure,"UN")){
+        }else if(inherits(design,"UN")){
             cat(txt.strata,"unstructured \n\n",sep="")
-        }else if(inherits(structure,"CS")){
-            if(all(is.na(structure$name$cor))){
+        }else if(inherits(design,"CS")){
+            if(all(is.na(design$structure$name$cor))){
                 cat(txt.strata,"compound symmetry \n\n",sep="")
-            }else if(!structure$diagonal & structure$homogeneous){
+            }else if(!design$structure$diagonal & design$structure$homogeneous){
                 cat(txt.strata,"block compound symmetry \n\n",sep="")
-            }else if(!structure$diagonal & !structure$homogeneous){
+            }else if(!design$structure$diagonal & !design$structure$homogeneous){
                 cat(txt.strata,"block unstructured \n\n",sep="")
-            }else if(structure$diagonal & structure$homogeneous){
+            }else if(design$structure$diagonal & design$structure$homogeneous){
                 cat(txt.strata,"crossed compound symmetry \n\n",sep="")
-            }else if(structure$diagonal & !structure$homogeneous){
+            }else if(design$structure$diagonal & !design$structure$homogeneous){
                 cat(txt.strata,"crossed unstructured \n\n",sep="")
             }
-        }else if(inherits(structure, "TOEPLITZ")){            
-            if(all(is.na(structure$name$cor))){
+        }else if(inherits(design$structure, "TOEPLITZ")){            
+            if(all(is.na(design$structure$name$cor))){
                 cat(txt.strata,"Toeplitz \n\n",sep="")
-            }else if(structure$type == "heterogeneous"){
-                n.block <- length(unique(structure$X$cor[,3]))-1
+            }else if(design$structure$type == "heterogeneous"){
+                n.block <- length(unique(design$structure$X$cor[,3]))-1
                 cat(txt.strata,paste0("unstructured with ",n.block," constant subdiagonal",if(n.block>1){"s"}," \n\n"),sep="")
-            }else if(tolower(structure$type) == "lag"){
+            }else if(tolower(design$structure$type) == "lag"){
                 cat(txt.strata,"block Toeplitz \n\n",sep="")
-            }else if(structure$type == "homogeneous"){
-                n.block <- length(unique(structure$X$cor[,3]))-1
+            }else if(design$structure$type == "homogeneous"){
+                n.block <- length(unique(design$structure$X$cor[,3]))-1
                 cat(txt.strata,paste0("block compound symmetry with ",n.block," specific subdiagonal",if(n.block>1){"s"}," \n\n"),sep="")
             }
-        }else if(inherits(structure, "CUSTOM")){
+        }else if(inherits(design$structure, "CUSTOM")){
             cat("user-defined structure \n\n")
         }
     }
     ## *** correlation
-    if(object$time$n>1 && !hide.cor){
+    if(n.time>1 && !hide.cor){
         if(print){
-            cat("  - correlation structure:",deparse(formula$cor),"\n")
+            cat("  - correlation structure:",deparse(ls.formula$cor),"\n")
         }
 
         ## find unique correlation patterns
-        if(identical(type.cor,"param") || (is.null(type.cor) && object$time$n>10)){
+        if(identical(type.cor,"param") || (is.null(type.cor) && n.time>10)){
             table.cor <- rbind(stats::coef(object, effect = "correlation", options = options))
         }else{
             table.cor <- lapply(stats::sigma(object, simplify = FALSE, options = options), stats::cov2cor)
         }
         if(print){
-            if(identical(type.cor,"param") || (is.null(type.cor) && object$time$n>10)){
+            if(identical(type.cor,"param") || (is.null(type.cor) && n.time>10)){
                 table.cor.print <- table.cor
                 rownames(table.cor.print) <- "    "
                 print(table.cor.print)
@@ -404,7 +419,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         name.sigma <- tableParam.var$trans.name
         index.ref <- which(tableParam.var$type == "sigma")
         if(print){
-            cat("  - variance structure:",deparse(formula$var),"\n")
+            cat("  - variance structure:",deparse(ls.formula$var),"\n")
         }
     }
 
@@ -447,7 +462,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         if(n.strata==1){
             cat("  - variance decomposition: ",deparse(structure.ranef$formula),"\n",sep="")
         }else{
-            cat("  - variance decomposition: ",paste0(object$strata$var," ",deparse(structure.ranef$formula)),"\n",sep="")
+            cat("  - variance decomposition: ",paste0(var.strata," ",deparse(structure.ranef$formula)),"\n",sep="")
         }
         table.reA <- nlme::ranef(object, effects = "variance", format = "long", scale = "absolute", simplify = FALSE)
         table.reR <- nlme::ranef(object, effects = "variance", format = "long", scale = "relative", simplify = FALSE)

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar 22 2021 (10:13) 
 ## Version: 
-## Last-Updated: okt 15 2026 (12:16) 
+## Last-Updated: nov  2 2026 (09:05) 
 ##           By: Brice Ozenne
-##     Update #: 226
+##     Update #: 227
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -197,7 +197,8 @@ test_that("single variance parameter (ML)",{
                 )
     expect_equal(as.double(test), as.double(GS), tol = 1e-6)
 
-    expect_equal(unname(sqrt(diag(vcov(e.lmm, effects = "all", transform.sigma="square",robust=TRUE)))), unname(estimate(e.lava, robust = TRUE)$coefmat[,"Std.Err"]),
+    expect_equal(unname(sqrt(diag(vcov(e.lmm, effects = "all", transform.sigma="square",robust=TRUE)))),
+                 unname(estimate(e.lava)$coefmat[,"Std.Err"]),
                  tol = 1e-4)
 
     ## ** degree of freedom

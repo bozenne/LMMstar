@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 15 2026 (09:53) 
 ## Version: 
-## Last-Updated: okt 16 2026 (15:28) 
+## Last-Updated: dec  3 2026 (18:05) 
 ##           By: Brice Ozenne
-##     Update #: 19
+##     Update #: 25
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -24,7 +24,6 @@
 transform.lmm <- function(`_data`, type = NULL, ...){
 
     object <- `_data`
-
     if(is.null(type)){
         available.transform <- paste("transform",c("sigma","k","rho"),sep=".")
         ## grep("transform",names(object$args$control),value  = TRUE)
@@ -39,7 +38,8 @@ transform.lmm <- function(`_data`, type = NULL, ...){
     }else if(type == "value(transName)"){
         out <- object$opt$estimate
     }else if(type == "index"){
-        out <- which(names(object$opt$estimate) != names(object$param))
+        out <- which(object$design$param$type!="mu")
+        ## which(names(object$opt$estimate) != names(object$param)) ## sensitive ot the user-specified transformation
     }else{
         stop("Argument \'type\' should be one of \"transform.sigma\", \"transform.k\", \"transform.rho\", \n",
              "\"name\", \"value(originalName)\", \"value(transName)\", \"index\". \n",

@@ -9,11 +9,11 @@
    id="svg1"
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    sodipodi:docname="lmm.svg"
+   xml:space="preserve"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <sodipodi:namedview
+   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
      id="namedview1"
      pagecolor="#ffffff"
      bordercolor="#666666"
@@ -23,18 +23,16 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
-     inkscape:zoom="2.10834"
-     inkscape:cx="1033.5145"
-     inkscape:cy="1431.2208"
-     inkscape:window-width="2880"
-     inkscape:window-height="1694"
-     inkscape:window-x="-11"
+     inkscape:zoom="1.05417"
+     inkscape:cx="1220.8657"
+     inkscape:cy="1217.5456"
+     inkscape:window-width="1920"
+     inkscape:window-height="1094"
+     inkscape:window-x="6133"
      inkscape:window-y="-11"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer1" />
-  <defs
-     id="defs1">
-    <marker
+     inkscape:current-layer="layer1" /><defs
+     id="defs1"><marker
        style="overflow:visible"
        id="ArrowWide"
        refX="0"
@@ -46,1108 +44,928 @@
        viewBox="0 0 1 1"
        inkscape:isstock="true"
        inkscape:collect="always"
-       preserveAspectRatio="xMidYMid">
-      <path
+       preserveAspectRatio="xMidYMid"><path
          style="fill:none;stroke:context-stroke;stroke-width:1;stroke-linecap:butt"
          d="M 3,-3 0,0 3,3"
          transform="rotate(180,0.125,0)"
          sodipodi:nodetypes="ccc"
-         id="path1" />
-    </marker>
-    <rect
+         id="path1" /></marker><rect
        x="425.93964"
        y="639.91565"
        width="686.19885"
        height="155.6189"
-       id="rect52" />
-    <rect
+       id="rect52" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect1" />
-    <rect
+       id="rect1" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect2" />
-    <rect
+       id="rect2" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect3" />
-    <rect
+       id="rect3" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect4" />
-    <rect
+       id="rect4" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect5" />
-    <rect
+       id="rect5" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect6" />
-    <rect
+       id="rect6" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect7" />
-    <rect
+       id="rect7" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect8" />
-    <rect
+       id="rect8" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect9" />
-    <rect
+       id="rect9" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect10" />
-    <rect
+       id="rect10" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect11" />
-    <rect
+       id="rect11" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect12" />
-    <rect
+       id="rect12" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect13" />
-    <rect
+       id="rect13" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect14" />
-    <rect
+       id="rect14" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect15" />
-    <rect
+       id="rect15" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect16" />
-    <rect
+       id="rect16" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect17" />
-    <rect
+       id="rect17" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect18" />
-    <rect
+       id="rect18" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect19" />
-    <rect
+       id="rect19" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect20" />
-    <rect
+       id="rect20" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect21" />
-    <rect
+       id="rect21" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect22" />
-    <rect
+       id="rect22" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect23" />
-    <rect
+       id="rect23" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect24" />
-    <rect
+       id="rect24" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect25" />
-    <rect
+       id="rect25" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect26" />
-    <rect
+       id="rect26" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect27" />
-    <rect
+       id="rect27" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect28" />
-    <rect
+       id="rect28" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect29" />
-    <rect
+       id="rect29" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect30" />
-    <rect
+       id="rect30" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect31" />
-    <rect
+       id="rect31" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect32" />
-    <rect
+       id="rect32" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect33" />
-    <rect
+       id="rect33" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect34" />
-    <rect
+       id="rect34" /><rect
        x="-214.64676"
        y="71.101738"
        width="970.91705"
        height="179.72244"
-       id="rect36" />
-    <rect
+       id="rect36" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect37" />
-    <rect
+       id="rect37" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect38" />
-    <rect
+       id="rect38" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect39" />
-    <rect
+       id="rect39" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect40" />
-    <rect
+       id="rect40" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect41" />
-    <rect
+       id="rect41" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect42" />
-    <rect
+       id="rect42" /><rect
        x="-214.64676"
        y="71.101738"
        width="1150.5662"
        height="187.70782"
-       id="rect43" />
-    <rect
+       id="rect43" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect44" />
-    <rect
+       id="rect44" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect45" />
-    <rect
+       id="rect45" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect46" />
-    <rect
+       id="rect46" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect49" />
-    <rect
+       id="rect49" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect51" />
-    <rect
+       id="rect51" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect53" />
-    <rect
+       id="rect53" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect54" />
-    <rect
+       id="rect54" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect55" />
-    <rect
+       id="rect55" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect56" />
-    <rect
+       id="rect56" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect57" />
-    <rect
+       id="rect57" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect58" />
-    <rect
+       id="rect58" /><rect
        x="-214.64676"
        y="71.101738"
        width="1531.374"
        height="117.725"
-       id="rect59" />
-    <rect
+       id="rect59" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect60" />
-    <rect
+       id="rect60" /><rect
        x="-214.64676"
        y="71.101738"
        width="1344.1417"
        height="70.606941"
-       id="rect61" />
-    <rect
+       id="rect61" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect63" />
-    <rect
+       id="rect63" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect64" />
-    <rect
+       id="rect64" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect90" />
-    <rect
+       id="rect90" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect91" />
-    <rect
+       id="rect91" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect92" />
-    <rect
+       id="rect92" /><rect
        x="-214.64676"
        y="71.101738"
        width="1531.374"
        height="117.725"
-       id="rect93" />
-    <rect
+       id="rect93" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect94" />
-    <rect
+       id="rect94" /><rect
        x="-214.64676"
        y="71.101738"
        width="1344.1417"
        height="70.606941"
-       id="rect95" />
-    <rect
+       id="rect95" /><rect
        x="-214.64676"
        y="71.101738"
        width="1531.374"
        height="117.725"
-       id="rect96" />
-    <rect
+       id="rect96" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect98" />
-    <rect
+       id="rect98" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect99" />
-    <rect
+       id="rect99" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect101" />
-    <rect
+       id="rect101" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect102" />
-    <rect
+       id="rect102" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect103" />
-    <rect
+       id="rect103" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect104" />
-    <rect
+       id="rect104" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect105" />
-    <rect
+       id="rect105" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect106" />
-    <rect
+       id="rect106" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect112" />
-    <rect
+       id="rect112" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect113" />
-    <rect
+       id="rect113" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect114" />
-    <rect
+       id="rect114" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect115" />
-    <rect
+       id="rect115" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect116" />
-    <rect
+       id="rect116" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect117" />
-    <rect
+       id="rect117" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect120" />
-    <rect
+       id="rect120" /><rect
        x="-214.64676"
        y="71.101738"
        width="1717.4534"
        height="541.93359"
-       id="rect122" />
-    <rect
+       id="rect122" /><rect
        x="-214.64676"
        y="71.101738"
        width="970.91705"
        height="179.72244"
-       id="rect123" />
-    <rect
+       id="rect123" /><rect
        x="-214.64676"
        y="71.101738"
        width="970.91705"
        height="179.72244"
-       id="rect124" />
-    <rect
+       id="rect124" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect126" />
-    <rect
+       id="rect126" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect107" />
-    <rect
+       id="rect107" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect108" />
-    <rect
+       id="rect108" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect109" />
-    <rect
+       id="rect109" /><rect
        x="-214.64676"
        y="71.101738"
        width="1717.4534"
        height="541.93359"
-       id="rect110" />
-    <rect
+       id="rect110" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect118" />
-    <rect
+       id="rect118" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect125" />
-    <rect
+       id="rect125" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect129" />
-    <rect
+       id="rect129" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect130" />
-    <rect
+       id="rect130" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect131" />
-    <rect
+       id="rect131" /><rect
        x="-214.64676"
        y="71.101738"
        width="1494.2626"
        height="209.62723"
-       id="rect132" />
-    <rect
+       id="rect132" /><rect
        x="-214.64676"
        y="71.101738"
        width="970.91705"
        height="179.72244"
-       id="rect133" />
-    <rect
+       id="rect133" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect151" />
-    <rect
+       id="rect151" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect152" />
-    <rect
+       id="rect152" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect153" />
-    <rect
+       id="rect153" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect154" />
-    <rect
+       id="rect154" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect155" />
-    <rect
+       id="rect155" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect156" />
-    <rect
+       id="rect156" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect157" />
-    <rect
+       id="rect157" /><rect
        x="-214.64676"
        y="71.101738"
        width="1150.5662"
        height="187.70782"
-       id="rect158" />
-    <rect
+       id="rect158" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect159" />
-    <rect
+       id="rect159" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect160" />
-    <rect
+       id="rect160" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect161" />
-    <rect
+       id="rect161" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect165" />
-    <rect
+       id="rect165" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect170" />
-    <rect
+       id="rect170" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect171" />
-    <rect
+       id="rect171" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect172" />
-    <rect
+       id="rect172" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect181" />
-    <rect
+       id="rect181" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect186" />
-    <rect
+       id="rect186" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect190" />
-    <rect
+       id="rect190" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect195" />
-    <rect
+       id="rect195" /><rect
        x="-214.64676"
        y="71.101738"
        width="2739.2735"
        height="474.91217"
-       id="rect198" />
-    <rect
+       id="rect198" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect203" />
-    <rect
+       id="rect203" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect206" />
-    <rect
+       id="rect206" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect210" />
-    <rect
+       id="rect210" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect215" />
-    <rect
+       id="rect215" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect219" />
-    <rect
+       id="rect219" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect226" />
-    <rect
+       id="rect226" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect229" />
-    <rect
+       id="rect229" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect234" />
-    <rect
+       id="rect234" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect238" />
-    <rect
+       id="rect238" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect241" />
-    <rect
+       id="rect241" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect245" />
-    <rect
+       id="rect245" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect247" />
-    <rect
+       id="rect247" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect251" />
-    <rect
+       id="rect251" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect254" />
-    <rect
+       id="rect254" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect259" />
-    <rect
+       id="rect259" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect263" />
-    <rect
+       id="rect263" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect264" />
-    <rect
+       id="rect264" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect266" />
-    <rect
+       id="rect266" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect267" />
-    <rect
+       id="rect267" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect268" />
-    <rect
+       id="rect268" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect269" />
-    <rect
+       id="rect269" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect270" />
-    <rect
+       id="rect270" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect271" />
-    <rect
+       id="rect271" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect272" />
-    <rect
+       id="rect272" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect273" />
-    <rect
+       id="rect273" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect274" />
-    <rect
+       id="rect274" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect275" />
-    <rect
+       id="rect275" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect276" />
-    <rect
+       id="rect276" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect277" />
-    <rect
+       id="rect277" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect278" />
-    <rect
+       id="rect278" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect279" />
-    <rect
+       id="rect279" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect280" />
-    <rect
+       id="rect280" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect281" />
-    <rect
+       id="rect281" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect282" />
-    <rect
+       id="rect282" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect283" />
-    <rect
+       id="rect283" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect284" />
-    <rect
+       id="rect284" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect285" />
-    <rect
+       id="rect285" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect286" />
-    <rect
+       id="rect286" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect287" />
-    <rect
+       id="rect287" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect288" />
-    <rect
+       id="rect288" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect289" />
-    <rect
+       id="rect289" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect290" />
-    <rect
+       id="rect290" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect291" />
-    <rect
+       id="rect291" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect292" />
-    <rect
+       id="rect292" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect293" />
-    <rect
+       id="rect293" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect294" />
-    <rect
+       id="rect294" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect295" />
-    <rect
+       id="rect295" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect296" />
-    <rect
+       id="rect296" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect297" />
-    <rect
+       id="rect297" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect298" />
-    <rect
+       id="rect298" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect299" />
-    <rect
+       id="rect299" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect300" />
-    <rect
+       id="rect300" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect301" />
-    <rect
+       id="rect301" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect302" />
-    <rect
+       id="rect302" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect303" />
-    <rect
+       id="rect303" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect304" />
-    <rect
+       id="rect304" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect47" />
-    <rect
+       id="rect47" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect48" />
-    <rect
+       id="rect48" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect62" />
-    <rect
+       id="rect62" /><rect
        x="-214.64676"
        y="71.101738"
        width="1642.9292"
        height="253.09218"
-       id="rect72" />
-    <rect
+       id="rect72" /><rect
        x="-214.64676"
        y="71.101738"
        width="1642.9292"
        height="253.09218"
-       id="rect74" />
-    <rect
+       id="rect74" /><rect
        x="-214.64676"
        y="71.101738"
        width="1210.187"
        height="290.29065"
-       id="rect75" />
-    <rect
+       id="rect75" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect76" />
-    <rect
+       id="rect76" /><rect
        x="-214.64676"
        y="71.101738"
        width="770.04529"
        height="293.79776"
-       id="rect77" />
-  </defs>
-  <g
+       id="rect77" /><rect
+       x="-214.64676"
+       y="71.101738"
+       width="970.91705"
+       height="179.72244"
+       id="rect65" /></defs><g
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
      id="layer1"
-     transform="translate(83.454627,13.241758)">
-    <text
+     transform="translate(83.454627,13.241758)"><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,682.1868,17.145698)"
        id="text112"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect112);display:inline"><tspan
          x="0.6559906"
          y="107.59478"
-         id="tspan48"><tspan
+         id="tspan176"><tspan
            style="line-height:1.25"
            id="tspan1">.skeletonSigma</tspan><tspan
            style="fill:#9a0100"
@@ -1155,839 +973,741 @@
 </tspan></tspan><tspan
          x="381.47816"
          y="142.35559"
-         id="tspan72"><tspan
+         id="tspan185"><tspan
            style="font-size:24.6472px;line-height:1.15;fill:#000100"
-           id="tspan49">(same for all structures)</tspan></tspan></text>
-    <text
+           id="tspan177">(same for all structures)</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,-80.845823,63.301375)"
        id="text1"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect1);display:inline"><tspan
          x="41.391602"
          y="107.59478"
-         id="tspan73">lmm.formula</tspan></text>
-    <rect
+         id="tspan186">lmm.formula</tspan></text><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect35"
        width="54.840736"
        height="27.985088"
        x="-83.204628"
-       y="63.063492" />
-    <text
+       y="63.063492" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,-44.597889,-26.02352)"
        id="text35"
        style="font-size:123.236px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect36);display:inline;fill:#9a9892;fill-opacity:1"><tspan
          x="-155.61031"
          y="183.5335"
-         id="tspan75">user interface</tspan></text>
-    <path
+         id="tspan190">user interface</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M -27.61093,63.565466 23.412701,34.106958"
-       id="path36" />
-    <text
+       id="path36" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,30.341573,18.123653)"
        id="text37"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect37);display:inline"><tspan
          x="-26.762695"
          y="107.59478"
-         id="tspan76">.lmmNormalizeArgs</tspan></text>
-    <path
+         id="tspan191">.lmmNormalizeArgs</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m -27.61093,63.565466 49.015732,0.157999"
        id="path37"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,36.114282,48.493122)"
        id="text38"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect38);display:inline"><tspan
          x="-75.825195"
          y="107.59478"
-         id="tspan77">.lmmNormalizeStructure</tspan></text>
-    <text
+         id="tspan201">.lmmNormalizeStructure</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,30.341573,32.429932)"
        id="text39"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect39);display:inline"><tspan
          x="-28.989258"
          y="107.59478"
-         id="tspan214">.lmmNormalizeData</tspan></text>
-    <path
+         id="tspan202">.lmmNormalizeData</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M -27.61093,63.565466 21.404802,47.1583"
        id="path39"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,32.349471,5.1978041)"
        id="text40"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect40);display:inline;fill:#9a9800;fill-opacity:1"><tspan
          x="-65.307617"
          y="107.59478"
-         id="tspan215">1. normalize user-input</tspan></text>
-    <text
+         id="tspan203">1. normalize user-input</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,50.671548,63.677857)"
        id="text41"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect41);display:inline;fill:#9a0100;fill-opacity:1"><tspan
          x="-212.65137"
          y="107.59478"
-         id="tspan216">2. design matrix and pre-computation</tspan></text>
-    <path
+         id="tspan204">2. design matrix and pre-computation</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M -27.61093,79.628657 19.64789,89.951644"
        id="path41"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,26.576763,76.10173)"
        id="text42"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect42);display:inline"><tspan
          x="-22.504883"
          y="107.59478"
-         id="tspan217">.model.matrix.lmm</tspan></text>
-    <text
+         id="tspan205">.model.matrix.lmm</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,15.658813,91.035478)"
        id="text43"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect43);display:inline;fill:#9a6fff;fill-opacity:1"><tspan
          x="45.263412"
          y="107.59478"
-         id="tspan219"><tspan
+         id="tspan207"><tspan
            style="line-height:1.25"
-           id="tspan218">3. Estimate model parameters
+           id="tspan206">3. Estimate model parameters
 </tspan></tspan><tspan
          x="54.430164"
          y="142.35559"
-         id="tspan221"><tspan
+         id="tspan209"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan220">(needs up to 2nd derivative for gradient descent)</tspan></tspan></text>
-    <path
+           id="tspan208">(needs up to 2nd derivative for gradient descent)</tspan></tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m -28.112905,86.90729 48.011782,30.77846"
        id="path43"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,14.780358,104.83978)"
        id="text44"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect44);display:inline"><tspan
          x="54.008789"
          y="107.59478"
-         id="tspan222">.optim.lmm</tspan></text>
-    <text
+         id="tspan210">.optim.lmm</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,43.643903,115.50675)"
        id="text45"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect45);display:inline;fill:#6cae5f;fill-opacity:1"><tspan
          x="-182.68288"
          y="105.59477"
-         id="tspan224"><tspan
+         id="tspan212"><tspan
            style="line-height:1.15"
-           id="tspan223">4. Compute likelihood derivatives 
+           id="tspan211">4. Compute likelihood derivatives 
 </tspan></tspan><tspan
          x="-101.8083"
          y="138.35559"
-         id="tspan226"><tspan
+         id="tspan214"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan225">(e.g. 3rd derivative for degrees of freedom)</tspan></tspan></text>
-    <text
+           id="tspan213">(e.g. 3rd derivative for degrees of freedom)</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,18.921649,129.93851)"
        id="text46"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect46);display:inline"><tspan
          x="17.514648"
          y="107.59478"
-         id="tspan227">.moments.lmm</tspan></text>
-    <path
+         id="tspan215">.moments.lmm</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M -28.61488,91.174075 16.636041,142.78448"
        id="path46"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,185.78718,41.888228)"
        id="text49"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect49);display:inline"><tspan
          x="-22.504883"
          y="107.59478"
-         id="tspan228">.model.matrix.lmm</tspan></text>
-    <rect
+         id="tspan216">.model.matrix.lmm</tspan></text><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect50"
        width="61.817932"
        height="33.14447"
        x="179.33553"
-       y="45.866047" />
-    <path
+       y="45.866047" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.49579,46.013078 49.54816,-23.62363"
        id="path51"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,294.479,8.7350985)"
        id="text53"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect53);display:inline"><tspan
          x="-11.625977"
          y="107.59478"
-         id="tspan229">.extractIndexData</tspan></text>
-    <path
+         id="tspan217">.extractIndexData</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.49579,49.207628 49.01574,0.158"
        id="path53"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,304.24012,35.711278)"
        id="text54"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect54);display:inline"><tspan
          x="-82.944336"
          y="107.59478"
-         id="tspan230">.model.matrix_regularize</tspan></text>
-    <text
+         id="tspan218">.model.matrix_regularize</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,374.44053,35.473718)"
        id="text55"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect55);display:inline;fill:#9a0100;fill-opacity:1"><tspan
          x="-48.491211"
          y="107.59478"
-         id="tspan231">(mean design matrix)</tspan></text>
-    <path
+         id="tspan219">(mean design matrix)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.21251,62.055318 49.83144,0.0168"
        id="path55"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,293.6919,47.744898)"
        id="text56"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect56);display:inline"><tspan
          x="-5.3759766"
          y="107.59478"
-         id="tspan232">.vcov.matrix.lmm</tspan></text>
-    <text
+         id="tspan220">.vcov.matrix.lmm</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,397.51225,47.196978)"
        id="text57"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect57);display:inline;fill:#9a6fff;fill-opacity:0.741176"><tspan
          x="-198.45215"
          y="107.59478"
-         id="tspan233">(variance, correlation design matrix)</tspan></text>
-    <path
+         id="tspan221">(variance, correlation design matrix)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.32416,62.179898 49.40921,8.81036"
        id="path57"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,282.86593,57.048358)"
        id="text58"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect58);display:inline"><tspan
          x="79.047852"
          y="107.59478"
-         id="tspan234">.skeleton</tspan></text>
-    <text
+         id="tspan222">.skeleton</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,358.64526,56.529788)"
        id="text59"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect59);display:inline;fill:#9a6fff;fill-opacity:1"><tspan
          x="72.172852"
          y="107.59478"
-         id="tspan235">parametrisation of 'full data' covariance pattern</tspan></text>
-    <path
+         id="tspan223">parametrisation of 'full data' covariance pattern</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.2771,62.101458 49.10132,19.04923"
        id="path59"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,290.31987,66.379768)"
        id="text60"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect60);display:inline"><tspan
          x="27.06543"
          y="107.59478"
-         id="tspan236">.findUpatterns</tspan></text>
-    <text
+         id="tspan224">.findUpatterns</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,373.73062,66.365788)"
        id="text61"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect61);display:inline;fill:#9a6fff;fill-opacity:0.741176"><tspan
          x="-44.314453"
          y="107.59478"
-         id="tspan237">'observed data' covariance patterns &amp; parameters</tspan></text>
-    <text
+         id="tspan225">'observed data' covariance patterns &amp; parameters</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,369.25159,8.4099785)"
        id="text64"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect64);display:inline;fill:#9a9800;fill-opacity:1"><tspan
          x="-157.18483"
          y="107.59478"
-         id="tspan238">(position of cluster, time, strata
+         id="tspan226">(position of cluster, time, strata
 </tspan><tspan
          x="22.055664"
          y="157.59478"
-         id="tspan239">in the dataset)</tspan></text>
-    <path
+         id="tspan227">in the dataset)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.12377,78.737958 49.92018,12.61751"
        id="path85"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,313.74655,77.028248)"
        id="text85"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect90);display:inline"><tspan
          x="-144.28223"
          y="107.59478"
-         id="tspan240">.precomputeXX, precomputeXY</tspan></text>
-    <text
+         id="tspan228">.precomputeXX, precomputeXY</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,150.05746,223.05694)"
        id="text86"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect91);display:inline;fill:#9a6fff;fill-opacity:0.741176" />
-    <path
+       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect91);display:inline;fill:#9a6fff;fill-opacity:0.741176" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.19106,78.685058 49.54231,21.588552"
        id="path86"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,290.67482,86.331708)"
        id="text87"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect92);display:inline"><tspan
          x="19.077148"
          y="107.59478"
-         id="tspan241">unorderedPairs</tspan></text>
-    <text
+         id="tspan229">unorderedPairs</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,361.92855,85.813138)"
        id="text88"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect93);display:inline;fill:#6cae5f;fill-opacity:1"><tspan
          x="178.48145"
          y="107.59478"
-         id="tspan242">Pairs or parameter for 2nd derivative</tspan></text>
-    <text
+         id="tspan230">Pairs or parameter for 2nd derivative</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,364.59067,76.673178)"
        id="text95"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect96);display:inline;fill:#6cae5f;fill-opacity:1"><tspan
          x="151.29395"
          y="107.59478"
-         id="tspan243">Matrix product between fixed quantities</tspan></text>
-    <text
+         id="tspan231">Matrix product between fixed quantities</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,185.78718,116.93345)"
        id="text96"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect98);display:inline"><tspan
          x="54.008789"
          y="107.59478"
-         id="tspan244">.optim.lmm</tspan></text>
-    <rect
+         id="tspan232">.optim.lmm</tspan></text><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect97"
        width="61.817932"
        height="33.14447"
        x="179.33553"
-       y="120.91126" />
-    <text
+       y="120.91126" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,575.57053,41.888228)"
        id="text99"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect101);display:inline"><tspan
          x="79.047852"
          y="107.59478"
-         id="tspan245">.skeleton</tspan></text>
-    <rect
+         id="tspan233">.skeleton</tspan></text><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect100"
        width="61.817932"
        height="33.14447"
        x="569.1189"
-       y="45.866047" />
-    <path
+       y="45.866047" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.49579,126.26074 49.01574,0.158"
        id="path102"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,299.22038,113.26637)"
        id="text102"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect103);display:inline"><tspan
          x="-35.786133"
          y="107.59478"
-         id="tspan246">.initialize, .initialize2</tspan></text>
-    <path
+         id="tspan234">.initialize, .initialize2</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.49579,141.82196 49.01574,0.158"
        id="path103"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,292.19273,128.82759)"
        id="text103"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect104);display:inline"><tspan
          x="17.514648"
          y="107.59478"
-         id="tspan247">.moments.lmm</tspan></text>
-    <text
+         id="tspan235">.moments.lmm</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,296.96149,150.01755)"
        id="text104"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect105);display:inline"><tspan
          x="-16.235352"
          y="107.59478"
-         id="tspan248">.backtracking.lmm</tspan></text>
-    <path
+         id="tspan236">.backtracking.lmm</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.49579,141.82196 47.25883,22.49588"
        id="path106"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.32416,62.179898 49.40921,8.81036"
        id="path107"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.21251,62.055318 49.83144,0.0168"
        id="path108"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 241.32416,62.179898 49.40921,8.81036"
        id="path109"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M 631.49784,47.411927 680.79686,33.585688"
        id="path111"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,756.69426,47.52111)"
        id="text115"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect115);display:inline;fill:#9a0100;fill-opacity:1" />
-    <text
+       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect115);display:inline;fill:#9a0100;fill-opacity:1" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,675.91212,47.129133)"
        id="text120"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect120);display:inline"><tspan
          x="49.884506"
          y="107.59478"
-         id="tspan251"><tspan
+         id="tspan239"><tspan
            style="line-height:1.25"
-           id="tspan249">.skeletonK</tspan><tspan
+           id="tspan237">.skeletonK</tspan><tspan
            style="fill:#9a0100"
-           id="tspan250">.structure (e.g. ID, IND, CS, UN, ...)
+           id="tspan238">.structure (e.g. ID, IND, CS, UN, ...)
 </tspan></tspan><tspan
          x="420.99431"
          y="142.35559"
-         id="tspan253"><tspan
+         id="tspan241"><tspan
            style="font-size:24.6472px;line-height:1.15;fill:#000100"
-           id="tspan252">(either ID or IND)</tspan></tspan></text>
-    <text
+           id="tspan240">(either ID or IND)</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,662.98628,78.401332)"
        id="text122"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect122);display:inline"><tspan
          x="136.63646"
          y="107.59478"
-         id="tspan256"><tspan
+         id="tspan244"><tspan
            style="line-height:1.25"
-           id="tspan254">.skeletonRho</tspan><tspan
+           id="tspan242">.skeletonRho</tspan><tspan
            style="fill:#9a0100"
-           id="tspan255">.structure (e.g. ID, IND, CS, UN, ...)
+           id="tspan243">.structure (e.g. ID, IND, CS, UN, ...)
 </tspan></tspan><tspan
          x="215.20781"
          y="142.35559"
-         id="tspan258"><tspan
+         id="tspan246"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan257">CS: one parameter for same, one parameter for different covariates
+           id="tspan245">CS: one parameter for same, one parameter for different covariates
 </tspan></tspan><tspan
          x="205.32727"
          y="170.69987"
-         id="tspan260"><tspan
+         id="tspan248"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan259">ID: same as CS but constrain to 0 when 0 covariate value in common
+           id="tspan247">ID: same as CS but constrain to 0 when 0 covariate value in common
 </tspan></tspan><tspan
          x="571.80393"
          y="199.04416"
-         id="tspan262"><tspan
+         id="tspan250"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan261">TOEPLITZ:
+           id="tspan249">TOEPLITZ:
 </tspan></tspan><tspan
          x="607.2764"
          y="227.38844"
-         id="tspan264"><tspan
+         id="tspan252"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan263">AR1:
+           id="tspan251">AR1:
 </tspan></tspan><tspan
          x="604.37001"
          y="255.73273"
-         id="tspan266"><tspan
+         id="tspan254"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan265">DUN:
+           id="tspan253">DUN:
 </tspan></tspan><tspan
          x="613.86544"
          y="284.07699"
-         id="tspan268"><tspan
+         id="tspan256"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan267">UN:
+           id="tspan255">UN:
 </tspan></tspan><tspan
          x="637.70029"
          y="312.42126"
-         id="tspan270"><tspan
+         id="tspan258"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan269">
+           id="tspan257">
 </tspan></tspan><tspan
          x="637.70029"
          y="340.76553"
-         id="tspan272"><tspan
+         id="tspan260"><tspan
            style="font-size:24.6472px;line-height:1.15"
-           id="tspan271">
+           id="tspan259">
 </tspan></tspan><tspan
          x="633.7263"
          y="382.34899"
-         id="tspan274"><tspan
+         id="tspan262"><tspan
            style="line-height:1.15;fill:#000100"
-           id="tspan273">
-</tspan></tspan></text>
-    <text
+           id="tspan261">
+</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,240.07178,-26.02352)"
        id="text123"
        style="font-size:123.236px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect123);display:inline;fill:#9a9892;fill-opacity:1"><tspan
          x="-24.461451"
          y="183.5335"
-         id="tspan275">first layer</tspan></text>
-    <text
+         id="tspan263">first layer</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,610.99423,-26.02352)"
        id="text124"
        style="font-size:123.236px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect124);display:inline;fill:#9a9892;fill-opacity:1"><tspan
          x="-118.90427"
          y="183.5335"
-         id="tspan276">second layer</tspan></text>
-    <path
+         id="tspan264">second layer</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 631.49784,61.485372 49.83144,0.0168"
        id="path124"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,682.1868,39.228256)"
        id="text126"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect126);display:inline" />
-    <path
+       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect126);display:inline" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 631.28991,77.681606 49.29902,13.826239"
        id="path128"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,682.1868,121.67839)"
        id="text78"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect107);display:inline"><tspan
          x="25.157944"
          y="107.59478"
-         id="tspan279"><tspan
+         id="tspan267"><tspan
            style="line-height:1.25"
-           id="tspan277">.calc_Omega</tspan><tspan
+           id="tspan265">.calc_Omega</tspan><tspan
            style="fill:#9a0100"
-           id="tspan278">.structure (e.g. ID, IND, CS, UN, ...)
-</tspan></tspan></text>
-    <text
+           id="tspan266">.structure (e.g. ID, IND, CS, UN, ...)
+</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,575.57053,152.27759)"
        id="text79"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect108);display:inline"><tspan
          x="69.18457"
          y="107.59478"
-         id="tspan280">.moments</tspan></text>
-    <rect
+         id="tspan268">.moments</tspan></text><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect79"
        width="61.817932"
        height="33.14447"
        x="569.1189"
-       y="156.2554" />
-    <path
+       y="156.2554" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 631.49784,157.80129 49.29902,-13.82624"
        id="path79"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,635.8028,157.51849)"
        id="text84"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect109);display:inline"><tspan
          x="333.79297"
          y="107.59478"
-         id="tspan282"><tspan
+         id="tspan270"><tspan
            style="line-height:1.25"
-           id="tspan281">.precomputeOmega</tspan></tspan></text>
-    <text
+           id="tspan269">.precomputeOmega</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,630.86333,188.61322)"
        id="text90"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect110);display:inline"><tspan
          x="567.90599"
          y="107.59478"
-         id="tspan284"><tspan
+         id="tspan272"><tspan
            style="line-height:1.25"
-           id="tspan283">.logLik
+           id="tspan271">.logLik
 </tspan></tspan><tspan
          x="573.02318"
          y="157.59478"
-         id="tspan286"><tspan
+         id="tspan274"><tspan
            style="line-height:1.25"
-           id="tspan285">.score
+           id="tspan273">.score
 </tspan></tspan><tspan
          x="503.94115"
          y="207.59478"
-         id="tspan288"><tspan
+         id="tspan276"><tspan
            style="line-height:1.25"
-           id="tspan287"> .information
+           id="tspan275"> .information
 </tspan></tspan><tspan
          x="370.04688"
          y="257.59478"
-         id="tspan290"><tspan
+         id="tspan278"><tspan
            style="line-height:1.25"
-           id="tspan289">.df_analytic or .df_numeriv</tspan></tspan></text>
-    <path
+           id="tspan277">.df_analytic or .df_numeriv</tspan></tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 631.49784,171.87473 49.83144,0.0168"
        id="path90"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 631.28991,188.07097 49.29902,13.82624"
        id="path91"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,682.1868,129.13233)"
        id="text114"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect118);display:inline"><tspan
          x="12.697006"
          y="107.59478"
-         id="tspan293"><tspan
+         id="tspan281"><tspan
            style="line-height:1.25"
-           id="tspan291">.calc_dOmega</tspan><tspan
+           id="tspan279">.calc_dOmega</tspan><tspan
            style="fill:#9a0100"
-           id="tspan292">.structure (e.g. ID, IND, CS, UN, ...)
-</tspan></tspan></text>
-    <text
+           id="tspan280">.structure (e.g. ID, IND, CS, UN, ...)
+</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,682.1868,135.87637)"
        id="text125"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect125);display:inline"><tspan
          x="-0.017837524"
          y="107.59478"
-         id="tspan296"><tspan
+         id="tspan284"><tspan
            style="line-height:1.25"
-           id="tspan294">.calc_d2Omega</tspan><tspan
+           id="tspan282">.calc_d2Omega</tspan><tspan
            style="fill:#9a0100"
-           id="tspan295">.structure (e.g. ID, IND, CS, UN, ...)
-</tspan></tspan></text>
-    <text
+           id="tspan283">.structure (e.g. ID, IND, CS, UN, ...)
+</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,682.1868,142.79789)"
        id="text129"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect129);display:inline"><tspan
          x="-0.017837524"
          y="107.59478"
-         id="tspan299"><tspan
+         id="tspan287"><tspan
            style="line-height:1.25"
-           id="tspan297">.calc_d3Omega</tspan><tspan
+           id="tspan285">.calc_d3Omega</tspan><tspan
            style="fill:#9a0100"
-           id="tspan298">.structure (e.g. ID, IND, CS, UN, ...)
-</tspan></tspan></text>
-    <text
+           id="tspan286">.structure (e.g. ID, IND, CS, UN, ...)
+</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,635.27038,164.44001)"
        id="text130"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect130);display:inline"><tspan
          x="350.83398"
          y="107.59478"
-         id="tspan301"><tspan
+         id="tspan289"><tspan
            style="line-height:1.25"
-           id="tspan300">.precomputeREML</tspan></tspan></text>
-    <text
+           id="tspan288">.precomputeREML</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,635.27038,171.00658)"
        id="text131"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect131);display:inline"><tspan
          x="377.5625"
          y="107.59478"
-         id="tspan303"><tspan
+         id="tspan291"><tspan
            style="line-height:1.25"
-           id="tspan302">.precomputeRR</tspan></tspan></text>
-    <text
+           id="tspan290">.precomputeRR</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,635.27038,177.9281)"
        id="text132"
        style="font-size:40px;line-height:0;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect132);display:inline"><tspan
          x="377.76758"
          y="107.59478"
-         id="tspan305"><tspan
+         id="tspan293"><tspan
            style="line-height:1.25"
-           id="tspan304">.precomputeXR</tspan></tspan></text>
-    <text
+           id="tspan292">.precomputeXR</tspan></tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,-44.597889,231.4895)"
        id="text133"
        style="font-size:123.236px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect133);display:inline;fill:#9a9892;fill-opacity:1"><tspan
          x="57.374955"
          y="183.5335"
-         id="tspan306">Output</tspan></text>
-    <rect
+         id="tspan294">Output</tspan></text><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect134"
        width="54.840736"
        height="27.985088"
        x="-83.204628"
-       y="63.063492" />
-    <text
+       y="63.063492" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,-50.727341,350.4309)"
        id="text134"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect151);display:inline"><tspan
          x="125.98145"
          y="107.59478"
-         id="tspan307">lmm</tspan></text>
-    <rect
+         id="tspan295">lmm</tspan></text><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect135"
        width="54.840736"
        height="27.985088"
        x="-53.086147"
-       y="350.19302" />
-    <path
+       y="350.19302" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M 2.5075518,350.69499 55.305932,297.8098"
        id="path135"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 2.5075518,350.69499 49.0157322,0.158"
        id="path136"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,94.152417,258.012)"
        id="text137"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect154);display:inline"><tspan
          x="-194.2793"
          y="107.59478"
-         id="tspan310"><tspan
+         id="tspan298"><tspan
    style="fill:#0000ff"
-   id="tspan308">args</tspan> [<tspan
+   id="tspan296">args</tspan> [<tspan
    style="fill:#800080"
-   id="tspan309">data.frame</tspan>]: method.fit, type.information, df, trace, </tspan><tspan
+   id="tspan297">data.frame</tspan>]: method.fit, type.information, df, trace, </tspan><tspan
          x="-146.60352"
          y="157.59478"
-         id="tspan311">optimizer, n.iter, tol.score, tol.param, n.backtracking, </tspan><tspan
+         id="tspan299">optimizer, n.iter, tol.score, tol.param, n.backtracking, </tspan><tspan
          x="-141.28125"
          y="207.59478"
-         id="tspan312">init.cor, transform.sigma, transform.k, transform.rho</tspan></text>
-    <path
+         id="tspan300">init.cor, transform.sigma, transform.k, transform.rho</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M 2.5075518,350.69499 51.523284,334.28783"
        id="path137"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M 2.5075518,366.75818 49.766372,377.08117"
        id="path139"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M 2.0055768,374.03682 50.017359,404.81528"
        id="path144"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M 1.5036018,378.3036 46.754523,429.91401"
        id="path150"
-       sodipodi:nodetypes="cc" />
-    <rect
+       sodipodi:nodetypes="cc" /><rect
        style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1"
        id="rect150"
        width="54.840736"
        height="27.985088"
        x="-53.086147"
-       y="350.19302" />
-    <path
+       y="350.19302" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="M 2.5075518,350.69499 52.903715,272.92142"
        id="path162"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,24.926884,245.25623)"
        id="text165"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect165);display:inline"><tspan
          x="289.35352"
          y="107.59478"
-         id="tspan315"><tspan
+         id="tspan303"><tspan
    style="fill:#0000ff"
-   id="tspan313">call</tspan> [<tspan
+   id="tspan301">call</tspan> [<tspan
    style="fill:#800080"
-   id="tspan314">call</tspan>]: </tspan></text>
-    <text
+   id="tspan302">call</tspan>]: </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,86.903955,298.99646)"
        id="text170"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect170);display:inline"><tspan
          x="-142.45312"
          y="107.59478"
-         id="tspan318"><tspan
+         id="tspan306"><tspan
    style="fill:#0000ff"
-   id="tspan316">variables</tspan> [<tspan
+   id="tspan304">variables</tspan> [<tspan
    style="fill:#800080"
-   id="tspan317">data.frame</tspan>]: var, n, original, levels, index  </tspan></text>
-    <text
+   id="tspan305">data.frame</tspan>]: var, n, original, levels, index  </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,38.415284,478.89991)"
        id="text181"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect181);display:inline"><tspan
          x="195.05664"
          y="107.59478"
-         id="tspan321"><tspan
+         id="tspan309"><tspan
    style="fill:#0000ff"
-   id="tspan319">df</tspan> [<tspan
+   id="tspan307">df</tspan> [<tspan
    style="fill:#800080"
-   id="tspan320">numeric vector</tspan>] </tspan></text>
-    <text
+   id="tspan308">numeric vector</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,44.587794,413.32208)"
        id="text186"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect186);display:inline"><tspan
          x="150.42773"
          y="107.59478"
-         id="tspan324"><tspan
+         id="tspan312"><tspan
    style="fill:#0000ff"
-   id="tspan322">param</tspan> [<tspan
+   id="tspan310">param</tspan> [<tspan
    style="fill:#800080"
-   id="tspan323">numeric vector</tspan>] </tspan></text>
-    <text
+   id="tspan311">numeric vector</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,36.057959,285.16751)"
        id="text195"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect195);display:inline"><tspan
          x="210.65234"
          y="107.59478"
-         id="tspan327"><tspan
+         id="tspan315"><tspan
    style="fill:#0000ff"
-   id="tspan325">data</tspan> [<tspan
+   id="tspan313">data</tspan> [<tspan
    style="fill:#800080"
-   id="tspan326">data.frame</tspan>]</tspan></text>
-    <text
+   id="tspan314">data.frame</tspan>]</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,97.34155,338.20825)"
        id="text198"
@@ -1996,558 +1716,435 @@
        y="0"><tspan
          x="-214.64648"
          y="107.59478"
-         id="tspan330"><tspan
+         id="tspan318"><tspan
    style="fill:#0000ff"
-   id="tspan328">design</tspan> [<tspan
+   id="tspan316">design</tspan> [<tspan
    style="fill:#800080"
-   id="tspan329">list</tspan>]: param
+   id="tspan317">list</tspan>]: param
 </tspan><tspan
          x="-214.64648"
          y="157.59478"
-         id="tspan331">                   index.cluster, index.clusterTime, index.clusterStrata, index.clusterPattern 
+         id="tspan319">                   index.cluster, index.clusterTime, index.clusterStrata, index.clusterPattern 
 </tspan><tspan
          x="-214.64648"
          y="207.59478"
-         id="tspan332">                   mean, drop.X
+         id="tspan320">                   mean
 </tspan><tspan
          x="-214.64648"
          y="257.59478"
-         id="tspan333">                   structure: call, name, formula, twin, class, pattern2param
+         id="tspan321">                   structure: call, name, formula, twin, class, pattern2param
 </tspan><tspan
          x="-214.64648"
          y="307.59478"
-         id="tspan334">                                  Xpattern.var, pattern2lp.var, lp2X.var, lp2data.var, 
+         id="tspan322">                   variance: Xpattern, pattern2lp, lp2data, lp2X
 </tspan><tspan
          x="-214.64648"
          y="357.59478"
-         id="tspan335">                                  Xpattern.cor, pattern2lp.cor, lp2X.cor, lp2data.cor
+         id="tspan323">                   correlation: Xpattern, pattern2lp, lp2data, lp2X
 </tspan><tspan
          x="-214.64648"
          y="407.59478"
-         id="tspan336">                   weights: XYR, likelihood, Omega 
-</tspan></text>
-    <text
+         id="tspan324">                   weights: XYR, likelihood, Omega 
+</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,42.818234,466.08823)"
        id="text203"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect203);display:inline"><tspan
          x="164.29492"
          y="107.59478"
-         id="tspan339"><tspan
+         id="tspan327"><tspan
    style="fill:#0000ff"
-   id="tspan337">dVcov</tspan> [<tspan
+   id="tspan325">dVcov</tspan> [<tspan
    style="fill:#800080"
-   id="tspan338">numeric array</tspan>] </tspan></text>
-    <text
+   id="tspan326">numeric array</tspan>] </tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,43.273904,517.34054)"
+       transform="matrix(0.14313077,0,0,0.14313077,43.273904,506.54808)"
        id="text206"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect206);display:inline"><tspan
          x="161.89258"
          y="107.59478"
-         id="tspan342"><tspan
+         id="tspan330"><tspan
    style="fill:#0000ff"
-   id="tspan340">fitted</tspan> [<tspan
+   id="tspan328">fitted</tspan> [<tspan
    style="fill:#800080"
-   id="tspan341">numeric vector</tspan>] </tspan></text>
-    <text
+   id="tspan329">numeric vector</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,33.825034,426.1058)"
        id="text215"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect215);display:inline"><tspan
          x="225.58398"
          y="107.59478"
-         id="tspan345"><tspan
+         id="tspan333"><tspan
    style="fill:#0000ff"
-   id="tspan343">logLik</tspan> [<tspan
+   id="tspan331">logLik</tspan> [<tspan
    style="fill:#800080"
-   id="tspan344">numeric</tspan>] </tspan></text>
-    <text
+   id="tspan332">numeric</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,58.172641,491.65568)"
        id="text219"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect219);display:inline"><tspan
          x="56.882812"
          y="107.59478"
-         id="tspan348"><tspan
+         id="tspan336"><tspan
    style="fill:#0000ff"
-   id="tspan346">Omega</tspan> [<tspan
+   id="tspan334">Omega</tspan> [<tspan
    style="fill:#800080"
-   id="tspan347">list of numeric matrices</tspan>] </tspan></text>
-    <text
-       xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,62.405062,504.49811)"
-       id="text226"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect226);display:inline"><tspan
-         x="27.3125"
-         y="107.59478"
-         id="tspan351"><tspan
-   style="fill:#0000ff"
-   id="tspan349">OmegaM1</tspan> [<tspan
-   style="fill:#800080"
-   id="tspan350">list of numeric matrices</tspan>] </tspan></text>
-    <text
+   id="tspan335">list of numeric matrices</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,76.888666,393.35106)"
        id="text229"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect229);display:inline"><tspan
          x="-73.703125"
          y="107.59478"
-         id="tspan354"><tspan
+         id="tspan339"><tspan
    style="fill:#0000ff"
-   id="tspan352">opt</tspan> [<tspan
+   id="tspan337">opt</tspan> [<tspan
    style="fill:#800080"
-   id="tspan353">list</tspan>]: estimate, previous.estimate, logLik, </tspan><tspan
+   id="tspan338">list</tspan>]: estimate, previous.estimate, logLik, </tspan><tspan
          x="64.138672"
          y="157.59478"
-         id="tspan355">previous.logLik, score, cv, n.iter.</tspan></text>
-    <text
+         id="tspan340">previous.logLik, score, cv, n.iter.</tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,48.205204,530.06836)"
+       transform="matrix(0.14313077,0,0,0.14313077,48.205204,519.2759)"
        id="text241"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect241);display:inline"><tspan
          x="125.1543"
          y="107.59478"
-         id="tspan358"><tspan
+         id="tspan343"><tspan
    style="fill:#0000ff"
-   id="tspan356">residuals</tspan> [<tspan
+   id="tspan341">residuals</tspan> [<tspan
    style="fill:#800080"
-   id="tspan357">numeric vector</tspan>] </tspan></text>
-    <text
+   id="tspan342">numeric vector</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,43.266914,438.92028)"
        id="text247"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect247);display:inline"><tspan
          x="161.12109"
          y="107.59478"
-         id="tspan361"><tspan
+         id="tspan346"><tspan
    style="fill:#0000ff"
-   id="tspan359">score</tspan> [<tspan
+   id="tspan344">score</tspan> [<tspan
    style="fill:#800080"
-   id="tspan360">numeric vector</tspan>] </tspan></text>
-    <text
+   id="tspan345">numeric vector</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,42.732964,453.36041)"
        id="text251"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect251);display:inline"><tspan
          x="165.80859"
          y="107.59478"
-         id="tspan364"><tspan
+         id="tspan349"><tspan
    style="fill:#0000ff"
-   id="tspan362">vcov</tspan> [<tspan
+   id="tspan347">vcov</tspan> [<tspan
    style="fill:#800080"
-   id="tspan363">numeric matrix</tspan>] </tspan></text>
-    <text
+   id="tspan348">numeric matrix</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,70.23672,312.75262)"
        id="text254"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect254);display:inline"><tspan
          x="-26.330078"
          y="107.59478"
-         id="tspan367"><tspan
+         id="tspan352"><tspan
    style="fill:#0000ff"
-   id="tspan365">xfactor</tspan> [<tspan
+   id="tspan350">xfactor</tspan> [<tspan
    style="fill:#800080"
-   id="tspan366">list</tspan>]: mean, variance, correlation</tspan></text>
-    <text
+   id="tspan351">list</tspan>]: mean, variance, correlation</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,47.790064,325.48043)"
        id="text259"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect259);display:inline"><tspan
          x="128.25"
          y="107.59478"
-         id="tspan370"><tspan
+         id="tspan355"><tspan
    style="fill:#0000ff"
-   id="tspan368">index.na</tspan> [<tspan
+   id="tspan353">index.na</tspan> [<tspan
    style="fill:#800080"
-   id="tspan369">numeric vector</tspan>] </tspan></text>
-    <text
+   id="tspan354">numeric vector</tspan>] </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,141.76393,453.00546)"
        id="text263"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect263);display:inline;fill:#008000"><tspan
          x="326.19922"
          y="107.59478"
-         id="tspan371">vcov()</tspan></text>
-    <path
+         id="tspan356">vcov()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 137.03349,466.90599 49.01574,0.158"
        id="path263"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,141.76393,472.70517)"
        id="text264"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect264);display:inline;fill:#008000"><tspan
          x="352.79102"
          y="107.59478"
-         id="tspan372">df()</tspan></text>
-    <path
+         id="tspan357">df()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 137.56591,492.63985 48.48332,-5.87615"
        id="path264"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 137.74338,478.60002 48.48332,5.87615"
        id="path265"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,172.82203,491.5175)"
+       transform="matrix(0.14313077,0,0,0.14313077,212.22704,491.5175)"
        id="text265"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect266);display:inline;fill:#008000"><tspan
-         x="312.44922"
+         x="49.5"
          y="107.59478"
-         id="tspan373">sigma()</tspan></text>
-    <path
+         id="tspan358">sigma(), sigma(, inverse = TRUE)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 165.07452,505.41803 49.01574,0.158"
        id="path266"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,146.55575,516.8964)"
+       transform="matrix(0.14313077,0,0,0.14313077,146.55575,506.10394)"
        id="text266"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect267);display:inline;fill:#008000"><tspan
          x="319.62695"
          y="107.59478"
-         id="tspan374">fitted()</tspan></text>
-    <path
+         id="tspan359">fitted()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
-       d="m 138.80824,530.79693 49.01574,0.158"
+       d="m 138.80824,520.00447 49.01574,0.158"
        id="path267"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,177.79132,516.8964)"
+       transform="matrix(0.14313077,0,0,0.14313077,177.79132,506.10394)"
        id="text267"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect268);display:inline;fill:#008000"><tspan
          x="303.12305"
          y="107.59478"
-         id="tspan375">predict()</tspan></text>
-    <text
+         id="tspan360">predict()</tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,160.04384,529.85206)"
+       transform="matrix(0.14313077,0,0,0.14313077,160.04384,519.0596)"
        id="text268"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect269);display:inline;fill:#008000"><tspan
          x="282.88867"
          y="107.59478"
-         id="tspan376">residuals()</tspan></text>
-    <path
+         id="tspan361">residuals()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
-       d="m 147.32703,543.75259 49.01574,0.158"
+       d="m 147.32703,532.96013 49.01574,0.158"
        id="path268"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,143.71615,438.84748)"
        id="text271"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect272);display:inline;fill:#008000"><tspan
          x="318.85547"
          y="107.59478"
-         id="tspan377">score()</tspan></text>
-    <path
+         id="tspan362">score()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 136.50106,452.74801 49.01574,0.158"
        id="path271"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,143.71615,438.84748)"
        id="text272"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect273);display:inline;fill:#008000"><tspan
          x="318.85547"
          y="107.59478"
-         id="tspan378">score()</tspan></text>
-    <path
+         id="tspan363">score()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 118.04367,439.96982 49.01574,0.158"
        id="path273"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,125.25876,426.06929)"
        id="text273"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect274);display:inline;fill:#008000"><tspan
          x="313.73828"
          y="107.59478"
-         id="tspan379">logLik()</tspan></text>
-    <path
+         id="tspan364">logLik()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 139.16318,427.01416 49.01574,0.158"
        id="path274"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,144.24857,413.11363)"
        id="text274"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect275);display:inline;fill:#008000"><tspan
          x="330.7793"
          y="107.59478"
-         id="tspan380">coef()</tspan></text>
-    <path
+         id="tspan365">coef()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
-       d="m 319.7119,351.75207 49.01574,0.158"
+       d="m 319.7119,350.85947 49.01574,0.158"
        id="path275"
-       sodipodi:nodetypes="cc" />
-    <text
-       xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,158.16603,307.18295)"
-       id="text277"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect278);display:inline;fill:#008000"><tspan
-         x="331.7168"
-         y="107.59478"
-         id="tspan382"><tspan
-           style="fill:#ff0000"
-           id="tspan381">TODO</tspan></tspan></text>
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 190.11361,325.93083 49.01574,0.158"
        id="path280"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,195.199,312.0303)"
        id="text280"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect280);display:inline;fill:#008000"><tspan
          x="315.39844"
          y="107.59478"
-         id="tspan383">levels()</tspan></text>
-    <path
+         id="tspan366">levels()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 227.00875,312.37751 49.01574,0.158"
        id="path281"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,276.51891,298.97895)"
        id="text281"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect281);display:inline;fill:#008000"><tspan
          x="23.894531"
          y="107.59478"
-         id="tspan384">model.tables(, effects = &quot;variables&quot;)</tspan></text>
-    <text
+         id="tspan367">model.tables(, effects = &quot;variables&quot;)</tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,365.25455,337.83154)"
+       transform="matrix(0.14313077,0,0,0.14313077,365.25455,336.93894)"
        id="text282"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect282);display:inline;fill:#008000"><tspan
          x="49.548828"
          y="107.59478"
-         id="tspan385">model.tables(, effects = &quot;param&quot;)</tspan></text>
-    <text
+         id="tspan368">model.tables(, effects = &quot;param&quot;)</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,360.86471,351.17541)"
        id="text283"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect283);display:inline;fill:#008000"><tspan
          x="75.222656"
          y="107.59478"
-         id="tspan386">model.matrix(, type = &quot;mean&quot;)</tspan></text>
-    <text
+         id="tspan369">model.matrix(, type = &quot;mean&quot;)</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,176.90737,282.69)"
        id="text285"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect285);display:inline;fill:#008000"><tspan
          x="63.601562"
          y="107.59478"
-         id="tspan387">model.frame(, type = &quot;original&quot;)</tspan></text>
-    <path
+         id="tspan370">model.frame(, type = &quot;original&quot;)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 133.39047,299.57716 49.01574,0.158"
        id="path285"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,278.0879,264.84811)"
        id="text289"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect290);display:inline;fill:#008000"><tspan
          x="70.242188"
          y="107.59478"
-         id="tspan388">model.tables(, effects = &quot;args&quot;)</tspan></text>
-    <text
+         id="tspan371">model.tables(, effects = &quot;args&quot;)</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,258.99808,397.4261)"
        id="text290"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect291);display:inline;fill:#008000"><tspan
          x="81.189453"
          y="107.59478"
-         id="tspan389">model.tables(, effects = &quot;opt&quot;)</tspan></text>
-    <text
-       xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,114.32974,320.31609)"
-       id="text291"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect292);display:inline;fill:#008000"><tspan
-         x="331.7168"
-         y="107.59478"
-         id="tspan391"><tspan
-           style="fill:#ff0000"
-           id="tspan390">TODO</tspan></tspan></text>
-    <path
+         id="tspan372">model.tables(, effects = &quot;opt&quot;)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 146.27732,339.06397 49.01574,0.158"
        id="path291"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,156.68696,325.16344)"
        id="text292"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect293);display:inline;fill:#008000"><tspan
          x="295.37891"
          y="107.59478"
-         id="tspan392">na.omit()</tspan></text>
-    <path
+         id="tspan373">na.omit()</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 217.61251,410.86809 49.01574,0.158"
        id="path293"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,99.685975,281.83323)"
        id="text293"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect294);display:inline;fill:#008000"><tspan
          x="331.7168"
          y="107.59478"
-         id="tspan394"><tspan
+         id="tspan375"><tspan
            style="fill:#ff0000"
-           id="tspan393">TODO</tspan></tspan></text>
-    <text
-       xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,193.05327,293.88062)"
-       id="text294"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect295);display:inline;fill:#008000"><tspan
-         x="331.7168"
-         y="107.59478"
-         id="tspan396"><tspan
-           style="fill:#ff0000"
-           id="tspan395">TODO</tspan></tspan></text>
-    <path
+           id="tspan374">TODO</tspan></tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 235.29134,279.49817 49.01574,0.158"
        id="path297"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,285.99478,327.93092)"
+       transform="matrix(0.14313077,0,0,0.14313077,285.99478,322.25172)"
        id="text297"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect298);display:inline;fill:#008000"><tspan
          x="331.7168"
          y="107.59478"
-         id="tspan398"><tspan
+         id="tspan377"><tspan
            style="fill:#ff0000"
-           id="tspan397">TODO</tspan></tspan></text>
-    <text
+           id="tspan376">TODO</tspan></tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,207.96025,503.81588)"
+       transform="matrix(0.14313077,0,0,0.14313077,229.29417,493.5254)"
        id="text298"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect299);display:inline;fill:#008000"><tspan
-         x="141.80469"
-         y="107.59478"
-         id="tspan399">sigma(, inverse = TRUE)</tspan></text>
-    <path
-       style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
-       d="m 175.11401,517.71641 49.01574,0.158"
-       id="path298"
-       sodipodi:nodetypes="cc" />
-    <text
-       xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,155.49166,498.9545)"
-       id="text299"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect300);display:inline;fill:#008000"><tspan
-         x="293.40625"
-         y="107.59478"
-         id="tspan401"><tspan
-           style="fill:#ff0000"
-           id="tspan400">TOCHECK</tspan></tspan></text>
-    <text
+       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect299);display:inline;fill:#008000" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,316.23543,371.64196)"
        id="text301"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect302);display:inline;fill:#008000" />
-    <text
+       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect302);display:inline;fill:#008000" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,432.63956,351.34327)"
        id="text2"
-       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect47);display:inline;fill:#008000" />
-    <path
+       style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect47);display:inline;fill:#008000" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 319.7119,358.31864 49.01574,0.158"
        id="path48"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,326.74251,344.75306)"
+       transform="matrix(0.14313077,0,0,0.14313077,326.74251,344.25109)"
        id="text48"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect48);display:inline;fill:#008000"><tspan
          x="317.92773"
          y="107.59478"
-         id="tspan402">index()</tspan></text>
-    <text
+         id="tspan378">index()</tspan></text><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,180.64586,288.91091)"
        id="text50"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect62);display:inline;fill:#008000"><tspan
          x="30.574219"
          y="107.59478"
-         id="tspan403">model.matrix(, type = &quot;processed&quot;)</tspan></text>
-    <path
+         id="tspan379">model.matrix(, type = &quot;processed&quot;)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 319.53443,364.53026 49.01574,0.158"
        id="path62"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,382.33916,366.7932)"
        id="text72"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect72);display:inline;fill:#008000"><tspan
          x="-69.841797"
          y="107.59478"
-         id="tspan404">model.matrix(, type = &quot;variance&quot;); getGroups(, form = &quot;variance&quot;)</tspan></text>
-    <path
+         id="tspan380">model.matrix(, type = &quot;variance&quot;); getGroups(, form = &quot;variance&quot;)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 319.53443,380.32552 49.01574,0.158"
        id="path72"
-       sodipodi:nodetypes="cc" />
-    <path
+       sodipodi:nodetypes="cc" /><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 319.53443,371.62926 49.01574,0.158"
        id="path73"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,387.84088,374.60209)"
        id="text73"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect74);display:inline;fill:#008000"><tspan
          x="-115.29102"
          y="107.59478"
-         id="tspan405">model.matrix(, type = &quot;correlation&quot;); getGroups(, form = &quot;correlation&quot;)</tspan></text>
-    <path
+         id="tspan381">model.matrix(, type = &quot;correlation&quot;); getGroups(, form = &quot;correlation&quot;)</tspan></text><path
        style="fill:#9a9892;fill-opacity:1;stroke:#000000;stroke-width:0.499999;stroke-linecap:square;stroke-opacity:1;marker-end:url(#ArrowWide)"
        d="m 319.53443,388.13441 49.01574,0.158"
        id="path74"
-       sodipodi:nodetypes="cc" />
-    <text
+       sodipodi:nodetypes="cc" /><text
        xml:space="preserve"
        transform="matrix(0.14313077,0,0,0.14313077,364.76916,358.62934)"
        id="text75"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect75);display:inline;fill:#008000"><tspan
          x="43.279297"
          y="107.59478"
-         id="tspan406">model.matrix(, type = &quot;Upattern&quot;)</tspan></text>
-    <text
+         id="tspan382">model.matrix(, type = &quot;Upattern&quot;)</tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,399.50754,328.61716)"
+       transform="matrix(0.14313077,0,0,0.14313077,399.50754,322.93796)"
        id="text76"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect76);display:inline"><tspan
          x="-138.87207"
          y="107.59478"
-         id="tspan407">(across all clusters &amp; patterns)</tspan></text>
-    <text
+         id="tspan383">(across all clusters &amp; patterns)</tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.14313077,0,0,0.14313077,498.39655,328.74266)"
+       transform="matrix(0.14313077,0,0,0.14313077,498.39655,323.06346)"
        id="text77"
        style="font-size:40px;line-height:1.25;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect77);display:inline"><tspan
          x="-161.82129"
          y="107.59478"
-         id="tspan408">(specific to a covariance pattern)</tspan></text>
-  </g>
-</svg>
+         id="tspan384">(specific to a covariance pattern)</tspan></text></g></svg>

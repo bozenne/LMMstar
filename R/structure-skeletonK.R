@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: maj 11 2023 (11:55) 
 ## Version: 
-## Last-Updated: okt  6 2026 (13:48) 
+## Last-Updated: nov 27 2026 (14:48) 
 ##           By: Brice Ozenne
-##     Update #: 112
+##     Update #: 130
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -52,7 +52,7 @@
         n.strata <- length(U.strata)
     }
     param.sigma <- structure$param[structure$param$type=="sigma","name"]
-    strata.sigma <- structure$param[structure$param$type=="sigma","index.strata"]
+    strata.sigma <- structure$param[structure$param$type=="sigma","order"]
 
     ## ** identify and name parameters
     index.k <- which(attr(X.var,"assign")>(n.strata>1)) ## complement with structure$param$index.level
@@ -60,11 +60,7 @@
         return(.skeletonK.ID(structure, U.strata = U.strata, sep = sep))
     } 
 
-    M.level.k <- attr(X.var,"M.level")[index.k,,drop=FALSE]
-    vec.level.k <- nlme::collapse(lapply(1:NCOL(M.level.k), function(iVar){
-        paste0(names(M.level.k)[iVar],M.level.k[,iVar])
-    }), sep = sep[2], as.factor = FALSE) 
-
+    M.level.k <- attr(X.var,"level")[index.k,,drop=FALSE]
     if(n.strata==1){ ## no strata
         level.k <- paste0(sep[1],nlme::collapse(M.level.k, sep = sep[2], as.factor = FALSE))
     }else if(any(colnames(M.level.k) %in% strata.var == FALSE)){ ## strata with covariate(s) - make sure the strata variable is at the end
@@ -72,9 +68,6 @@
     }else{ ## only strata
         level.k <- paste0(sep[2],nlme::collapse(M.level.k, sep = sep[2], as.factor = FALSE))
     }
-    if(!identical(colnames(X.var)[index.k],vec.level.k)){
-        stop("Could not find the k parameters in the design matrix for the variance.\n")
-    }    
     colnames(X.var)[index.k] <- paste0("k",level.k)
     colnames(lp2X.var)[index.k] <- paste0("k",level.k)
     param.k <- colnames(X.var)[index.k]
@@ -99,18 +92,18 @@
     structure$var$X <- X.var
     structure$var$lp2X <- lp2X.var
     structure.k <- data.frame(name = param.k,
-                              index.strata = strata.k,
                               type = rep("k",length=n.k),
+                              term = level.k,
+                              order = strata.k,
                               constraint = as.numeric(NA),
-                              level = level.k,
-                              code = code.k,
-                              sigma = param.sigma[match(strata.k,strata.sigma)],
-                              k.x = as.character(NA),
-                              k.y = as.character(NA),                                  
+                              reference = NA,
                               stringsAsFactors = FALSE)
+    structure.k$variable <- Map(c, sigma = as.list(param.sigma[match(strata.k,strata.sigma)]),
+                                k.x = replicate(as.character(NA), n = length(param.k), simplify = FALSE),
+                                k.y = replicate(as.character(NA), n = length(param.k), simplify = FALSE))
+    structure.k$level <- as.list(code.k)
     rownames(structure.k) <- NULL
     structure$param <- rbind(structure$param, structure.k)
-    ## attr(structure$param,"level.var") <- c(attr(structure$param,"level.var"), outK$code)
 
     ## ** export
     return(structure)

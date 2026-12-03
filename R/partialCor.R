@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: May  1 2022 (17:01) 
 ## Version: 
-## Last-Updated: okt 17 2025 (10:48) 
+## Last-Updated: dec  2 2026 (13:37) 
 ##           By: Brice Ozenne
-##     Update #: 563
+##     Update #: 564
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -576,7 +576,7 @@ partialCor.lmm <- function(object, level = 0.95, R2 = FALSE, se = TRUE, df = TRU
 ## * R2 stuff
 ## ## ** partial percentage of variance explained (R2)
 ## index.cluster <- object$design$index.cluster
-## index.clusterTime <- attr(object$design$index.clusterTime,"vectorwise")
+## index.time <- attr(object$design$index.time,"vectorwise")
 ## X.pattern <- object$design$vcov$Upattern
 ## name.pattern <- X.pattern$name
 

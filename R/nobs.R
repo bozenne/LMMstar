@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:41) 
 ## Version: 
-## Last-Updated: aug  8 2024 (13:32) 
+## Last-Updated: dec  2 2026 (13:46) 
 ##           By: Brice Ozenne
-##     Update #: 32
+##     Update #: 42
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -41,14 +41,18 @@ nobs.lmm <- function(object, ...){
     if(length(dots)>0){
         stop("Unknown argument(s) \'",paste(names(dots),collapse="\' \'"),"\'. \n")
     }
+    table.n <- stats::model.tables(object, effects = "variables")
 
     ## ** extract
-    return(c(obs = length(object$design$Y), ## number of observations without missing data
-             cluster = length(object$design$index.cluster), ## number of cluster with a least one observed data
-             missing.obs = length(object$index.na),
-             missing.cluster = sum(is.na(object$cluster$index))
-             )
-           )
+    out <- c(obs = length(object$design$index.cluster), ## number of observations without missing data
+             cluster = length(object$design$index.clusterStrata), ## number of cluster with a least one observed data
+             missing.obs = 0,
+             missing.cluster = 0)
+    if(!is.null(object$index.na)){
+         out["missing.obs"] <- length(object$index.na)
+         out["missing.cluster"] <- length(levels(attr(object$index.na,"cluster"))) - length(object$design$index.clusterStrata)
+    }
+    return(out)
 }
 
 ## * nobs.mlmm

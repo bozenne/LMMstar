@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: apr 13 2022 (10:06) 
 ## Version: 
-## Last-Updated: okt 19 2026 (17:24) 
+## Last-Updated: dec  2 2026 (13:47) 
 ##           By: Brice Ozenne
-##     Update #: 1036
+##     Update #: 1089
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -16,7 +16,7 @@
 ### Code:
 
 `.findUpatterns` <-function(structure, 
-                            index.clusterTime, U.time,
+                            index.time, U.time,
                             index.cluster, U.cluster,
                             index.clusterStrata, U.strata,
                             sep){
@@ -25,7 +25,7 @@
 
 ## * .findUpatterns.ID
 .findUpatterns.ID <- function(structure, 
-                              index.clusterTime, U.time,
+                              index.time, U.time,
                               index.cluster, U.cluster,
                               index.clusterStrata, U.strata,
                               sep){
@@ -46,7 +46,7 @@
     ## number of variance patterns
     n.pattern.var <- length(pattern2lp.var)
     ## name of the variance pattern
-    Upattern.var <- 1:n.pattern.var
+    Upattern.var <- paste0("V",1:n.pattern.var)
 
     Upattern <- data.frame(name = as.character(Upattern.var),
                            var = Upattern.var,
@@ -56,8 +56,8 @@
                            index.cluster = NA,
                            param  = NA)
 
-    Upattern$index.strata <- unname(tapply(index.clusterStrata, pattern.var, unique)[Upattern$var])
-    Upattern$index.cluster <- unname(tapply(U.cluster, pattern.var, unique)[Upattern$var])
+    Upattern$index.strata <- unname(tapply(index.clusterStrata, factor(pattern.var, labels = Upattern.var), unique)[Upattern$var])
+    Upattern$index.cluster <- unname(tapply(U.cluster, factor(pattern.var, labels = Upattern.var), unique)[Upattern$var])
     Upattern$n.time <- lengths(pattern2lp.var) ## some patterns may be the same but for different combinations of times (e.g. CS for 3 timepoints but could be 1:3 or 2:4)
 
     ## find param with non-0 value in the design matrix
@@ -86,12 +86,13 @@
     })
 
     ## ** export
-    structure$pattern <- data.frame(all = as.character(pattern.var), vcov = as.character(pattern.var))
+    structure$pattern <- data.frame(all = Upattern.var[pattern.var], vcov = Upattern.var[pattern.var])
     structure$Upattern <- Upattern
-    structure$var$Xpattern <- Xpattern.var
+    structure$var$Xpattern <- stats::setNames(Xpattern.var, Upattern$var)
     structure$var$X <- NULL
     structure$var$pattern <- NULL
     structure$var$lp <- NULL
+    names(structure$var$pattern2lp) <- Upattern$var
     return(structure)
 }
 
@@ -101,17 +102,17 @@
 
 ## * .findUpatterns.CS
 .findUpatterns.CS <- function(structure, 
-                              index.clusterTime, U.time,
+                              index.time, U.time,
                               index.cluster, U.cluster,
                               index.clusterStrata, U.strata,
                               sep){
 
     ## ** identify unique var patterns
     Upatterns.init <- .findUpatterns.IND(structure = structure, 
-                                         index.clusterTime = index.clusterTime, U.time = U.time,
+                                         index.time = index.time, U.time = U.time,
                                          index.cluster = index.cluster, U.cluster = U.cluster,
                                          index.clusterStrata = index.clusterStrata, U.strata = U.strata)
-    
+
     UpatternVar <- Upatterns.init$Upattern
     Xpattern.var <- Upatterns.init$var$Xpattern
     if(sum("rho" %in% structure$param$type & is.na(structure$param$constraint)) == 0){return(Upatterns.init)} ## no 'free' correlation parameter
@@ -120,8 +121,9 @@
     n.cluster <- length(U.cluster)
     structure.param <- structure$param[structure$param$type=="rho",]
     ## from linear predictor to correlation parameter
+
     lp2rho <- do.call(c,lapply(1:NROW(structure.param$name), function(iRow){ ## iRow <- 1
-        stats::setNames(rep(structure.param$name[iRow], length(structure.param$code[[iRow]])), as.character(structure.param$code[[iRow]]))
+        stats::setNames(rep(structure.param$name[iRow], length(structure.param$level[[iRow]])), as.character(structure.param$level[[iRow]]))
     }))
 
     ## *** group clusters by linear predictor patterns
@@ -139,7 +141,7 @@
     ## representative cluster for each correlation pattern
     indexPatternCluster1.cor <- sapply(ls.indexPatternCluster.cor,"[",1)
     ## name of the correlation pattern
-    Upattern.cor <- 1:length(pattern2lp.cor)
+    Upattern.cor <- paste0("C",1:length(pattern2lp.cor))
     ## number of observations per correlation pattern
     nobs.Upattern.cor <- lengths(index.cluster[indexPatternCluster1.cor]) 
 
@@ -169,18 +171,19 @@
                               n.time = NA,
                               index.cluster = NA,
                               param = NA)
-    UpatternCor$index.strata <- unname(tapply(index.clusterStrata, pattern.cor, unique)[UpatternCor$cor])
-    UpatternCor$index.cluster <- unname(tapply(U.cluster, pattern.cor, unique)[UpatternCor$cor])
+    
+    UpatternCor$index.strata <- unname(tapply(index.clusterStrata, factor(pattern.cor, labels = Upattern.cor), unique)[UpatternCor$cor])
+    UpatternCor$index.cluster <- unname(tapply(U.cluster, factor(pattern.cor, labels = Upattern.cor), unique)[UpatternCor$cor])
     UpatternCor$n.time <- lengths(pattern2lp.cor)
 
     ## use intersect instead of unique to keep common ordering of the model parameters, i.e. avoid to have rho1, rho2 in one pattern and rho2, rho1 in the other
-    UpatternCor$param <- tapply(pattern.pairwise$param.rho, INDEX = factor(pattern.pairwise$pattern,Upattern.cor),
+    UpatternCor$param <- tapply(pattern.pairwise$param.rho, INDEX = factor(pattern.pairwise$pattern, labels = Upattern.cor),
                                 FUN = function(iVec){intersect(structure.param$name,iVec)},simplify=FALSE) 
 
     ## *** characterize each correlation pattern
     Xpattern.cor <- lapply(1:NROW(UpatternCor), function(iP){ ## iP <- 1
         iN.time <- UpatternCor$n.time[iP]
-        iPattern.pairwise <- pattern.pairwise[pattern.pairwise$pattern == UpatternCor$cor[iP],,drop=FALSE]
+        iPattern.pairwise <- pattern.pairwise[Upattern.cor[pattern.pairwise$pattern] == UpatternCor$cor[iP],,drop=FALSE]
         iM <- matrix(NA_character_, nrow = iN.time, ncol = iN.time)
         iM[iPattern.pairwise[,"index.x"] + iN.time*(iPattern.pairwise[,"index.y"]-1)] <- iPattern.pairwise[,"param.rho"]
         iM[iPattern.pairwise[,"index.y"] + iN.time*(iPattern.pairwise[,"index.x"]-1)] <- iPattern.pairwise[,"param.rho"]
@@ -192,13 +195,13 @@
     })
 
     ## ** joint variance and correlation patterns
-    vec.pattern <- paste0(structure$var$pattern,sep["pattern"],structure$cor$pattern)
+    vec.pattern <- paste0(UpatternVar$var[structure$var$pattern],sep["pattern"],UpatternCor$cor[structure$cor$pattern])
     test.Upattern <- !duplicated(vec.pattern)
     index.Upattern <- which(test.Upattern)[order(vec.pattern[test.Upattern])] ## re-order index so patterns appears in alphabetic order (instead of order driven by the dataset)
 
     Upattern <- data.frame(name = vec.pattern[index.Upattern],
-                           var = structure$var$pattern[index.Upattern],
-                           cor = structure$cor$pattern[index.Upattern],
+                           var = UpatternVar$var[structure$var$pattern[index.Upattern]],
+                           cor = UpatternCor$cor[structure$cor$pattern[index.Upattern]],
                            index.strata = NA,
                            n.time = NA,
                            index.cluster = NA,
@@ -219,9 +222,11 @@
     structure$var$Xpattern <- Xpattern.var
     structure$var$pattern <- NULL
     structure$var$lp <- NULL
-    structure$cor$Xpattern <- Xpattern.cor
+    names(structure$var$pattern2lp) <- names(Upatterns.init$var$pattern2lp)
+    structure$cor$Xpattern <- stats::setNames(Xpattern.cor,UpatternCor$cor)
     structure$cor$pattern <- NULL
     structure$cor$lp <- NULL
+    names(structure$cor$pattern2lp) <- Upattern$cor
     return(structure)
 }
 
@@ -243,7 +248,7 @@
 
 ## * .findUpatterns_CUSTOM
 .findUpatterns.CUSTOM <- function(structure, 
-                                  index.clusterTime, U.time,
+                                  index.time, U.time,
                                   index.cluster, U.cluster,
                                   index.clusterStrata, U.strata,
                                   sep){

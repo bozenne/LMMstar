@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 16 2026 (15:09) 
 ## Version: 
-## Last-Updated: okt 16 2026 (15:10) 
+## Last-Updated: dec  3 2026 (14:54) 
 ##           By: Brice Ozenne
-##     Update #: 2
+##     Update #: 3
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -21,7 +21,7 @@
 ##' @keywords internal
 
 na.omit.lmm <- function(object, ...){
-    return(object$na.omit)
+    return(object$index.na)
 }
 
 ##----------------------------------------------------------------------

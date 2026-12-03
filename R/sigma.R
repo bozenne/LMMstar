@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (12:57) 
 ## Version: 
-## Last-Updated: okt 16 2026 (14:19) 
+## Last-Updated: dec  2 2026 (13:37) 
 ##           By: Brice Ozenne
-##     Update #: 834
+##     Update #: 835
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -95,12 +95,12 @@ sigma.lmm <- function(object, cluster = NULL, p = NULL, chol = FALSE, inverse = 
     object.cluster <- object$cluster$levels
     object.cluster.num <- object$cluster$index
     object.index.cluster <- object$design$index.cluster
-    object.index.clusterTime <- object$design$index.clusterTime
+    object.index.time <- object$design$index.time
     
     ## find cluster index associated to each pattern
     pattern.index.cluster1 <- sapply(attr(object.structure$pattern,"list")[Upattern$name],"[",1)
     ## find time associated to each pattern
-    pattern.Utime <- stats::setNames(lapply(object.index.clusterTime[pattern.index.cluster1], function(iIndex){U.time[iIndex]}),
+    pattern.Utime <- stats::setNames(lapply(object.index.time[pattern.index.cluster1], function(iIndex){U.time[iIndex]}),
                                      Upattern$name)
 
     ## ** normalize user imput
@@ -236,7 +236,7 @@ sigma.lmm <- function(object, cluster = NULL, p = NULL, chol = FALSE, inverse = 
                                  param = theta,
                                  simplify = TRUE)
             ## identify timepoints
-            Omega.time <- lapply(object$design$index.clusterTime, function(iIndex){U.time[iIndex]})
+            Omega.time <- lapply(object$design$index.time, function(iIndex){U.time[iIndex]})
         }
 
         ## add groups
@@ -265,15 +265,15 @@ sigma.lmm <- function(object, cluster = NULL, p = NULL, chol = FALSE, inverse = 
                              simplify = TRUE)
         ## identify timepoints
         Unewpattern <- newdesign$vcov$Upattern
-        newdesign.index.clusterTime <- newdesign$index.clusterTime
+        newdesign.index.time <- newdesign$index.time
         newpattern.index.cluster1 <- sapply(attr(newdesign$vcov$pattern,"list")[names(Omega)],"[",1)
-        newpattern.Utime <- stats::setNames(lapply(newdesign.index.clusterTime[newpattern.index.cluster1], function(iIndex){U.time[iIndex]}),
+        newpattern.Utime <- stats::setNames(lapply(newdesign.index.time[newpattern.index.cluster1], function(iIndex){U.time[iIndex]}),
                                             Unewpattern$name)
         Omega.time <- newpattern.Utime[names(Omega)]
         ## identify index
         pattern.cluster <- newdesign$vcov$pattern
         index.cluster <- newdesign$index.cluster[cluster.num]
-        index.clusterTime <- newdesign$index.clusterTime[cluster.num]
+        index.time <- newdesign$index.time[cluster.num]
 
     }else{ ## for existing clusters and time
 

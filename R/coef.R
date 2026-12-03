@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:30) 
 ## Version: 
-## Last-Updated: okt 15 2026 (11:23) 
+## Last-Updated: dec  3 2026 (17:50) 
 ##           By: Brice Ozenne
-##     Update #: 1413
+##     Update #: 1430
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -98,21 +98,18 @@ coef.lmm <- function(object, effects = NULL, p = NULL,
                      simplify = TRUE, ...){
 
     mycall <- match.call()
-    
+
     ## ** extract from object
-    param.name <- object$design$param$name
-    param.type <- stats::setNames(object$design$param$type,param.name)
-    param.level <- stats::setNames(object$design$param$level,param.name)
-    param.sigma <- stats::setNames(object$design$param$sigma,param.name)
-    param.k.x <- stats::setNames(object$design$param$k.x,param.name)
-    param.k.y <- stats::setNames(object$design$param$k.y,param.name)
-
-
-    object.reparametrize.index <- transform(object, type = "index")
-    object.reparametrize.name <- param.name[object.reparametrize.index]
-    object.reparametrize.value <- transform(object, type = "value(originalName)")[object.reparametrize.name]
-    object.reparametrize.newname <- transform(object, type = "name")[object.reparametrize.name]
-
+    table.param <- stats::model.tables(object, effects = "param")
+    index.trans <- transform(object, type = "index")
+    paramTrans.value <- transform(object, type = "value(originalName)")[index.trans]
+    paramTrans.name <- transform(object, type = "name")[index.trans]
+    paramTrans.type <- stats::setNames(table.param[index.trans,"type"], table.param[index.trans,"name"])
+    paramTrans.level <- stats::setNames(table.param[index.trans,"term"], table.param[index.trans,"name"])
+    paramTrans.sigma <- stats::setNames(sapply(table.param[index.trans,"variable"],"[","sigma"), table.param[index.trans,"name"])
+    paramTrans.k.x <- stats::setNames(sapply(table.param[index.trans,"variable"],"[","k.x"), table.param[index.trans,"name"])
+    paramTrans.k.y <- stats::setNames(sapply(table.param[index.trans,"variable"],"[","k.y"), table.param[index.trans,"name"])
+    
     ## ** normalize user imput
     ## *** dots
     dots <- list(...)
@@ -208,28 +205,28 @@ coef.lmm <- function(object, effects = NULL, p = NULL,
     ## ** apply transformation request by the user
     if(is.null(p) && test.notransform){
         theta.trans <- theta
-        theta.trans[match(object.reparametrize.name, names(theta))] <- object.reparametrize.value
-        if(transform.names && !is.null(object.reparametrize.newname)){
-            names(theta.trans)[match(object.reparametrize.name, names(theta))] <- object.reparametrize.newname
+        theta.trans[match(names(paramTrans.value), names(theta))] <- paramTrans.value
+        if(transform.names && !is.null(paramTrans.name)){
+            names(theta.trans)[match(names(paramTrans.value), names(theta))] <- paramTrans.name
         }        
     }else if((transform.sigma == "none" || "variance" %in% effects2 == FALSE) && (transform.k == "none" || "variance" %in% effects2 == FALSE) && (transform.rho == "none" || "correlation" %in% effects2 == FALSE)){
         theta.trans <- theta
     }else{
-        reparam <- .reparametrize(p = theta[object.reparametrize.name],  
-                                  type = param.type[object.reparametrize.name],
-                                  sigma = param.sigma[object.reparametrize.name],
-                                  k.x = param.k.x[object.reparametrize.name],
-                                  k.y = param.k.y[object.reparametrize.name],
-                                  level = param.level[object.reparametrize.name],                                              
+        reparam <- .reparametrize(p = theta[paramTrans.name],  
+                                  type = paramTrans.type,
+                                  sigma = paramTrans.sigma,
+                                  k.x = paramTrans.k.x,
+                                  k.y = paramTrans.k.y,
+                                  level = paramTrans.level,                                              
                                   Jacobian = FALSE, dJacobian = FALSE, inverse = FALSE,
                                   transform.sigma = transform.sigma,
                                   transform.k = transform.k,
                                   transform.rho = transform.rho,
                                   transform.names = transform.names)
         theta.trans <- theta
-        theta.trans[match(object.reparametrize.name, names(theta))] <- reparam$p
+        theta.trans[match(paramTrans.name, names(theta))] <- reparam$p
         if(transform.names){
-            names(theta.trans)[match(object.reparametrize.name, names(theta))] <- reparam$newname
+            names(theta.trans)[match(paramTrans.name, names(theta))] <- reparam$newname
         }        
     }
 
@@ -238,14 +235,16 @@ coef.lmm <- function(object, effects = NULL, p = NULL,
                                "mean" = "mu",
                                "variance" = c("sigma","k"),
                                "correlation" = "rho"))
-    out <- theta.trans[param.type %in% keep.type]
+    out <- theta.trans[table.param$type %in% keep.type]
 
     ## ** export
     if(!simplify){
-        attr(out,"type") <- unname(param.type[param.type %in% keep.type])
-        attr(out,"sigma") <- unname(param.sigma[param.type %in% keep.type])
-        attr(out,"k.x") <- unname(param.k.x[param.type %in% keep.type])
-        attr(out,"k.y") <- unname(param.k.y[param.type %in% keep.type])
+        index.subset <- which(table.param$type %in% keep.type,"type")
+        
+        attr(out,"type") <- unname(table.param[index.subset,"type"])
+        attr(out,"sigma") <- unname(c(rep(NA, sum(table.param$type=="mu")), paramTrans.sigma)[index.subset])
+        attr(out,"k.x") <- unname(c(rep(NA, sum(table.param$type=="mu")), paramTrans.k.x)[index.subset])
+        attr(out,"k.y") <- unname(c(rep(NA, sum(table.param$type=="mu")), paramTrans.k.y)[index.subset])
     }    
     return(out)
 }

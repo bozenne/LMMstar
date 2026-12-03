@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (17:26) 
 ## Version: 
-## Last-Updated: okt 15 2026 (15:15) 
+## Last-Updated: dec  2 2026 (13:04) 
 ##           By: Brice Ozenne
-##     Update #: 572
+##     Update #: 573
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -223,7 +223,7 @@ logLik.mlmm <- function(object, newdata = NULL, p = NULL, indiv = FALSE, ...){
     }
 
     ## ** export
-    return(ll)
+    return(unname(ll))
 }
 
 

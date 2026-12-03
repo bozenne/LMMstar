@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep 16 2021 (13:18) 
 ## Version: 
-## Last-Updated: okt 19 2026 (17:00) 
+## Last-Updated: dec  2 2026 (13:55) 
 ##           By: Brice Ozenne
-##     Update #: 499
+##     Update #: 507
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -76,11 +76,11 @@
     ## ** prepare
     ## pattern
     if(is.null(Upattern)){
-        Upattern <- object$Upattern
+        Upattern <- object$pattern2param
     }
     n.Upattern <- NROW(Upattern)
-    X.var <- object$var$Xpattern
-    X.cor <- object$cor$Xpattern
+    X.var <- object$variance$Xpattern
+    X.cor <- object$correlation$Xpattern
     
     ## param
     type <- stats::setNames(object$param$type, object$param$name)
@@ -95,34 +95,35 @@
     }
 
     ## ** loop over covariance patterns
-    out <- lapply(1:n.Upattern, function(iPattern){ ## iPattern <- 1
+    out <- lapply(1:n.Upattern, function(iP){ ## iPattern <- 1
 
         ## *** patterns
-        iPattern.var <- Upattern[iPattern,"var"]
-        iPattern.cor <- Upattern[iPattern,"cor"]
-        iNtime <- Upattern[iPattern,"n.time"]
+        iPattern.var <- Upattern[iP,"var"]
+        iPattern.cor <- Upattern[iP,"cor"]
+        iNtime <- Upattern[iP,"n.time"]
+        iName <- Upattern[iP,"name"]
 
         ## *** Omega
-        iOmega.sd <- attr(Omega[[iPattern]],"sd")
-        iOmega.cor <- attr(Omega[[iPattern]],"cor")
-        iOmega <- Omega[[iPattern]]; attr(iOmega,"sd") <- NULL; attr(iOmega,"cor") <- NULL;
+        iOmega.sd <- attr(Omega[[iName]],"sd")
+        iOmega.cor <- attr(Omega[[iName]],"cor")
+        iOmega <- Omega[[iName]]; attr(iOmega,"sd") <- NULL; attr(iOmega,"cor") <- NULL;
 
         ## *** relevant parameters
-        iName.param <- Upattern[iPattern,"param"][[1]]
+        iName.param <- Upattern[iP,"param"][[1]]
         ## special case with a single timepoint and therefore no correlation parameter
         ## so maybe no parameter at all if the variance is constrained
         if(is.null(iName.param)){
             return(NULL)
         }else{
-            iPair <- pair[which(pair[[Upattern[iPattern,"name"]]]),c("name","param1","param2"),drop=FALSE]
+            iPair <- pair[which(pair[[iName]]),c("name","param1","param2"),drop=FALSE]
             n.iPair <- NROW(iPair)
             iHess <- replicate(n = n.iPair, matrix(0, nrow = iNtime, ncol = iNtime), simplify = FALSE)
             names(iHess) <- iPair$name
         }
-        
+
         ## *** loop over all pairs of parameters
         for(iiPair in 1:n.iPair){ ## iiPair <- 2
-
+            
             ## name of parameters
             iCoef1 <- iPair[iiPair,"param1"]
             iCoef2 <- iPair[iiPair,"param2"]
@@ -206,10 +207,10 @@
 .calc_d2Omega.CUSTOM <- function(object, param, Omega, dOmega, Jacobian = NULL, dJacobian = NULL,
                                  transform.sigma = NULL, transform.k = NULL, transform.rho = NULL){
 
-    Upattern <- object$Upattern
+    Upattern <- object$pattern2param
     n.Upattern <- NROW(Upattern)
-    X.var <- object$var$Xpattern
-    X.cor <- object$cor$Xpattern
+    X.var <- object$variance$Xpattern
+    X.cor <- object$correlation$Xpattern
     FCT.sigma <- object$FCT.sigma
     FCT.rho <- object$FCT.rho
     dFCT.sigma <- object$dFCT.sigma
@@ -256,13 +257,13 @@
 
         ## normalize to expected output
         out <- stats::setNames(vector(mode = "list", length = n.Upattern), Upattern$name)
-        for(iPattern in 1:n.Upattern){
+        for(iP in 1:n.Upattern){
             
-            iIndex.pattern <- vec.pattern[!duplicated(vec.patternXparam)]==Upattern$name[iPattern]
+            iIndex.pattern <- vec.pattern[!duplicated(vec.patternXparam)]==Upattern[iP,"name"]
             iParam.pattern <- vec.param[!duplicated(vec.patternXparam)][iIndex.pattern]
             iList.d2Omega <- list.d2Omega[iIndex.pattern]
 
-            out[[iPattern]] <- apply(pair.varcoef[[Upattern$name[iPattern]]], MARGIN = 2, simplify = FALSE, function(iCol){ ## iCol <- pair.varcoef[[Upattern$name[iPattern]]][,1]
+            out[[iP]] <- apply(pair.varcoef[[Upattern[iP,"name"]]], MARGIN = 2, simplify = FALSE, function(iCol){ ## iCol <- pair.varcoef[[Upattern$name[iP]]][,1]
                 iList.d2Omega[[which(iParam.pattern==iCol[1])]][[iCol[2]]]
             })
 
@@ -270,24 +271,25 @@
     }else{
 
         out <- stats::setNames(vector(mode = "list", length = n.Upattern), Upattern$name)
-        for(iPattern in 1:n.Upattern){ ## iPattern <- 1
+        for(iP in 1:n.Upattern){ ## iP <- 1
 
-            iPattern.var <- Upattern$var[iPattern]
-            iNtime <- Upattern$n.time[iPattern]
+            iPattern.var <- Upattern[iP,"var"]
+            iNtime <- Upattern[iP,"n.time"]
+            iName <- Upattern[iP,"name"]
             iX.var <- X.var[[iPattern.var]]
-            iOmega.sd <- attr(Omega[[iPattern]], "sd")
+            iOmega.sd <- attr(Omega[[iName]], "sd")
             idOmega.sd <- dFCT.sigma(p = param[name.sigma], n.time = iNtime, X = iX.var)
             id2Omega.sd <- d2FCT.sigma(p = param[name.sigma], n.time = iNtime, X = iX.var)
 
-            if(iNtime > 1 && !is.na(Upattern$cor[iPattern])){
-                iPattern.cor <- Upattern$cor[iPattern]
-                iX.cor <- X.cor[[iPattern.cor]]
-                iOmega.cor <- attr(Omega[[iPattern]], "cor")
+            if(iNtime > 1 && !is.na(Upattern[iName,"cor"])){
+                iPattern.cor <- Upattern[iP,"cor"]
+                iX.cor <- X.cor[[iName]]
+                iOmega.cor <- attr(Omega[[iName]], "cor")
                 idOmega.cor <- dFCT.rho(p = param[name.rho], n.time = iNtime, X = iX.cor)
                 id2Omega.cor <- d2FCT.rho(p = param[name.rho], n.time = iNtime, X = iX.cor)
             }
 
-            out[[iPattern]] <- apply(pair.varcoef[[Upattern$name[iPattern]]], MARGIN = 2, simplify = FALSE, function(iCol){ ## iCol <- pair.varcoef[[Upattern$name[iPattern]]][,1]
+            out[[iP]] <- apply(pair.varcoef[[iName]], MARGIN = 2, simplify = FALSE, function(iCol){ ## iCol <- pair.varcoef[[Upattern$name[iP]]][,1]
                 iDeriv <- matrix(0, iNtime, iNtime)
                 if(iCol[1] %in% name.sigma && iCol[2] %in% name.sigma){
                     if(iCol[1]==iCol[2]){

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep 16 2021 (13:20) 
 ## Version: 
-## Last-Updated: okt 19 2026 (15:11) 
+## Last-Updated: dec  2 2026 (13:36) 
 ##           By: Brice Ozenne
-##     Update #: 739
+##     Update #: 847
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -20,10 +20,8 @@
 ##' @description Initialize the parameters of the variance-covariance structure using residual variance and correlations.
 ##' @noRd
 ##'
-##' @param structure [structure]
+##' @param structure [structure] design information about the mean, variance, and covariance structure
 ##' @param residuals [vector] vector of residuals.
-##' @param Xmean [matrix] design matrix for the mean effects used to estimate the residual degrees-of-freedom for variance calculation.
-##' @param index.cluster [list of numeric vectors] position of the observations of each cluster.
 ##' @param init.cor [1,2] method to initialize the correlation parameters.
 ##'
 ##' @keywords internal
@@ -66,25 +64,25 @@
 ##' .initialize(Sun4, residuals = residuals(eGas.lm))
 ##' .initialize(Sun24, residuals = residuals(eGas.lm))
 `.initialize` <-
-    function(object, init.cor, method.fit, residuals, Xmean, index.cluster) UseMethod(".initialize")
+    function(object, init.cor, method.fit, residuals) UseMethod(".initialize")
 `.initialize2` <-
-    function(object, index.clusterTime, Omega) UseMethod(".initialize2")
+    function(object, Omega) UseMethod(".initialize2")
 
 ## * initialize.ID
-.initialize.ID <- function(object, init.cor, method.fit, residuals, Xmean, index.cluster){
+.initialize.ID <- function(object, init.cor, method.fit, residuals){
     
     ## ** extract information
-    structure.param <- object$param[is.na(object$param$constraint),,drop=FALSE]
+    structure.param <- object$param[is.na(object$param$constraint) & object$param$type != "mu",,drop=FALSE]
     param.type <- stats::setNames(structure.param$type,structure.param$name)
-    param.strata <- stats::setNames(structure.param$index.strata,structure.param$name)
+    param.strata <- stats::setNames(structure.param$order, structure.param$name)
     Upattern.var <- getGroups(object, form = "variance", data = "pattern")
+    Xmean <- object$mean ## 
     
     ## ** combine all residuals and all design matrices
     M.res <- do.call(rbind,lapply(Upattern.var, function(iPattern){ ## iPattern <- 1
-        cluster.iPattern <- getGroups(object, form = "variance", level = iPattern, data = "cluster")
+        obs.iPattern <- getGroups(object, form = "variance", level = iPattern, data = "index.cluster")
         strata.iPattern <- getGroups(object, form = "variance", level = iPattern, data = "strata")
         lp.iPattern <- getGroups(object, form = "variance", level = iPattern, data = "lp")
-        obs.iPattern <- unlist(index.cluster[cluster.iPattern])
         
         iOut <- data.frame(index.lp = lp.iPattern, ## recycled to match cluster length
                            index.obs = obs.iPattern,
@@ -92,10 +90,10 @@
                            residuals = residuals[obs.iPattern])
         return(iOut)
     }))
-
-    ## ** extract information
+    
+    ## ** process information
     epsilon2 <- M.res$residuals^2
-    X <- object$var$lp2X[M.res$index.lp,,drop=FALSE]
+    X <- object$variance$lp2X[M.res$index.lp,,drop=FALSE]
     paramVar.type <- param.type[colnames(X)]
     paramVar.strata <- param.strata[colnames(X)]
     n.strata <- length(unique(paramVar.strata))
@@ -173,10 +171,10 @@
 }
 
 ## * initialize2.ID
-.initialize2.ID <- function(object, index.clusterTime, Omega){
+.initialize2.ID <- function(object, Omega){
 
     ## ** extract information
-    structure.param <- object$param[is.na(object$param$constraint),,drop=FALSE]
+    structure.param <- object$param[is.na(object$param$constraint) & object$param$type != "mu",,drop=FALSE]
     param.type <- stats::setNames(structure.param$type,structure.param$name)
     Upattern.var <- getGroups(object, form = "variance", data = "pattern")
         
@@ -187,11 +185,11 @@
         ncluster.iPattern <- length(cluster.iPattern)
         ## repetitions corresponding to each cluster
         ## may not be identical despite same Omega (e.g. CS structure) as the first cluster maybe be 1,3,4 while the second is 1,2,3
-        time.iPattern <- sapply(index.clusterTime[cluster.iPattern],paste,collapse="")
+        time.iPattern <- sapply(object$index.time[cluster.iPattern],paste,collapse="")
         tableTime.iPattern <- table(time.iPattern)
         Y.iPattern <- unlist(lapply(names(tableTime.iPattern), function(iTime){ ## iTime <- names(tableTime.iPattern)[1]
             ## use the first cluster of the pattern with a given vector of times
-            iIndex <- index.clusterTime[[cluster.iPattern[which(time.iPattern==iTime)][1]]]
+            iIndex <- object$index.time[[cluster.iPattern[which(time.iPattern==iTime)][1]]]
             diag(Omega[iIndex,iIndex,drop=FALSE])
         }))
         ## design matrix with parameters for the pattern
@@ -232,10 +230,11 @@
 .initialize2.IND <- .initialize2.ID
 
 ## * initialize.CS
-.initialize.CS <- function(object, init.cor, method.fit, residuals, Xmean, index.cluster){
+.initialize.CS <- function(object, init.cor, method.fit, residuals){
 
-    structure.param <- object$param[is.na(object$param$constraint),,drop=FALSE]
+    structure.param <- object$param[is.na(object$param$constraint) & object$param$type != "mu",,drop=FALSE]
     out <- stats::setNames(rep(NA, NROW(structure.param)), structure.param$name)
+    index.cluster <- tapply(1:length(object$index.cluster),object$index.cluster,identity)
 
     ## ** extract information
     param.type <- stats::setNames(structure.param$type,structure.param$name)
@@ -245,7 +244,7 @@
     ## ** estimate variance and standardize residuals
     attr(residuals,"studentized") <- TRUE ## to return studentized residuals
     if("sigma" %in% param.type || "k" %in% param.type){
-        sigma <- .initialize.IND(object = object, method.fit = method.fit, residuals = residuals, Xmean = Xmean, index.cluster = index.cluster)
+        sigma <- .initialize.IND(object = object, method.fit = method.fit, residuals = residuals)
         residuals.studentized <- attr(sigma, "studentized")
         residuals.df <- attr(sigma, "df")
         attr(sigma, "studentized") <- NULL
@@ -255,7 +254,11 @@
         residuals.studentized <- residuals
     }
 
-    ## ** combine all residuals and all design matrices
+    ## ** deal with special case
+    param.rho <- names(param.type)[param.type=="rho"]
+    if(length(param.rho)==0){return(out)}
+
+    ## ** moments of the residuals
     M.prodres <- do.call(rbind,lapply(Upattern.cor, function(iPattern){ ## iPattern <- 1
         ## parametrisation of the correlation structure
         X.iPattern <- getGroups(object, form = "correlation", level = iPattern, data = "Xpattern")[,,"rho"] ## from array to matrix
@@ -265,14 +268,13 @@
         iPair <- data.frame(which(X.iPattern!="one", arr.ind = TRUE), param = X.iPattern[which(X.iPattern!="one")])
         iPair$param.num <- as.numeric(factor(iPair$param, levels = param.rho))
         ## index of the observations belonging to each cluster
-        cluster.iPattern <- getGroups(object, form = "variance", level = iPattern, data = "cluster")
+        cluster.iPattern <- getGroups(object, form = "correlation", level = iPattern, data = "cluster")
         ncluster.iPattern <- length(cluster.iPattern)            
-        
-        if(NROW(iPair)<=ncluster.iPattern){ ## more individuals than pairs
+
+        if(init.cor == 1 || (NROW(iPair)<=ncluster.iPattern)){ ## more individuals than pairs
 
             ls.orderingObs <- tapply(unlist(index.cluster[cluster.iPattern]),rep(1:NCOL(X.iPattern), ncluster.iPattern), FUN = identity, simplify = FALSE)
-            
-            iLs.out <- lapply(1:NROW(iPair), function(iP){ ## iP <- 1
+            iDf.out <- do.call(rbind, lapply(1:NROW(iPair), function(iP){ ## iP <- 1
                 iRow <- iPair[iP,"row"]
                 iCol <- iPair[iP,"col"]
                 iOut <- data.frame(param = iPair[iP,"param"],
@@ -282,13 +284,14 @@
                                    sums1 = sum(residuals.studentized[ls.orderingObs[[iRow]]]^2),
                                    sums2 = sum(residuals.studentized[ls.orderingObs[[iCol]]]^2),
                                    df1 = sum(residuals.df[ls.orderingObs[[iRow]]]),
-                                   df2 = sum(residuals.df[ls.orderingObs[[iCol]]])
+                                   df2 = sum(residuals.df[ls.orderingObs[[iCol]]]),
+                                   n.obs = prod(sqrt(lengths(ls.orderingObs[c(iRow,iCol)]))),
+                                   coords = paste(iRow, iCol, sep = ".")
                                    )
                 return(iOut)
-            })
-            
+            }))
         }else{ ## more pairs than individuals
-            iLs.out <- lapply(cluster.iPattern, function(iC){ ## iC <- cluster.iPattern[1]
+            iDf.out <- do.call(rbind, lapply(cluster.iPattern, function(iC){ ## iC <- cluster.iPattern[1]
                 ## residual and df for each element of all possible pairs
                 iResRow <- residuals.studentized[index.cluster[[iC]][iPair$row]]
                 iResCol <- residuals.studentized[index.cluster[[iC]][iPair$col]]
@@ -302,68 +305,75 @@
                                    sums1 = tapply(iResRow^2,iPair$param,sum),
                                    sums2 = tapply(iResCol^2,iPair$param,sum),
                                    df1 = tapply(iDfRow,iPair$param,sum),
-                                   df2 = tapply(iDfCol,iPair$param,sum))
+                                   df2 = tapply(iDfCol,iPair$param,sum),
+                                   n.obs = length(iResRow))
                 return(iOut)
-            })
+            }))
         }
-        iDf.out <- do.call(rbind,iLs.out)
-        iLs.out <- by(iDf.out[-1], iDf.out$param, colSums, simplify = FALSE)
-        return(data.frame(pattern = iPattern, param = names(iLs.out), n = ncluster.iPattern, do.call(rbind,iLs.out)))
+        return(data.frame(pattern = iPattern, iDf.out))
     }))
-    
+
     ## ** estimate correlation
-    param.rho <- names(param.type)[param.type=="rho"]
-    if(length(param.rho)==0){return(out)}
 
     e.rho <- unlist(lapply(split(M.prodres, M.prodres$param), function(iDF){
 
         if(init.cor==1){ 
             ## *** method 1: average ordering-specific correlations (exact formula for ML when no missing values)
-            iRho <- iDF$prod/sqrt((iDF$n-iDF$df1)*(iDF$n-iDF$df2))
-            
-            iMeanRho.pattern <- tapply(iRho, iDF$pattern, mean)
-            iNobs.pattern <- tapply((iDF$n-iDF$df1), iDF$pattern, sum)+tapply((iDF$n-iDF$df2), iDF$pattern, sum)
-            iHeterochedastic.pattern <- (tapply(iDF$sums1, iDF$pattern, sum)+tapply(iDF$sums2, iDF$pattern, sum))/iNobs.pattern
-            iP.pattern <- tapply(iRho, iDF$pattern, length) ## p(p-1)/2
-            iN.pattern <- tapply(iDF$n, iDF$pattern, unique)
-
-            iOut <- sum(iN.pattern*iP.pattern*iMeanRho.pattern/sum(iN.pattern*iP.pattern*iHeterochedastic.pattern))
-            
-        }else if(init.cor==2){
+            iDF.aggr <- aggregate(cbind(prod,sum1,sum2,sums1,sums2,df1,df2,n.obs) ~ coords, data = iDF, FUN = sum)
+        }else{
             ## *** method 2: compute overall correlation
-            iNobs <- sum(iDF$n)
-            iNum <- sum(iDF$prod)/iNobs-(sum(iDF$sum1)/iNobs)*(sum(iDF$sum2)/iNobs)
-            iDenom1 <- sum(iDF$sums1)/iNobs-(sum(iDF$sum1)/iNobs)^2
-            iDenom2 <- sum(iDF$sums2)/iNobs-(sum(iDF$sum2)/iNobs)^2
-
-            iOut <- iNum/sqrt(iDenom1*iDenom2)
+            iDF.aggr <- aggregate(cbind(prod,sum1,sum2,sums1,sums2,df1,df2,n.obs) ~ 1, data = iDF, FUN = sum)
         }
-        return(iOut)
+        
+        ## *** small sample correction?
+        iDF.aggr$n1.obs <- iDF.aggr$n.obs - iDF.aggr$df1
+        iDF.aggr$n2.obs <- iDF.aggr$n.obs - iDF.aggr$df2
+        
+        ## *** evaluate correlation coefficient (method 1: by coordinate, method 2: overall)
+        iRho <- (iDF.aggr$prod - iDF.aggr$sum1*iDF.aggr$sum2)/sqrt((iDF.aggr$sums1-iDF.aggr$sum1^2)*(iDF.aggr$sums2-iDF.aggr$sum2^2))
+
+        ## Same as:
+        ## iNum <- iDF.aggr$prod/sqrt(iDF.aggr$n1.obs*iDF.aggr$n2.obs)-(iDF.aggr$sum1/iDF.aggr$n1.obs)*(iDF.aggr$sum2/iDF.aggr$n2.obs)
+        ## iDenom1 <- iDF.aggr$sums1/iDF.aggr$n1.obs-(iDF.aggr$sum1/iDF.aggr$n1.obs)^2
+        ## iDenom2 <- iDF.aggr$sums2/iDF.aggr$n2.obs-(iDF.aggr$sum2/iDF.aggr$n2.obs)^2
+        ## iRho <- iNum/sqrt(iDenom1*iDenom2)
+
+        ## *** pool (only method 1)
+        if(init.cor==1){
+            ## pool proportionnally to the numbers of pairs for each correlation coefficient
+            iNobs.pattern <- sqrt(iDF.aggr$n1.obs*iDF.aggr$n2.obs)
+            iRho <- stats::weighted.mean(x = iRho, w = iNobs.pattern)
+        }
+
+        return(iRho)
     }))
 
     if(any(is.na(e.rho)) || any(is.infinite(e.rho))){ ## take care of extreme cases, e.g. 0 variability
         e.rho[is.na(e.rho) | is.infinite(e.rho)] <- 0
     }
     out[names(e.rho)] <- e.rho
-    ## export
+    
+    ## ** export
     return(out)
 }
 
 ## * initialize2.CS
-.initialize2.CS <- function(object, index.clusterTime, Omega){
+.initialize2.CS <- function(object, Omega){
     
     ## ** variance
     structure.param <- object$param[is.na(object$param$constraint),,drop=FALSE]
+    param.type <- stats::setNames(structure.param$type,structure.param$name)
+    param.strata <- stats::setNames(structure.param$index.strata,structure.param$name)
+    
     out <- stats::setNames(rep(NA, NROW(structure.param)), structure.param$name)
-
-    sigma <- .initialize2.IND(object = object, index.clusterTime = index.clusterTime, Omega = Omega)
+    
+    ## ** variance
+    sigma <- .initialize2.IND(object = object, index.time = object$index.time, Omega = Omega)
     out[names(sigma)] <- sigma
 
     ## ** correlation
     Rho <- stats::cov2cor(Omega)
 
-    param.type <- stats::setNames(structure.param$type,structure.param$name)
-    param.strata <- stats::setNames(structure.param$index.strata,structure.param$name)
     param.rho <- names(param.type)[param.type=="rho"]
     Upattern.cor <- getGroups(object, form = "correlation", data = "pattern")
 
@@ -381,11 +391,11 @@
         ncluster.iPattern <- length(cluster.iPattern)
         ## repetitions corresponding to each cluster
         ## may not be identical despite same Omega (e.g. CS structure) as the first cluster maybe be 1,3,4 while the second is 1,2,3
-        time.iPattern <- sapply(index.clusterTime[cluster.iPattern],paste,collapse="")
+        time.iPattern <- sapply(object$index.time[cluster.iPattern],paste,collapse="")
         tableTime.iPattern <- table(time.iPattern)
         Y.iPattern <- unlist(lapply(names(tableTime.iPattern), function(iTime){ ## iTime <- names(tableTime.iPattern)[1]
             ## use the first cluster of the pattern with a given vector of times
-            iIndex <- index.clusterTime[[cluster.iPattern[which(time.iPattern==iTime)][1]]]
+            iIndex <- object$index.time[[cluster.iPattern[which(time.iPattern==iTime)][1]]]
             Rho[iIndex,iIndex,drop=FALSE][which(X.iPattern!="one")]            
         }))
         iOut <- list(X = rep(iPair$param, times = length(tableTime.iPattern)),
@@ -427,7 +437,7 @@
 .initialize2.UN <- .initialize2.CS
 
 ## * initialize2.CUSTOM
-.initialize2.CUSTOM <- function(object, index.clusterTime, Omega){
+.initialize2.CUSTOM <- function(object, Omega){
 
     out <- stats::setNames(rep(NA, NROW(object$param)), object$param$name)
     if(!is.null(object$init.sigma) && any(!is.na(object$init.sigma))){

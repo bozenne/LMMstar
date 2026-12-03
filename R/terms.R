@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: dec  3 2021 (10:05) 
 ## Version: 
-## Last-Updated: jun 15 2023 (16:57) 
+## Last-Updated: dec  3 2026 (14:50) 
 ##           By: Brice Ozenne
-##     Update #: 7
+##     Update #: 10
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -28,7 +28,8 @@
 ##' 
 ##' @export
 terms.lmm <- function(x, ...){
-    return(attr(x$design$mean,"terms"))
+    formula.mean <- stats::formula(x, effects = "mean")
+    return(stats::terms(formula.mean, data = x$data))
 }
 
 ##----------------------------------------------------------------------

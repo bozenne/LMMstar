@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 31 2022 (15:05) 
 ## Version: 
-## Last-Updated: okt 16 2026 (15:05) 
+## Last-Updated: dec  2 2026 (13:22) 
 ##           By: Brice Ozenne
-##     Update #: 135
+##     Update #: 147
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -36,17 +36,20 @@
 ##' @export
 variable.names.lmm <- function(object, effects = "all", original = TRUE, simplify = TRUE, ...){
 
-    ## ** extract variables
+    ## ** extract information
     table.variables <- stats::model.tables(object, effects = "variables")
+    table.param <- stats::model.tables(object, effects = "param")
     var.outcome <- table.variables["outcome","var"]
     var.cluster <- table.variables["cluster","var"]
     var.time <- table.variables["time","var"]
     var.strata <- table.variables["strata","var"]
     n.time <- table.variables["time","n"]
-    
-    object.formula <- formula(object, effects = "all")
-    xfactor <- object$xfactor
-    data <- model.frame(object, type = "original")
+
+    if("mean.type" %in% effects){
+        xfactor <- object$xfactor
+        data <- model.frame(object, type = "original")
+    }
+
 
     ## ** check user input
     ## *** dots
@@ -88,9 +91,9 @@ variable.names.lmm <- function(object, effects = "all", original = TRUE, simplif
 
     ## ** prepare output
     ls.out <- list(outcome = var.outcome,
-                   mean = all.vars(object.formula$mean),
-                   variance = all.vars(object.formula$variance),
-                   correlation = all.vars(object.formula$correlation),
+                   mean = unique(unlist(table.param[table.param$type=="mu","variable"])),
+                   variance = object$design$structure$name$variance,
+                   correlation = object$design$structure$name$correlation,
                    time = var.time,
                    cluster = var.cluster,
                    strata = var.strata)

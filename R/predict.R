@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:39) 
 ## Version: 
-## Last-Updated: okt 19 2026 (11:33) 
+## Last-Updated: dec  2 2026 (13:37) 
 ##           By: Brice Ozenne
-##     Update #: 1558
+##     Update #: 1559
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -422,7 +422,7 @@ predict.lmm <- function(object, newdata, type = "static", p = NULL,
 
         newdesign <- stats::model.matrix(object, newdata = newdata, effect = "variance", simplify = FALSE, na.rm = FALSE, options = options)
         index.cluster <- newdesign$index.cluster
-        index.clusterTime <- newdesign$index.clusterTime
+        index.time <- newdesign$index.time
         n.cluster <- length(index.cluster)
 
         Omega <- .calc_Omega(newdesign$vcov, param = theta, simplify = FALSE)
@@ -501,12 +501,12 @@ predict.lmm <- function(object, newdata, type = "static", p = NULL,
             iOmega <- Omega[[newdesign$vcov$pattern[iC]]]
 
             iIndex.con <- which(!is.na(iNewdata[[name.Y]])) ## position of the condition set in the specific dataset
-            iTime.con <- index.clusterTime[[iC]][iIndex.con] ## timepoints of the condition set in the specific dataset
+            iTime.con <- index.time[[iC]][iIndex.con] ## timepoints of the condition set in the specific dataset
             iPos.con <- index.cluster[[iC]][iIndex.con] ## position of the condition set in the original dataset
             iX.con <- X[iPos.con,,drop=FALSE]
             
             iIndex.pred <- which(is.na(iNewdata[[name.Y]])) ## position of the predictions required by the user in the specific dataset
-            iTime.pred <- index.clusterTime[[iC]][iIndex.pred] ## timepoints of the predictions required by the user in the specific dataset
+            iTime.pred <- index.time[[iC]][iIndex.pred] ## timepoints of the predictions required by the user in the specific dataset
             iPos.pred <- index.cluster[[iC]][iIndex.pred]## position of the predictions required by the user in the original dataset
             iX.pred <- X[iPos.pred,,drop=FALSE]
 
@@ -517,7 +517,7 @@ predict.lmm <- function(object, newdata, type = "static", p = NULL,
                 iIndex.contrast <- 1:length(index.cluster[[iC]])
                 iPos.contrast <- index.cluster[[iC]]
             }
-            iM.contrast <- M.contrast[index.clusterTime[[iC]][iIndex.contrast],,drop=FALSE]
+            iM.contrast <- M.contrast[index.time[[iC]][iIndex.contrast],,drop=FALSE]
             
             if(type.prediction == "change"){
                 if(1 %in% iIndex.pred){
@@ -533,7 +533,7 @@ predict.lmm <- function(object, newdata, type = "static", p = NULL,
             }
             if(sum(se)>0){
                 ## if not all necessary timepoint will be set to NA at the end
-                iM.varcontrast <- M.contrast[index.clusterTime[[iC]][iIndex.varcontrast],index.clusterTime[[iC]],drop=FALSE]
+                iM.varcontrast <- M.contrast[index.time[[iC]][iIndex.varcontrast],index.time[[iC]],drop=FALSE]
             }
 
             if(length(iPos.con)>0 && length(iPos.pred)==0 && type.prediction %in% c("change","auc","auc-b")){ ## no prediction but contrast observations
@@ -545,8 +545,8 @@ predict.lmm <- function(object, newdata, type = "static", p = NULL,
                 ##-- compute predictions (all observations)
                 ## Here we use that iIndex.pred = index.cluster[[iC]] since length(iIndex.con)=0
                 ## so iX = iX.pred and prediction[iPos.pred] is prediction[index.cluster[[iC]]]
-                iX[index.clusterTime[[iC]],] <- iX.pred
-                iX[-index.clusterTime[[iC]],] <- 0  ## make sure no confusion between individuals
+                iX[index.time[[iC]],] <- iX.pred
+                iX[-index.time[[iC]],] <- 0  ## make sure no confusion between individuals
                 prediction[iPos.pred] <- iM.contrast %*% iX %*% mu
                 
                 ##-- compute uncertainty about the predictions (all observations except for the baseline when evaluating change - no uncertainty)                
@@ -565,10 +565,10 @@ predict.lmm <- function(object, newdata, type = "static", p = NULL,
                 
             }else if(length(iPos.pred)>0){ ## dynamic prediction
 
-                iY[index.clusterTime[[iC]]] <- iNewdata[[name.Y]]
-                iY[-index.clusterTime[[iC]]] <- 0 ## make sure no confusion between individuals
+                iY[index.time[[iC]]] <- iNewdata[[name.Y]]
+                iY[-index.time[[iC]]] <- 0 ## make sure no confusion between individuals
 
-                iY.con <- iY[index.clusterTime[[iC]][iIndex.con]]
+                iY.con <- iY[index.time[[iC]][iIndex.con]]
                 iOmegaM1.con <- solve(iOmega[iIndex.con,iIndex.con,drop=FALSE])
                 iResiduals.norm <- iOmegaM1.con %*% (iY.con - iX.con %*% mu)
                 iOmega.predcon <- iOmega[iIndex.pred,iIndex.con,drop=FALSE]
@@ -655,7 +655,7 @@ predict.lmm <- function(object, newdata, type = "static", p = NULL,
     if(format == "wide"){            
         newdata.design <- stats::model.matrix(object, newdata = newdata, effects = "index", na.rm = FALSE, options = options)
         newdata.index.cluster <- attr(newdata.design$index.cluster, "vectorwise")
-        newdata.index.time <- attr(newdata.design$index.clusterTime, "vectorwise")        
+        newdata.index.time <- attr(newdata.design$index.time, "vectorwise")        
     }
 
     out <- .reformat(M.pred, name = names(format), format = format, simplify = simplify,

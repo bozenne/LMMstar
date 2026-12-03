@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Jun 18 2021 (09:15) 
 ## Version: 
-## Last-Updated: okt 19 2026 (17:15) 
+## Last-Updated: nov 30 2026 (15:39) 
 ##           By: Brice Ozenne
-##     Update #: 1183
+##     Update #: 1211
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -131,7 +131,7 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     name.allcoef <- design$param$name
     attr(name.allcoef,"type") <- design$param$type
     if(!is.list(design$index.cluster)){
-        design$index.cluster <- tapply(1:length(design$index.cluster),design$index.cluster,identity)
+        design$index.cluster <- tapply(1:length(design$index.cluster), INDEX = design$index.cluster, FUN = identity, simplify = FALSE)
     }
 
     ## require the full information whenever the information is not block diagonal
@@ -141,19 +141,19 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     }else{
         effects2 <- effects
     }
-
-    ## add vcov parameters
-    if(is.null(design$vcov$param)){
-        design$vcov$param <- design$param[design$param$type != "mu",,drop=FALSE]
-    }
     
     ## existing pre-computation
     precompute <- list(weights = precompute.weights,
                        XX = precompute.XX)
-    
+
     ## triplet of variance-covariance coefficients
     if(df && (is.null(attr(df,"method")) || attr(df,"method")=="analytic")){
-        triplet.vcov <- .tripletVcov(structure = design$vcov, X = design$mean, index.cluster = design$index.cluster, index.clusterTime = design$index.clusterTime)
+        triplet.vcov <-  .precomputeTupleVcov(pattern2param = design$structure$pattern2param,
+                                              Xpattern.var = design$variance$Xpattern,
+                                              Xpattern.cor = design$correlation$Xpattern,
+                                              activeparam.vcov = design$param[(design$param$type != "mu") & is.na(design$param$constraint),"name"],
+                                              activeparam.all = design$param[is.na(design$param$constraint),"name"],
+                                              type = "triplet")
     }
 
     ## ** 1- compute partial derivatives regarding the variance
@@ -161,7 +161,7 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     if(!is.null(Omega)){
         out$Omega <- Omega
     }else{
-        out$Omega <- .calc_Omega(object = design$vcov, param = value,
+        out$Omega <- .calc_Omega(object = design, param = value,
                                  transform.sigma = transform.sigma,
                                  transform.k = transform.k,
                                  transform.rho = transform.rho,
@@ -169,7 +169,7 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     }
 
     ## precompute matrix product between the residual variance-covariance matrix and its derivative
-    precompute$Omega <- .precomputeOmega(object = design$vcov, Omega = out$Omega, precompute = precompute, multiplier = design$multiplier, 
+    precompute$Omega <- .precomputeOmega(object = design, Omega = out$Omega, precompute = precompute, multiplier = design$multiplier, 
                                          param = value, pair.vcov = pair.vcov, triplet.vcov = triplet.vcov,
                                          transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
                                          effects = effects2, REML = method.fit=="REML", type.information = type.information,
@@ -195,16 +195,13 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     if(trace>=1){cat("- residuals \n")}
     out$fitted <- design$mean %*% value[colnames(design$mean)]
     out$residuals <- Y - out$fitted
-    
-    if(is.null(design$weights$multiplier)){
-        pattern.ntime <- stats::setNames(design$vcov$Upattern$n.time, design$vcov$Upattern$name)
-        pattern.cluster <- stats::setNames(design$vcov$Upattern$index.cluster, design$vcov$Upattern$name)
-    }else{
-        ## , design$precompute.weights$pattern)
-        pattern.ntime <- stats::setNames(design$vcov$Upattern$n.time, design$vcov$Upattern$name)[design$precompute.weights$vcov]
-        names(pattern.ntime) <- design$precompute.weights$pattern
-        pattern.cluster <- tapply(1:NROW(design$vcov$pattern),factor(design$vcov$pattern$all, levels = design$precompute.weights$pattern), FUN = identity)
-        names(pattern.cluster) <- design$precompute.weights$pattern
+
+    pattern.ntime <- stats::setNames(design$structure$pattern2param$n.time, design$structure$pattern2param$name)
+    pattern.cluster <- tapply(1:NROW(design$index.clusterPattern), design$index.clusterPattern$all, identity, simplify=FALSE)
+    if(!is.null(design$weights$multiplier)){
+        pattern.ntime <- pattern.ntime[precompute.weights$vcov]
+        names(pattern.ntime) <- precompute.weights$pattern
+        names(pattern.cluster) <- precompute.weights$pattern
     }
     
     wRR <- cbind(out$residuals)
@@ -230,7 +227,7 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     if(logLik){
         if(trace>=1){cat("- log-likelihood \n")}
         out$logLik <- .logLik(X = design$mean, residuals = out$residuals, weights = design$weights, 
-                              pattern = design$vcov$pattern, index.cluster = design$index.cluster, 
+                              pattern = design$index.clusterPattern, index.cluster = design$index.cluster, 
                               indiv = indiv, REML = method.fit=="REML", precompute = precompute)
     }
 
@@ -238,7 +235,7 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     if(score || (vcov && robust)){ 
         if(trace>=1){cat("- score \n")}
         Mscore <- .score(X = design$mean, residuals = out$residuals, weights = design$weights, 
-                         pattern = design$vcov$pattern, index.cluster = design$index.cluster, name.allcoef = name.allcoef,
+                         pattern = design$index.clusterPattern, index.cluster = design$index.cluster, name.allcoef = name.allcoef,
                          indiv = indiv || (vcov && robust), REML = method.fit=="REML", effects = effects2, precompute = precompute)
 
         if(score){
@@ -255,7 +252,7 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     if(information || vcov || (df & robust!=1)){
         if(trace>=1){cat("- information \n")}
         Minfo <- .information(X = design$mean, residuals = out$residuals, weights = design$weights, 
-                              pattern = design$vcov$pattern, index.cluster = design$index.cluster, name.allcoef = name.allcoef, pair.vcov = pair.vcov,
+                              pattern = design$index.clusterPattern, index.cluster = design$index.cluster, name.allcoef = name.allcoef, pair.vcov = pair.vcov,
                               indiv = indiv && information, REML = (method.fit=="REML"), type.information = type.information, effects = effects2, precompute = precompute)
 
         if(information){
@@ -301,7 +298,7 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
         if(trace>=1){cat("- degrees-of-freedom \n")}
         if(is.null(attr(df,"method")) || attr(df,"method")=="analytic"){
             out$df <- .df_analytic(X = design$mean, residuals = out$residuals, weights = design$weights, vcov = out$vcov, robust = robust,
-                                   pattern = design$vcov$pattern, index.cluster = design$index.cluster, name.allcoef = name.allcoef, pair.vcov = pair.vcov, triplet.vcov = triplet.vcov,
+                                   pattern = design$index.clusterPattern, index.cluster = design$index.cluster, name.allcoef = name.allcoef, pair.vcov = pair.vcov, triplet.vcov = triplet.vcov,
                                    REML = (method.fit=="REML"), type.information = type.information, effects = effects2, precompute = precompute, diag = TRUE)
         }else if(attr(df,"method")=="numeric"){
             out$df <- .df_numDeriv(param = value, Y = Y, design = design,
@@ -342,47 +339,5 @@ moments.lmm <- function(x, effects = NULL, newdata = NULL, p = NULL,
     return(stats::setNames(as.double(out), param.mu))
 }
 
-## ** .tripletVcov
-.tripletVcov <- function(structure, X, index.cluster, index.clusterTime){
-    
-    n.pattern <- NROW(structure$Upattern)
-    activeparam <- c(colnames(X),structure$param[is.na(structure$param$constraint),"name"])
-    
-    ## *** pairs of covariance parameters
-    ## collect for each pattern the vector of parameters for a given cell in the residual variance-covariance matrix
-    ls.Mparam.vcovvcov <- pairParamVcovVcov(structure)
-    
-    ## unique combinations of variance-covariance parameters across patterns
-    Mparam.vcovvcov <- unique(do.call(rbind,ls.Mparam.vcovvcov))
-    
-    ## table with pairs for each pattern
-    structure$pair.vcov <- structure$pair.vcov
-
-    ## *** triplets of covariance parameters
-    ## form all triplets in each pattern
-    ls.triplet.vcovvcov <- apply(Mparam.vcovvcov, MARGIN = 1, FUN = function(iParam){
-        unorderedTriplet(intersect(activeparam,iParam)) ## intersect will remove duplicates (e.g. sigma, one, sigma --> sigma, one) and keep a constant ordering
-    }, simplify = FALSE)
-
-    ## unique triplets across all patterns
-    Utriplet.vcovvcov <- unique(t(do.call(cbind,ls.triplet.vcovvcov)))
-    out <- data.frame(paste(Utriplet.vcovvcov[,1],Utriplet.vcovvcov[,2],Utriplet.vcovvcov[,3],sep = "_"),
-                                    Utriplet.vcovvcov,
-                                    matrix(NA, nrow = NROW(Utriplet.vcovvcov), ncol = n.pattern))
-    names(out) <- c("name","param1","param2","param3",structure$Upattern$name)
-    ## find which triplet appears in which pattern
-    for(iPattern in structure$Upattern$name){ ## iP <- structure$Upattern$name[1]
-        ## put parameter from the pattern first
-        iParam.pattern <- structure$Upattern$param[[which(structure$Upattern$name == iPattern)]]
-        iParam.active <- c(iParam.pattern,setdiff(activeparam,iParam.pattern))
-        ## convert to numeric
-        iUtriplet.vcov3.num <- matrix(as.numeric(factor(Utriplet.vcovvcov, levels = iParam.active)), nrow = NROW(Utriplet.vcovvcov), ncol = NCOL(Utriplet.vcovvcov))
-        ## check all parameters belong to pattern
-        out[,iPattern] <- rowSums(iUtriplet.vcov3.num <= length(iParam.pattern))==3
-    }
-
-    ## *** export
-    return(out)
-}
 ##----------------------------------------------------------------------
 ### moments.R ends here

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep 16 2021 (13:18) 
 ## Version: 
-## Last-Updated: okt 19 2026 (16:54) 
+## Last-Updated: dec  2 2026 (13:56) 
 ##           By: Brice Ozenne
-##     Update #: 548
+##     Update #: 556
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -71,15 +71,18 @@
              Upattern) UseMethod(".calc_d3Omega")
 
 ## * calc_d3Omega.ID
-.calc_d3Omega.ID <- function(object, param, Omega, triplet, transform.sigma = NULL, transform.k = NULL, transform.rho = NULL,
+.calc_d3Omega.ID <- function(object, param, Omega = NULL,
+                             triplet, transform.sigma, transform.k, transform.rho,
                              Upattern = NULL){
 
     ## ** prepare
     ## pattern
-    Upattern <- object$Upattern
+    if(is.null(Upattern)){
+        Upattern <- object$pattern2param
+    }
     n.Upattern <- NROW(Upattern)
-    X.var <- object$var$Xpattern
-    X.cor <- object$cor$Xpattern
+    X.var <- object$variance$Xpattern
+    X.cor <- object$correlation$Xpattern
     
     ## param
     type <- stats::setNames(object$param$type,object$param$name)
@@ -94,26 +97,27 @@
     }
 
     ## ** loop over covariance patterns
-    out <- lapply(1:n.Upattern, function(iPattern){ ## iPattern <- 1
+    out <- lapply(1:n.Upattern, function(iP){ ## iPattern <- 1
 
         ## *** patterns
-        iPattern.var <- Upattern[iPattern,"var"]
-        iPattern.cor <- Upattern[iPattern,"cor"]
-        iNtime <- Upattern[iPattern,"n.time"]
+        iPattern.var <- Upattern[iP,"var"]
+        iPattern.cor <- Upattern[iP,"cor"]
+        iNtime <- Upattern[iP,"n.time"]
+        iName <- Upattern[iP,"name"]
 
         ## *** Omega
-        iOmega.sd <- attr(Omega[[iPattern]],"sd")
-        iOmega.cor <- attr(Omega[[iPattern]],"cor")
-        iOmega <- Omega[[iPattern]]; attr(iOmega,"sd") <- NULL; attr(iOmega,"cor") <- NULL;
+        iOmega.sd <- attr(Omega[[iName]],"sd")
+        iOmega.cor <- attr(Omega[[iName]],"cor")
+        iOmega <- Omega[[iName]]; attr(iOmega,"sd") <- NULL; attr(iOmega,"cor") <- NULL;
 
         ## *** relevant parameters
-        iName.param <- Upattern[iPattern,"param"][[1]]
+        iName.param <- Upattern[iP,"param"][[1]]
         ## special case with a single timepoint and therefore no correlation parameter
         ## so maybe no parameter at all if the variance is constrained
         if(is.null(iName.param)){
             return(NULL)
         }else{
-            iTriplet <- triplet[which(triplet[[Upattern[iPattern,"name"]]]),c("name","param1","param2","param3"),drop=FALSE]
+            iTriplet <- triplet[which(triplet[[iName]]),c("name","param1","param2","param3"),drop=FALSE]
             n.iTriplet <- NROW(iTriplet)
             iOut <- replicate(n = n.iTriplet, matrix(0, nrow = iNtime, ncol = iNtime), simplify = FALSE)
             names(iOut) <- iTriplet$name            

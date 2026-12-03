@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt  7 2020 (11:12) 
 ## Version: 
-## Last-Updated: okt 19 2026 (17:44) 
+## Last-Updated: dec  3 2026 (15:12) 
 ##           By: Brice Ozenne
-##     Update #: 3498
+##     Update #: 3588
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -185,7 +185,6 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
 
     ## ** 0. extract call and default from package
     out$call <- match.call()
-    out$data <- data
 
     options <- LMMstar.options()
     if(is.null(trace)){
@@ -228,6 +227,7 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
     }else{
         initialize.cluster <- outArgs$ranef$crossed
     }
+
     outData <- .lmmNormalizeData(as.data.frame(data)[unique(stats::na.omit(var.all))],
                                  var.outcome = var.outcome, 
                                  var.cluster = outArgs$var.cluster,
@@ -236,39 +236,53 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
                                  droplevels = TRUE,
                                  initialize.cluster = initialize.cluster,
                                  initialize.time = setdiff(outArgs$ranef$vars, outArgs$var.cluster),
-                                 na.rm = TRUE)
-    data <- outData$data    
+                                 na.rm = 0.5)
+    out$data <- outData$data
+    
     var.cluster <- outData$var.cluster
+    var.cluster.original <- attr(var.cluster,"original")
     var.time <- outData$var.time
     var.time.original <- attr(var.time,"original")
     var.strata <- outData$var.strata
     var.strata.original <- attr(var.strata,"original")
     index.na <- outData$index.na
+
+    if(length(index.na)>0){
+        data.NNA <- outData$data[-outData$index.na,,drop=FALSE]
+        data.NNA$XXcluster.indexXX <- as.numeric(droplevels(data.NNA$XXclusterXX))
+        data.NNA$XXtime.indexXX <- as.numeric(droplevels(data.NNA$XXtimeXX))
+        data.NNA$XXstrata.indexXX <- as.numeric(droplevels(data.NNA$XXstrataXX))
+    }else{
+        data.NNA <- outData$data        
+    }
     if(trace>=2){cat("\n")}
 
     ## *** identify cluster/time/strata
     ## cluster
-    U.cluster <- levels(data$XXclusterXX) 
-    n.cluster <- max(data$XXcluster.indexXX) ## may not match U.cluster in presence of missing values
+    U.cluster <- levels(data.NNA$XXclusterXX) 
+    if(length(var.cluster.original)==1 && any(!is.na(var.cluster.original)) && any(U.cluster %in% outData$data[[var.cluster.original]] == FALSE)){
+        attr(U.cluster,"original") <- unique(outData$data[order(outData$data$XXcluster.indexXX),var.cluster.original])
+    }
+    n.cluster <- max(data.NNA$XXcluster.indexXX) ## may not match U.cluster in presence of missing values
 
     ## time
-    U.time <- levels(data$XXtimeXX)
-    if(length(var.time.original)>=1 && any(!is.na(var.time.original))){
-        attr(U.time,"original") <- unique(data[do.call(order,data[var.time.original]),var.time.original,drop=FALSE])
+    U.time <- levels(data.NNA$XXtimeXX)
+    if(length(var.time.original)>=1 && any(!is.na(var.time.original)) && any(U.time %in% outData$data[[var.time.original]] == FALSE)){
+        attr(U.time,"original") <- unique(outData$data[order(outData$data$XXtime.indexXX),var.time.original,drop=FALSE])
     }
-    n.time <- max(data$XXtime.indexXX) ## may not match U.time in presence of missing values
+    n.time <- max(data.NNA$XXtime.indexXX) ## may not match U.time in presence of missing values
 
     ## strata
-    U.strata <- levels(data$XXstrataXX)
-    if(length(var.strata.original)>=1 && any(!is.na(var.strata.original))){
-        attr(U.strata,"original") <- unique(data[do.call(order,data[var.strata.original]),var.strata.original,drop=FALSE])
+    U.strata <- levels(data.NNA$XXstrataXX)
+    if(length(var.strata.original)>=1 && any(!is.na(var.strata.original)) && any(U.strata %in% outData$data[[var.strata.original]] == FALSE)){
+        attr(U.strata,"original") <- unique(outData$data[order(outData$data$XXstrata.indexXX),var.strata.original,drop=FALSE])
     }
-    n.strata <- max(data$XXstrata.indexXX) ## may not match U.strata in presence of missing values
+    n.strata <- max(data.NNA$XXstrata.indexXX) ## may not match U.strata in presence of missing values
 
     ## *** normalize cluster/time/strata
     if(trace>=2){cat("- normalize structure")}
     structure <- .lmmNormalizeStructure(structure = structure,
-                                        data = data,
+                                        data = data.NNA,
                                         ranef = outArgs$ranef,
                                         var.outcome = var.outcome,
                                         var.cluster = var.cluster,
@@ -286,17 +300,16 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
                            var = structure$formula$var,
                            cor = structure$formula$cor)
 
-    dfNNA.Ucluster <- data[!duplicated(data$XXclusterXX),c("XXclusterXX","XXcluster.indexXX")]
+    dfNNA.Ucluster <- data.NNA[!duplicated(data.NNA$XXclusterXX),c("XXclusterXX","XXcluster.indexXX")]
     cluster.matchNNA <- match(U.cluster,dfNNA.Ucluster$XXclusterXX)
     
-    dfNNA.Utime <- data[!duplicated(data$XXtimeXX),c("XXtimeXX","XXtime.indexXX")]
+    dfNNA.Utime <- data.NNA[!duplicated(data.NNA$XXtimeXX),c("XXtimeXX","XXtime.indexXX")]
     time.matchNNA <- match(U.time,dfNNA.Utime$XXtimeXX)
 
-    dfNNA.Ustrata <- data[!duplicated(data$XXstrataXX),c("XXstrataXX","XXstrata.indexXX")]
+    dfNNA.Ustrata <- data.NNA[!duplicated(data.NNA$XXstrataXX),c("XXstrataXX","XXstrata.indexXX")]
     strata.matchNNA <- match(U.strata,dfNNA.Ustrata$XXstrataXX)
 
     out$index.na <- index.na
-    ## out$data <- data ## possible missing data have been removed
 
     out$variables <- data.frame(var = c(var.outcome,
                                         var.strata,
@@ -337,15 +350,16 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
     ## *** design matrix
     out$design <- .model.matrix.lmm(formula.mean = object.formula$mean.design,
                                     structure = structure,
-                                    data = data, var.outcome = var.outcome, var.weights = outArgs$var.weights,
+                                    data = data.NNA, var.outcome = var.outcome, var.weights = outArgs$var.weights,
                                     drop.X = options$drop.X,
                                     options = options,
                                     df = outArgs$df)
+    attr(out$design$mean,"formula") <- object
 
     ## *** update xfactor according to factors used in the vcov structure
     ## NOTE: use model.frame to handline splines in the formula
     out$xfactor <- c(list(mean = stats::.getXlevels(stats::terms(object.formula$mean.design),
-                                                    stats::model.frame(object.formula$mean.design,data))),
+                                                    stats::model.frame(object.formula$mean.design,data.NNA))),
                      out$design$vcov$xfactor)
     out$design$vcov$xfactor <- NULL
     
@@ -360,7 +374,7 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
              "Valid elements: \"",paste(valid.control, collapse = "\" \""),"\".\n")
     }
     if(identical(outArgs$control$init,"lmer")){
-        outArgs$control$init <- .initializeLMER(formula = object.formula$mean, structure = out$design$vcov, data = data,
+        outArgs$control$init <- .initializeLMER(formula = object.formula$mean, structure = out$design$vcov, data = data.NNA,
                                                 param = out$design$param, method.fit = outArgs$method.fit, weights = out$design$weights)
     }else if(inherits(out$design$vcov,"CUSTOM")){
         init.Omega <- .calc_Omega(out$design$vcov, param = c(out$design$vcov$init.sigma,out$design$vcov$init.rho), simplify = TRUE)
@@ -381,18 +395,19 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
         if(outArgs$control$trace>0){cat("\n")}
         if(outArgs$control$trace>1){cat("\n")}
     }
+
     ## [[""]] instead of $ to avoid partial matching, i.e., confusion between init and init.cor
-    outOptim <- .optim.lmm(Y = data[[var.outcome]], design = out$design, n.time = length(U.time), method.fit = outArgs$method.fit, ## use expected information
-                              transform.sigma = outArgs$control$transform.sigma, transform.k = outArgs$control$transform.k, transform.rho = outArgs$control$transform.rho,
-                              optimizer = outArgs$control[["optimizer"]], init = outArgs$control[["init"]], n.iter = outArgs$control[["n.iter"]], n.backtracking = outArgs$control[["n.backtracking"]],
-                              tol.score = outArgs$control[["tol.score"]], tol.param = outArgs$control[["tol.param"]], init.cor = outArgs$control[["init.cor"]], trace = outArgs$control[["trace"]])
+    outOptim <- .optim.lmm(Y = data.NNA[[var.outcome]], design = out$design, n.time = length(U.time), method.fit = outArgs$method.fit, ## use expected information
+                           transform.sigma = outArgs$control$transform.sigma, transform.k = outArgs$control$transform.k, transform.rho = outArgs$control$transform.rho,
+                           optimizer = outArgs$control[["optimizer"]], init = outArgs$control[["init"]], n.iter = outArgs$control[["n.iter"]], n.backtracking = outArgs$control[["n.backtracking"]],
+                           tol.score = outArgs$control[["tol.score"]], tol.param = outArgs$control[["tol.param"]], init.cor = outArgs$control[["init.cor"]], trace = outArgs$control[["trace"]])
 
     ## NOTE: estimate and previous.estimate are on the transformed scale
     out$opt <- outOptim[c("estimate","previous.estimate","logLik","previous.logLik","score","n.iter","cv")] 
     if((trace==0 && outArgs$control$trace>0)){
         cat("\n")
     }
-    if(out$opt$cv<=0){
+    if(!is.na(out$opt$cv) && out$opt$cv<=0){
         warning("Convergence issue: no stable solution has been found. \n")
     }
     out$param <- outOptim$estimate.originalScale
@@ -404,8 +419,8 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
 
     ## ** 4. Compute likelihood derivatives
     if(trace>=1){cat("4. Compute likelihood derivatives \n")}
-    
-    outMoments <- .moments.lmm(value = stats::setNames(out$opt$estimate, names(out$param)), Y = data[[var.outcome]], design = out$design,
+
+    outMoments <- .moments.lmm(value = stats::setNames(out$opt$estimate, names(out$param)), Y = data.NNA[[var.outcome]], design = out$design,
                                precompute.weights = outOptim$precompute.weights, precompute.XX = outOptim$precompute.XX, precompute.XY = outOptim$precompute.XY, pair.vcov = outOptim$pair.vcov,
                                method.fit = outArgs$method.fit, type.information = outArgs$type.information, 
                                transform.sigma = outArgs$control$transform.sigma, transform.k = outArgs$control$transform.k, transform.rho = outArgs$control$transform.rho,
@@ -548,6 +563,26 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
     if(any(grepl(":",var.X,fixed=TRUE))){
         stop("Argument \'formula\' should not contain a variable whose name contains \":\". \n")
     }
+    if(any(colSums(!is.na(data[var.X]))==0)){
+        stop("Column(s) \"",
+             paste(var.X[colSums(!is.na(data[var.X]))==0], collapse = "\", \""),
+             "\" only contains NA values. \n")
+    }
+
+    ## check non-indentifiability: constant values in columns used to define model parameters
+    if(!missing(structure) && inherits(structure,"structure")){
+        var.XX <- stats::na.omit(c(var.X,structure$name$variance[[1]],structure$name$correlation[[1]]))
+    }else{
+        var.XX <- var.X
+    }
+    test.duplicate <- sapply(var.XX, function(iX){all(na.omit(data[[iX]])==na.omit(data[[iX]])[1])})    
+    if(any(test.duplicate)){
+        col.duplicate <- names(test.duplicate)[which(test.duplicate)]
+        val.duplicate <- sapply(col.duplicate, function(iX){na.omit(data[[iX]])[1]})
+        stop("Column(s) \"",
+             paste(col.duplicate, collapse = "\", \""),
+             "\" in data contains a single value: ",paste(val.duplicate, collapse = "\", \""),". \n")
+    }    
     
     ## ** structure
     missing.structure <- missing(structure) || is.null(structure)
@@ -842,6 +877,7 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
 ##' should a different cluster per observation be used (0) or the same cluster for all observations (1)
 ##' @param initalize.time [logical] when the time variable is NA/NULL, ##' how should the observations be ordered
 ##' @param na.rm [logical] should row containing missing values be removed from the design matrix?
+##' If strictly between 0 and 1, do not subset the dataset but output the index of rows to remove and set the indexes (cluster, time, strata) to NA in those rows.
 ##'
 ##' @details Argument \code{var.outcome} is NA when the function is called by \code{model.matrix.lmm}
 ##' 
@@ -852,10 +888,10 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
                               initialize.cluster, initialize.time, na.rm){
 
     ## ** normalize
-    if(is.null(var.outcome)){var.outcome <- NA}
-    if(is.null(var.cluster)){var.cluster <- NA}
-    if(is.null(var.time)){var.time <- NA}
-    if(is.null(var.strata)){var.strata <- NA}
+    if(length(var.outcome)==0){var.outcome <- NA}
+    if(length(var.cluster)==0){var.cluster <- NA}
+    if(length(var.time)==0){var.time <- NA}
+    if(length(var.strata)==0){var.strata <- NA}
 
     out <- list(var.cluster = var.cluster,
                 var.time = var.time,
@@ -1066,7 +1102,7 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
 
     ## ** missing data
     index.na <- which(rowSums(is.na(data[names.data]))>0)
-    if(na.rm && length(index.na) == NROW(data)){
+    if((na.rm>0) && length(index.na) == NROW(data)){
         var.na <- names.data[colSums(!is.na(data))==0]
         if(length(var.na)==0){
             stop("All observations have at least one missing data. \n")
@@ -1097,15 +1133,18 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
         attr(index.na, "cluster") <- data[index.na,"XXclusterXX"]
         attr(index.na, "time") <- data[index.na,"XXtimeXX"]
 
-        if(na.rm){
+        if(na.rm>0){
             keep <- list(nlevel.cluster = max(data$XXcluster.indexXX),
                          nlevel.time = max(data$XXtime.indexXX),
                          nlevel.strata = max(data$XXstrata.indexXX))
-            data <- data[-index.na,, drop=FALSE]
-            data$XXcluster.indexXX <- as.numeric(droplevels(data$XXclusterXX))
-            if(droplevels){
-                data$XXtime.indexXX <- as.numeric(droplevels(data$XXtimeXX))
-                data$XXstrata.indexXX <- as.numeric(droplevels(data$XXstrataXX))
+            
+            if(na.rm==TRUE){
+                data <- data[-index.na,, drop=FALSE]
+                data$XXcluster.indexXX <- as.numeric(droplevels(data$XXclusterXX))
+                if(droplevels){
+                    data$XXtime.indexXX <- as.numeric(droplevels(data$XXtimeXX))
+                    data$XXstrata.indexXX <- as.numeric(droplevels(data$XXstrataXX))
+                }
             }
 
             loss.cluster <- keep$nlevel.cluster - n.cluster
@@ -1210,20 +1249,14 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
             structure$class$correlation <- NA
             class(structure)[1] <- "IND"
         }
-        
         if(is.na(structure$class["correlation"]) && structure$class["variance"]=="IND"){
-            if(all(structure$name$var[[1]] %in% structure$name$strata)){
+            if(all(is.na(structure$name$var[[1]])) || all(structure$name$var[[1]] %in% structure$name$strata)){
                 if(!is.null(original.class)){original.class <- "IND"}
                 structure$call[[1]] <- parse(text="ID")
                 structure$class["variance"] <- "ID"
                 class(structure)[1] <- "ID"
-            }else if(all(is.na(structure$name$var)) || all(structure$name$var[[1]] %in% var.time.original)){
-                if(!is.null(original.class)){original.class <- "IND"}
-                structure$call[[1]] <- parse(text="ID")
-                structure$name$variance <- NA
-                structure$formula$variance <- NULL
-                structure$class["variance"] <- "ID"
-                class(structure)[1] <- "ID"
+            }else{
+                attr(structure$formula,"update.time")["variance"] <- FALSE
             }
         }
         if(!is.null(original.class)){

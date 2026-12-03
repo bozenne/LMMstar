@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: jul 17 2025 (11:27) 
 ## Version: 
-## Last-Updated: okt 20 2026 (17:09) 
+## Last-Updated: dec  2 2026 (14:25) 
 ##           By: Brice Ozenne
-##     Update #: 415
+##     Update #: 485
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -87,12 +87,13 @@
                                      pattern2param = pattern2param,
                                      weights = design$weights,
                                      precompute.weights = precompute.weights)
-    pair.vcov <-  .precomputePairVcov(pattern2param = pattern2param,
-                                      Xpattern.var = design$variance$Xpattern,
-                                      Xpattern.cor = design$correlation$Xpattern,
-                                      activeparam.vcov = param.Omega2,
-                                      activeparam.all = c(param.mu2,param.Omega2))
-    
+    pair.vcov <-  .precomputeTupleVcov(pattern2param = pattern2param,
+                                       Xpattern.var = design$variance$Xpattern,
+                                       Xpattern.cor = design$correlation$Xpattern,
+                                       activeparam.vcov = param.Omega2,
+                                       activeparam.all = c(param.mu2,param.Omega2),
+                                       type = "pair")
+
     ## ** Estimate intialization values based on the empirical moments
     if(!is.null(init)){
 
@@ -169,19 +170,16 @@
         iResiduals.long <- partialY - design$mean[,param.mu2,drop=FALSE] %*% param.value[param.mu2]
         if(length(param.Omega2)>0){
             if(is.null(init.Omega)){
-                browser()
-                outInit <- .initialize(design$structure, init.cor = init.cor, method.fit = method.fit,
-                                       residuals = iResiduals.long, Xmean = design$mean, index.cluster = design$index.cluster)
+                outInit <- .initialize(design, init.cor = init.cor, method.fit = method.fit, residuals = iResiduals.long)
             }else{
-                outInit <- .initialize2(design$structure,
-                                        index.clusterTime = design$index.clusterTime, Omega = init.Omega)
+                outInit <- .initialize2(design, Omega = init.Omega)
             }
         }else{
             outInit <- NULL
         }
-        
+
         ## check initialization leads to a positive definite matrix 
-        initOmega <- .calc_Omega(object = design$vcov, param = outInit, 
+        initOmega <- .calc_Omega(object = design, param = outInit, 
                                  transform.sigma = "none", transform.k = "none", transform.rho = "none", simplify = FALSE)        
         test.npd <- sapply(initOmega,function(iOmega){any(eigen(iOmega, symmetric = TRUE)$values<0)})
         if(any(test.npd)){ ## otherwise initialize as compound symmetry
@@ -202,7 +200,7 @@
     ## ** Apply transformation to initialization values
     reparametrize <- .reparametrize(param.value,
                                     type = design$param$type,
-                                    level = design$param$level,
+                                    level = design$param$term,
                                     sigma = design$param$sigma,
                                     k.x = design$param$k.x,
                                     k.y = design$param$k.y,
@@ -211,49 +209,22 @@
                                     transform.names = TRUE)
     paramTrans.value <- reparametrize$p
 
+
     ## ** Gradient descent
-    if(n.iter<1){ ## no iteration: n.iter = 0 (only return logLikelihood) or ]0;1[ also checks convergence
+    if(n.iter == 0){
         logLik.valueOLD <- NULL
         paramTrans.valueOLD <- NULL
-        
-        outMoments <- .moments.lmm(value = paramTrans.value, Y = Y, design = design, method.fit = method.fit, type.information = type.information,
-                                   precompute.weights = precompute.weights, precompute.XX = precompute.XXY$XX, precompute.XY = precompute.XXY$XY, pair.vcov = pair.vcov,
-                                   transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
-                                   updateGLS = FALSE, logLik = TRUE, score = n.iter>0, information = FALSE, vcov = FALSE, df = FALSE, indiv = FALSE,
-                                   effects = c("variance","correlation"), robust = FALSE,
-                                   trace = FALSE, transform.names = FALSE, export.precompute = FALSE)
-
-        logLik.value <- outMoments$logLik
+        logLik.value <- NA
         update <- 0
-        if(n.iter>0){
-            score.value <- outMoments$score
-            cv <- all(!is.na(score.value)) && all(abs(score.value)<tol.score)
-        }else{
-            score.value <- NULL
-            cv <- NA
-        }
-    }else if(length(param.Omega2)==0){ ## no variance-covariance paramater: GLS estimator
-        logLik.valueOLD <- NULL
-        paramTrans.valueOLD <- NULL
-
-        outMoments <- .moments.lmm(value = paramTrans.value, Y = Y, design = design, method.fit = method.fit, type.information = type.information,
-                                   precompute.weights = precompute.weights, precompute.XX = precompute.XXY$XX, precompute.XY = precompute.XXY$XY, pair.vcov = pair.vcov,
-                                   transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
-                                   updateGLS = TRUE, logLik = TRUE, score = TRUE, information = FALSE, vcov = FALSE, df = FALSE, indiv = FALSE,
-                                   effects = c("variance","correlation"), robust = FALSE,
-                                   trace = FALSE, transform.names = FALSE, export.precompute = FALSE)
-
-        paramTrans.value <- outMoments$value ## GLS update
-        logLik.value <- outMoments$logLik
-        score.value <- outMoments$score
-        cv <- all(!is.na(score.value)) && all(abs(score.value)<tol.score)
-        update <- 0        
-    }else if(optimizer=="FS"){
+        score.value <- rep(NA, length(paramTrans.value))
+        cv <- NA        
+    }else if(length(param.Omega2)==0 || optimizer=="FS"){
         cv <- 0
         update <- 0
         backtrack <- 0
+        logLik.valueOLD <- -Inf
         paramTrans.valueOLD <- paramTrans.value
-        logLik.value <- -Inf
+        logLik.value <- NULL
         momentNEW <- NULL
 
         ## wolfe.c1 <- 1e-4
@@ -262,16 +233,22 @@
             cat("\nLoop:\n")
         }
 
-        for(iIter in 0:(n.iter-1)){ ## iIter <- 1
+        for(iIter in 0:n.iter){ ## iIter <- 1
+
             ## *** is the current estimate good enough?
             ## vcov is not needed here but is needed at the next step to obtain the update
             moment <- .moments.lmm(value = paramTrans.value, Y = Y, design = design, method.fit = method.fit, type.information = type.information,
                                    precompute.weights = precompute.weights, precompute.XX = precompute.XXY$XX, precompute.XY = precompute.XXY$XY, pair.vcov = pair.vcov,
                                    transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
-                                   updateGLS = FALSE, logLik = (iIter==0), score = TRUE, information = FALSE, vcov = TRUE, df = FALSE, indiv = FALSE,
+                                   updateGLS = FALSE, logLik = (iIter==0), score = length(param.Omega2)>0, information = FALSE, vcov = length(param.Omega2)>0, df = FALSE, indiv = FALSE,
                                    effects = c("variance","correlation"), robust = FALSE,
                                    trace = FALSE, transform.names = FALSE)
-            score.value <- moment$score
+            if(length(param.Omega2)>0){
+                score.value <- moment$score
+            }
+            if(iIter == 0){
+                logLik.value <- moment$logLik
+            }
 
             if(trace > 0 && trace < 3){
                 cat("*")
@@ -283,19 +260,24 @@
                 }
                 
                 if(trace==3){
-                    cat("iteration ",iIter,txt.backtract,": logLik=",formatC(moment$logLik, digits = 10),"\n",sep="")
+                    cat("iteration ",iIter,txt.backtract,": logLik=",formatC(logLik.value, digits = 10),"\n",sep="")
                 }else if(trace==4){
-                    cat("iteration ",iIter,txt.backtract,": logLik=",formatC(moment$logLik, digits = 10),"\n",sep="")
+                    cat("iteration ",iIter,txt.backtract,": logLik=",formatC(logLik.value, digits = 10),"\n",sep="")
                     print(paramTrans.value)
                 }else if(trace > 4){
-                    cat("iteration ",iIter,txt.backtract,": logLik=",formatC(moment$logLik, digits = 10),"\n",sep="")
+                    cat("iteration ",iIter,txt.backtract,": logLik=",formatC(logLik.value, digits = 10),"\n",sep="")
                     if(iIter == 0){
-                        M.print <- rbind(estimate = paramTrans.value,
+                        M.print <- rbind(estimate = param.value,
+                                         transform = paramTrans.value,
                                          diff = NA,
                                          score = c(rep(NA, length(param.mu)),score.value))
                     }else{
-                        M.print <- rbind(estimate = paramTrans.value,
-                                         diff = c(paramTrans.value - paramTrans.valueM1),
+                        M.print <- rbind(estimate = .reparametrize(paramTrans.value, type = design$param$type, level = design$param$level,
+                                                                   sigma = design$param$sigma, k.x = design$param$k.x, k.y = design$param$k.y,
+                                                                   Jacobian = FALSE, dJacobian = FALSE, inverse = TRUE,
+                                                                   transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho, transform.names = TRUE)$p,
+                                         transform = paramTrans.value,
+                                         diff = c(paramTrans.value - paramTrans.valueOLD),
                                          score = c(rep(NA, length(param.mu)),score.value))
                     }
                     print(M.print)
@@ -304,20 +286,33 @@
                 }
             }
 
-            if(iIter == 0 && is.na(logLik.value)){ #### initialization failure ####                
-                logLik.value <- moment$logLik
+            
+             if(iIter == 0 && is.na(moment$logLik)){ #### failure: initialization leads to NA log-likelihood  ####                
                 paramTrans.valueOLD <- NULL
+                logLik.valueOLD <- NULL
                 cv <- -2
                 break
-            }else if(iIter == 0 && all(!is.na(score.value)) && all(abs(score.value)<tol.score)){ #### succes: 0-score initialization ####
-                logLik.value <- moment$logLik
+            }else if(length(param.Omega2)==0){ #### succes: no variance-covariance paramater (GLS mean estimator) #### 
+                logLik.valueOLD <- NULL
                 paramTrans.valueOLD <- NULL
                 cv <- 1
                 break
-            }else if(all(!is.na(score.value)) && all(abs(score.value)<tol.score) && all(abs(paramTrans.value - paramTrans.valueOLD)<tol.param)){ #### success: 0-score and stable estimate ####
+            }else if(iIter == 0 && all(!is.na(score.value)) && all(abs(score.value)<tol.score)){ #### succes: 0-score initialization ####
+                paramTrans.valueOLD <- NULL
+                logLik.valueOLD <- NULL
                 cv <- 1
                 break
-            }else{ #### estimate should be improved ####
+            }else  if(all(!is.na(score.value)) && all(abs(score.value)<tol.score) && all(abs(paramTrans.value - paramTrans.valueOLD)<tol.param)){ #### success: 0-score and stable estimate ####
+                cv <- 1
+                break
+            }else if(iIter == n.iter){ #### failure: max number of iterations reached ####                
+                if(n.iter < 1){ ## n.iter ]0;1[ no iteration but checks convergence
+                    logLik.valueOLD <- NULL
+                    paramTrans.valueOLD <- NULL
+                }
+                cv <- -1
+                break 
+            }else{ #### in progress: estimate should be improved according to the score ####
                 
                 ## *** possible update (fisher scoring)
                 update.param.Omega <- as.double(score.value[param.Omega2] %*% moment$vcov[param.Omega2,param.Omega2,drop=FALSE])
@@ -327,7 +322,7 @@
                 cv.backtrack <- FALSE
                 
                 for(iBacktrack in 0:n.backtracking){ ## iBacktrack <- 0
-                    valueNEW[param.Omega] <- paramTrans.value[param.Omega] + alpha.backtracking/2^iBacktrack * update.param.Omega
+                    valueNEW[param.Omega] <- paramTrans.value[param.Omega] + alpha.backtracking^iBacktrack * update.param.Omega
 
                     ## GLS estimator for mean parameters + log-likelihood
                     momentNEW <- .moments.lmm(value = valueNEW, Y = Y, design = design, Omega = NULL, method.fit = method.fit, type.information = type.information,
@@ -357,16 +352,13 @@
                     ##                      score.old = scoreM1, score.new = momentNEW$score,
                     ##                      alpha = alpha, c1 = c1, c2 = c2)
                 }else{  ## back-tracking failed
-                    if(iIter == 0){
-                        paramTrans.valueOLD <- NULL
-                    }
                     backtrack <- n.backtracking
                     cv <- -1
                     break
                 }
             }
         }
-        
+
         if(cv>0){
             attr(cv,"message") <- "Convergence"
         }else if(cv==0){
@@ -451,9 +443,12 @@
                                   Jacobian = FALSE, dJacobian = FALSE, inverse = TRUE,
                                   transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
                                   transform.names = FALSE)$p
-
+    names(paramTrans.value) <- reparametrize$newname
+    if(!is.null(paramTrans.valueOLD)){
+        names(paramTrans.valueOLD) <- reparametrize$newname
+    }
     return(list(estimate.originalScale = param.value,
-                estimate = stats::setNames(paramTrans.value, reparametrize$newname),
+                estimate = paramTrans.value,
                 previous.estimate = paramTrans.valueOLD,
                 logLik = logLik.value,
                 previous.logLik = logLik.valueOLD,

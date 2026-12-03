@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep 16 2021 (13:18) 
 ## Version: 
-## Last-Updated: okt 19 2026 (15:01) 
+## Last-Updated: dec  2 2026 (13:56) 
 ##           By: Brice Ozenne
-##     Update #: 424
+##     Update #: 438
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -39,11 +39,11 @@
     ## ** prepare
     ## pattern
     if(is.null(Upattern)){
-        Upattern <- object$Upattern
+        Upattern <- object$pattern2param
     }
     n.Upattern <- NROW(Upattern)
-    X.var <- object$var$Xpattern
-    X.cor <- object$cor$Xpattern
+    X.var <- object$variance$Xpattern
+    X.cor <- object$correlation$Xpattern
     
     ## param
     name.sigma <- object$param[object$param$type=="sigma" & is.na(object$param$constraint),"name"]
@@ -55,21 +55,22 @@
         Omega <- .calc_Omega(object, param = param,
                              transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho, Upattern = Upattern, simplify = FALSE)
     }
-    
+
     ## ** loop over covariance patterns
-    out <- lapply(1:n.Upattern, function(iPattern){ ## iPattern <- 1
+    out <- lapply(1:n.Upattern, function(iP){ ## iPattern <- 1
 
         ## *** patterns
-        iPattern.var <- Upattern[iPattern,"var"]
-        iPattern.cor <- Upattern[iPattern,"cor"]
-        iNtime <- Upattern[iPattern,"n.time"]
+        iPattern.var <- Upattern[iP,"var"]
+        iPattern.cor <- Upattern[iP,"cor"]
+        iNtime <- Upattern[iP,"n.time"]
+        iName <- Upattern[iP,"name"]
 
         ## *** Omega
-        iOmega.sd <- attr(Omega[[iPattern]],"sd")
-        iOmega.cor <- attr(Omega[[iPattern]],"cor")
+        iOmega.sd <- attr(Omega[[iName]],"sd")
+        iOmega.cor <- attr(Omega[[iName]],"cor")
 
         ## *** relevant parameters
-        iName.param <- Upattern[iPattern,"param"][[1]]
+        iName.param <- Upattern[iP,"param"][[1]]
         ## special case with a single timepoint and therefore no correlation parameter
         ## so maybe no parameter at all if the variance is constrained
         if(is.null(iName.param)){
@@ -83,7 +84,7 @@
 
         ## *** sigma & k parameter
         if(length(iParam.sigma)+length(iParam.k)>0){
-            iX.var <- X.var[[Upattern[iPattern,"var"]]]
+            iX.var <- X.var[[Upattern[iP,"var"]]]
             
             iScore[c(iParam.sigma,iParam.k)] <- lapply(c(iParam.sigma,iParam.k), function(iParam){ ## iParam <- iParam.k[1]
                 if(iParam %in% iParam.sigma){
@@ -104,14 +105,14 @@
         ## *** rho parameter
         ## transformations: none, atanh, cov
         if(length(iParam.rho)>0){
-            iX.cor <- X.cor[[Upattern[iPattern,"cor"]]]
+            iX.cor <- X.cor[[Upattern[iP,"cor"]]]
             
             iScore[iParam.rho] <- lapply(iParam.rho, function(iParam){ ## iParam <- iParam.rho[1]
                 if(transform.rho == "cov"){
                     iDomega.Omega <- (iX.cor[,,"rho"]==iParam)
                 }else{
                     iDomega.cor <- .drho_transform(value = param[iParam], indicator = (iX.cor[,,"rho"]==iParam), transform = transform.rho, power = 1)
-                    iDomega.Omega <- tcrossprod(iOmega.sd, iOmega.sd)*iDomega.cor
+                    iDomega.Omega <- tcrossprod(iOmega.sd, iOmega.sd) * iDomega.cor
                 }                
                 return(iDomega.Omega)
             })
@@ -144,10 +145,10 @@
                                 transform.sigma = NULL, transform.k = NULL, transform.rho = NULL){
 
     ## ** prepare
-    Upattern <- object$Upattern
+    Upattern <- object$pattern2param
     n.Upattern <- NROW(Upattern)
-    X.var <- object$var$Xpattern
-    X.cor <- object$cor$Xpattern
+    X.var <- object$variance$Xpattern
+    X.cor <- object$correlation$Xpattern
     FCT.sigma <- object$FCT.sigma
     FCT.rho <- object$FCT.rho
     dFCT.sigma <- object$dFCT.sigma
@@ -181,25 +182,25 @@
 
     }else{
 
-        out <- stats::setNames(lapply(1:n.Upattern, function(iPattern){ ## iPattern <- 1
+        out <- stats::setNames(lapply(1:n.Upattern, function(iP){ ## iPattern <- 1
 
             ## derivative of sd with respect to the variance parameters
-            iPattern.var <- Upattern$var[iPattern]
-            iNtime <- Upattern$n.time[iPattern]
-            iX.var <- X.var[[iPattern.var]]
-            iOmega.sd <- attr(Omega[[iPattern]], "sd")
+            iPattern.var <- Upattern[iP,"var"]
+            iNtime <- Upattern[iP,"n.time"]
+            iX.var <- X.var[[Upattern[iP,"name"]]]
+            iOmega.sd <- attr(Omega[[Upattern[iP,"name"]]], "sd")
             idOmega.sd <- dFCT.sigma(p = param[name.sigma], n.time = iNtime, X = iX.var)
 
             ## derivative of rho with respect to the correlation parameters
-            if(iNtime > 1 && !is.na(Upattern$cor[iPattern])){
-                iPattern.cor <- Upattern$cor[iPattern]
-                iX.cor <- X.cor[[iPattern.cor]]
-                iOmega.cor <- attr(Omega[[iPattern]], "cor")
+            if(iNtime > 1 && !is.na(Upattern[iP,"cor"])){
+                iPattern.cor <- Upattern[iP,"cor"]
+                iX.cor <- X.cor[[Upattern[iP,"name"]]]
+                iOmega.cor <- attr(Omega[[Upattern[iP,"name"]]], "cor")
                 idOmega.cor <- dFCT.rho(p = param[name.rho], n.time = iNtime, X = iX.cor)
             }
 
             ## derivative of Omega with respect to the variance and correlation parameters
-            if(iNtime > 1 && !is.na(Upattern$cor[iPattern])){
+            if(iNtime > 1 && !is.na(Upattern[iP,"cor"])){
                 iOut <- c(
                     lapply(idOmega.sd, function(iDeriv){
                         iDeriv <- unname(iDeriv)
@@ -218,36 +219,6 @@
         
             return(iOut)
         }), Upattern$name)
-    }
-
-    ## ** Jacobian: reparametrize derivative
-    if(!is.null(Jacobian)){
-        type <- object$param$type
-        name.sigma <- object$param$name[type=="sigma"]
-        name.k <- object$param$name[type=="k"]
-        name.rho <- object$param$name[type=="rho"]
-        name.paramVar <- c(name.sigma,name.k,name.rho)
-
-        out <- lapply(1:n.Upattern, function(iPattern){ ## iPattern <- 1
-
-            iPattern.var <- Upattern[iPattern,"var"]
-            iPattern.cor <- Upattern[iPattern,"cor"]
-            iNtime <- Upattern[iPattern,"n.time"]
-            iName.param <- Upattern[iPattern,"param"][[1]]
-
-            ## [dOmega_[11]/d theta_1] ... [dOmega_[11]/d theta_p] %*% Jacobian
-            ## [dOmega_[ij]/d theta_1] ... [dOmega_[ij]/d theta_p] %*% Jacobian
-            ## [dOmega_[mm]/d theta_1] ... [dOmega_[mm]/d theta_p] %*% Jacobian
-            if(any(abs(Jacobian[iName.param,setdiff(name.paramVar,iName.param),drop=FALSE])>1e-10)){
-                stop("Something went wrong when computing the derivative of the residual variance covariance matrix. \n",
-                     "Contact the package manager with a reproducible example generating this error message. \n")
-            }
-            M.iScore <- do.call(cbind,lapply(out[[iPattern]],as.double)) %*% Jacobian[iName.param,iName.param,drop=FALSE]
-            iOut <- stats::setNames(lapply(1:NCOL(M.iScore), function(iCol){matrix(M.iScore[,iCol], nrow = iNtime, ncol = iNtime, byrow = FALSE)}), iName.param)
-            return(iOut)
-        })
-        
-        out <- stats::setNames(out,Upattern$name)
     }
 
     ## ** export

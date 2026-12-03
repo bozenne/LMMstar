@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep 22 2021 (13:47) 
 ## Version: 
-## Last-Updated: okt 20 2026 (09:39) 
+## Last-Updated: dec  1 2026 (11:11) 
 ##           By: Brice Ozenne
-##     Update #: 603
+##     Update #: 650
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -109,6 +109,45 @@
     return(out)
 }
 
+## * .precomputeXXY
+.precomputeXXY <- function(X, Y, index.cluster, index.clusterPattern, pattern2param, weights, precompute.weights){ ## pre-compute kronecker product XX, XY
+    
+    out <- list(XX = NULL,
+                XY = NULL)
+    
+    ## ** normal case
+    if(NCOL(X)>0){
+        
+        ## prepare patterns
+        if(is.null(weights$multiplier)){ ## usual covariance pattern
+            pattern.ntime <- stats::setNames(pattern2param$n.time, pattern2param$name)            
+        }else{ ## combinations of covariance pattern and replicates pattern
+            pattern.ntime <- stats::setNames(pattern2param$n.time, pattern2param$name)[precompute.weights$vcov]
+            names(pattern.ntime) <- precompute.weights$pattern
+            
+        }
+        pattern.cluster <- tapply(1:NROW(index.clusterPattern),factor(index.clusterPattern$all, levels = precompute.weights$pattern), FUN = identity)
+        names(pattern.cluster) <- precompute.weights$pattern
+
+        ## ** re-weight
+        if(is.null(weights$XYR)){
+            wX <- X
+            wY <- cbind(Y)
+        }else{
+            wX <- sweep(X, FUN = "*", MARGIN = 1, STATS = sqrt(weights$XYR))
+            wY <- cbind(Y*sqrt(weights$XYR))
+        }
+        out$XX <-  .precomputeXX(X = wX, pattern = precompute.weights$pattern, 
+                                 pattern.ntime = pattern.ntime, pattern.cluster = pattern.cluster, index.cluster = index.cluster)
+        ## XY: for the numerator of the GLS estimator
+        out$XY <-  .precomputeXR(X = wX, residuals = wY, precompute.weights$pattern, 
+                                            pattern.ntime = pattern.ntime, pattern.cluster = pattern.cluster, index.cluster = index.cluster)
+
+    }
+
+    ## ** export
+    return(out)
+}
 ## * .precomputeOmega
 ##' @description Precompute product between the residual variance-covariance matrix and its derivative
 ##' @noRd
@@ -118,10 +157,12 @@
                              effects, REML, type.information, logLik, score, information, vcov, df){
 
     ## ** extract information
+    U.pattern <- object$structure$pattern2param
     name.pattern <- precompute$weights$pattern
     n.pattern <- length(name.pattern)
-    time.pattern <- stats::setNames(object$Upattern$n.time,object$Upattern$name)[precompute$weights$vcov]
-    param.pattern <- stats::setNames(object$Upattern$param,object$Upattern$name)[precompute$weights$vcov]
+    
+    time.pattern <- stats::setNames(U.pattern$n.time, U.pattern$name)[precompute$weights$vcov]
+    param.pattern <- stats::setNames(U.pattern$param, U.pattern$name)[precompute$weights$vcov]
     nparam.pattern <- sapply(param.pattern,length)
 
     ## ** special case 1: no parameter to take derivative 
@@ -229,9 +270,8 @@
                                              transform.sigma = transform.sigma,
                                              transform.k = transform.k,
                                              transform.rho = transform.rho,
-                                             Upattern = object$Upattern[object$Upattern$name==iPattern.vcov,,drop=FALSE])[[iPattern.vcov]]
+                                             Upattern = U.pattern[U.pattern$name==iPattern.vcov,,drop=FALSE])[[iPattern.vcov]]
             }
-
             if(!is.null(multiplier)){            
                 idOmega <- lapply(dOmega.tempo, FUN = "*", multiplier[[iPattern.vcov]][,,iRep])
             }else{
@@ -256,7 +296,7 @@
                                                transform.sigma = transform.sigma,
                                                transform.k = transform.k,
                                                transform.rho = transform.rho,
-                                               Upattern = object$Upattern[object$Upattern$name==iPattern.vcov,,drop=FALSE])[[iPattern.vcov]]
+                                               Upattern = U.pattern[U.pattern$name==iPattern.vcov,,drop=FALSE])[[iPattern.vcov]]
             }
 
             if(!is.null(multiplier)){            
@@ -266,7 +306,7 @@
             }
             iPair.vcov <- pair.vcov[pair.vcov[,iPattern.vcov],c("param1","param2")]
 
-            for(iPair in 1:npair.vcov[iPattern.vcov]){ ## iP2 <- 29
+            for(iPair in 1:npair.vcov[iPattern.vcov]){ ## iPair <- 1
                 iParam2.1 <- iPair.vcov[iPair,"param1"]
                 iParam2.2 <- iPair.vcov[iPair,"param2"]
 
@@ -274,6 +314,7 @@
                     idOmega.OmegaM1.dOmega <- iLS_dOmega.OmegaM1[[iParam2.2]] %*% idOmega[[iParam2.1]]                    
                     out$d2OmegaM1[[iPattern]][,iPair] <- as.double(iOmegaM1 %*% (id2Omega[[iPair]] - idOmega.OmegaM1.dOmega - t(idOmega.OmegaM1.dOmega)) %*% iOmegaM1)
                 }
+
                 if(information || vcov){                    
                     if(type.information == "expected"){
                         out$d2Trace[[iPattern]][iPair] <- -sum(iLS_OmegaM1.dOmega.OmegaM1[[iParam2.2]] * idOmega[[iParam2.1]])
@@ -283,7 +324,7 @@
                 }
             }
         }
-
+        
         ## *** third derivative
         if(nparam.pattern[iPattern]>0 && df && (is.null(attr(df,"method")) || attr(df,"method")=="analytic")){
             iTriplet.vcov <- triplet.vcov[triplet.vcov[,iPattern.vcov],c("name","param1","param2","param3")]
@@ -294,7 +335,7 @@
                                                transform.sigma = transform.sigma,
                                                transform.k = transform.k,
                                                transform.rho = transform.rho,
-                                               Upattern = object$Upattern[object$Upattern$name==iPattern.vcov,,drop=FALSE])[[iPattern.vcov]]
+                                               Upattern = U.pattern[U.pattern$name==iPattern.vcov,,drop=FALSE])[[iPattern.vcov]]
             }
 
             if(!is.null(multiplier)){            
@@ -508,50 +549,14 @@
     return(out)
 }
 
-## * .precomputeXXY
-.precomputeXXY <- function(X, Y, index.cluster, index.clusterPattern, pattern2param, weights, precompute.weights){ ## pre-compute kronecker product XX, XY
+## * .precomputeTupleVcov
+.precomputeTupleVcov <- function(pattern2param, Xpattern.var, Xpattern.cor,
+                                 activeparam.vcov, activeparam.all,
+                                 type){ ## pre-compute kronecker product XX, XY
+
+    type <- match.arg(type, c("pair","triplet"))
+    n.tuple <- 2 + (type=="triplet")
     
-    out <- list(XX = NULL,
-                XY = NULL)
-    
-    ## ** normal case
-    if(NCOL(X)>0){
-        
-        ## prepare patterns
-        if(is.null(weights$multiplier)){ ## usual covariance pattern
-            pattern.ntime <- stats::setNames(pattern2param$n.time, pattern2param$name)            
-        }else{ ## combinations of covariance pattern and replicates pattern
-            pattern.ntime <- stats::setNames(pattern2param$n.time, pattern2param$name)[precompute.weights$vcov]
-            names(pattern.ntime) <- precompute.weights$pattern
-            
-        }
-        pattern.cluster <- tapply(1:NROW(index.clusterPattern),factor(index.clusterPattern$all, levels = precompute.weights$pattern), FUN = identity)
-        names(pattern.cluster) <- precompute.weights$pattern
-
-        ## ** re-weight
-        if(is.null(weights$XYR)){
-            wX <- X
-            wY <- cbind(Y)
-        }else{
-            wX <- sweep(X, FUN = "*", MARGIN = 1, STATS = sqrt(weights$XYR))
-            wY <- cbind(Y*sqrt(weights$XYR))
-        }
-        out$XX <-  .precomputeXX(X = wX, pattern = precompute.weights$pattern, 
-                                 pattern.ntime = pattern.ntime, pattern.cluster = pattern.cluster, index.cluster = index.cluster)
-        ## XY: for the numerator of the GLS estimator
-        out$XY <-  .precomputeXR(X = wX, residuals = wY, precompute.weights$pattern, 
-                                            pattern.ntime = pattern.ntime, pattern.cluster = pattern.cluster, index.cluster = index.cluster)
-
-    }
-
-    ## ** export
-    return(out)
-}
-
-## * .precomputeXXY
-.precomputePairVcov <- function(pattern2param, Xpattern.var, Xpattern.cor,
-                                activeparam.vcov, activeparam.all){ ## pre-compute kronecker product XX, XY
-
     ## ** collect for each pattern the vector of parameters for a given cell in the residual variance-covariance matrix
     name.pattern <- pattern2param$name
     ls.Mparam.vcovvcov <- lapply(name.pattern, function(iName){## iName <- name.pattern[1]
@@ -575,40 +580,51 @@
 
     ## ** unique combinations of variance-covariance parameters across patterns
     Mparam.vcovvcov <- unique(do.call(rbind,ls.Mparam.vcovvcov))
-    
-    ## ** find all pairs of observed combinations
-    ls.pair.vcov <- apply(Mparam.vcovvcov, MARGIN = 1, FUN = function(iParam){ ## iParam <- Mparam.vcovvcov[7,]
-        unorderedPairs(intersect(activeparam.all,iParam)) ## intersect will remove duplicates (e.g. sigma, one, sigma --> sigma, one) and keep a constant ordering
+
+    ## ** find all pairs/triplet of observed combinations
+    FUN.unorderedPairs <- ifelse(type == "pair", unorderedPairs, unorderedTriplet)
+
+    ls.tuple.vcov <- apply(Mparam.vcovvcov, MARGIN = 1, FUN = function(iParam){ ## iParam <- Mparam.vcovvcov[7,]
+        do.call(FUN.unorderedPairs, args = list(intersect(activeparam.all,iParam))) ## intersect will remove duplicates (e.g. sigma, one, sigma --> sigma, one) and keep a constant ordering
     }, simplify = FALSE)
-    Upairs.vcovvcov <- unique(t(do.call(cbind,ls.pair.vcov)))
+    Utuple.vcov <- unique(t(do.call(cbind,ls.tuple.vcov)))
 
-    out <- data.frame(paste(Upairs.vcovvcov[,1],Upairs.vcovvcov[,2],sep = "_"),
-                      Upairs.vcovvcov,
-                      matrix(NA, nrow = NROW(Upairs.vcovvcov), ncol = length(name.pattern)))
-    names(out) <- c("name","param1","param2",name.pattern)
+    out <- data.frame(collapse(Utuple.vcov[,1:n.tuple,drop=FALSE], sep = "_"),
+                      Utuple.vcov,
+                      matrix(NA, nrow = NROW(Utuple.vcov), ncol = length(name.pattern)))
+    names(out) <- c("name",paste0("param",1:n.tuple),name.pattern)
 
-    ## ** find which pairs appears in which pattern
+    ## ** find which pairs/triplet appears in which pattern
     for(iPattern in name.pattern){ ## iP <- 1
-        out[,iPattern] <- apply(out[c("param1","param2")], MARGIN = 1, function(iRow){
-            (iRow[1] %in% ls.Mparam.vcovvcov[[iPattern]]) & (iRow[2] %in% ls.Mparam.vcovvcov[[iPattern]])
-        })         
+        ## find all variance-covariance parameters involved in the pattern
+        iParam.pattern <- unique(c(as.vector(Xpattern.var[[pattern2param[pattern2param$name == iPattern,"var"]]]),
+                                   as.vector(Xpattern.cor[[pattern2param[pattern2param$name == iPattern,"cor"]]])))
+        ## put parameter from the pattern first
+        iParam.active <- c(iParam.pattern,setdiff(activeparam.all,iParam.pattern))
+        ## convert to numeric
+        iUtuple.vcov_num <- matrix(as.numeric(factor(Utuple.vcov, levels = iParam.active)), nrow = NROW(Utuple.vcov), ncol = NCOL(Utuple.vcov))
+        ## check all parameters belong to pattern
+        out[,iPattern] <- rowSums(iUtuple.vcov_num <= length(iParam.pattern))==n.tuple
     }
 
     ## ** from vector to matrix format
-    activeindex.all <- stats::setNames(1:length(activeparam.all),activeparam.all)
-    out$key1.all <- activeindex.all[out$param1] + length(activeparam.all)*(activeindex.all[out$param2]-1)
-    out$key2.all <- ifelse(out$param1!=out$param2,
-                           activeindex.all[out$param2] + length(activeparam.all)*(activeindex.all[out$param1]-1),
-                           NA_integer_)
-    activeindex.vcov <- stats::setNames(1:length(activeparam.vcov),activeparam.vcov)
-    out$key1.vcov <- activeindex.vcov[out$param1] + length(activeparam.vcov)*(activeindex.vcov[out$param2]-1)
-    out$key2.vcov <- ifelse(out$param1!=out$param2,
-                            activeindex.vcov[out$param2] + length(activeparam.vcov)*(activeindex.vcov[out$param1]-1),
-                            NA_integer_)
+    if(type == "pair"){
+        activeindex.all <- stats::setNames(1:length(activeparam.all),activeparam.all)
+        out$key1.all <- activeindex.all[out$param1] + length(activeparam.all)*(activeindex.all[out$param2]-1)
+        out$key2.all <- ifelse(out$param1!=out$param2,
+                               activeindex.all[out$param2] + length(activeparam.all)*(activeindex.all[out$param1]-1),
+                               NA_integer_)
+        activeindex.vcov <- stats::setNames(1:length(activeparam.vcov),activeparam.vcov)
+        out$key1.vcov <- activeindex.vcov[out$param1] + length(activeparam.vcov)*(activeindex.vcov[out$param2]-1)
+        out$key2.vcov <- ifelse(out$param1!=out$param2,
+                                activeindex.vcov[out$param2] + length(activeparam.vcov)*(activeindex.vcov[out$param1]-1),
+                                NA_integer_)
+    }
 
     ## ** export
     return(out)
 }
+
 
 
 
