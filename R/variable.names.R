@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 31 2022 (15:05) 
 ## Version: 
-## Last-Updated: dec  2 2026 (13:22) 
+## Last-Updated: dec  4 2026 (12:24) 
 ##           By: Brice Ozenne
-##     Update #: 147
+##     Update #: 152
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -47,7 +47,7 @@ variable.names.lmm <- function(object, effects = "all", original = TRUE, simplif
 
     if("mean.type" %in% effects){
         xfactor <- object$xfactor
-        data <- model.frame(object, type = "original")
+        data <- model.frame(object, type = "original", add.index = TRUE)
     }
 
 
@@ -97,16 +97,22 @@ variable.names.lmm <- function(object, effects = "all", original = TRUE, simplif
                    time = var.time,
                    cluster = var.cluster,
                    strata = var.strata)
-    if(original){
+    if(original & !table.variables["time","original"]){
         ls.out$time <- attr(ls.out$time,"original")
+    }
+    if(original & !table.variables["cluster","original"]){
         ls.out$cluster <- attr(ls.out$cluster,"original")
+    }
+    if(original & !table.variables["strata","original"]){
         ls.out$strata <- attr(ls.out$strata,"original")
     }
+    
     ## normalize numeric(0) and NA into NULL
     ls.out[sapply(ls.out, function(iE){sum(!is.na(iE))==0})] <- list(NULL)
 
     ## ** time-invariant variables
     if("mean.type" %in% effects){
+
         ## hidden: no returned by effects = "all" to save computation time
         ## only internal function need effects="mean.type" (predict,model.frame) for reshaping data
         vars.time <- stats::na.omit(unique(c(var.time,attr(var.time,"original"))))

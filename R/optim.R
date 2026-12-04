@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: jul 17 2025 (11:27) 
 ## Version: 
-## Last-Updated: dec  2 2026 (14:25) 
+## Last-Updated: dec  4 2026 (18:13) 
 ##           By: Brice Ozenne
-##     Update #: 485
+##     Update #: 493
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -234,20 +234,20 @@
         }
 
         for(iIter in 0:n.iter){ ## iIter <- 1
-
+            
             ## *** is the current estimate good enough?
             ## vcov is not needed here but is needed at the next step to obtain the update
-            moment <- .moments.lmm(value = paramTrans.value, Y = Y, design = design, method.fit = method.fit, type.information = type.information,
-                                   precompute.weights = precompute.weights, precompute.XX = precompute.XXY$XX, precompute.XY = precompute.XXY$XY, pair.vcov = pair.vcov,
-                                   transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
-                                   updateGLS = FALSE, logLik = (iIter==0), score = length(param.Omega2)>0, information = FALSE, vcov = length(param.Omega2)>0, df = FALSE, indiv = FALSE,
-                                   effects = c("variance","correlation"), robust = FALSE,
-                                   trace = FALSE, transform.names = FALSE)
+            iMoment <- .moments.lmm(value = paramTrans.value, Y = Y, design = design, method.fit = method.fit, type.information = type.information,
+                                    precompute.weights = precompute.weights, precompute.XX = precompute.XXY$XX, precompute.XY = precompute.XXY$XY, pair.vcov = pair.vcov,
+                                    transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
+                                    updateGLS = FALSE, logLik = (iIter==0), score = length(param.Omega2)>0, information = FALSE, vcov = length(param.Omega2)>0, df = FALSE, indiv = FALSE,
+                                    effects = c("variance","correlation"), robust = FALSE,
+                                    trace = FALSE, transform.names = FALSE)
             if(length(param.Omega2)>0){
-                score.value <- moment$score
+                score.value <- iMoment$score
             }
             if(iIter == 0){
-                logLik.value <- moment$logLik
+                logLik.value <- iMoment$logLik
             }
 
             if(trace > 0 && trace < 3){
@@ -287,7 +287,7 @@
             }
 
             
-             if(iIter == 0 && is.na(moment$logLik)){ #### failure: initialization leads to NA log-likelihood  ####                
+            if(iIter == 0 && is.na(iMoment$logLik)){ #### failure: initialization leads to NA log-likelihood  ####                
                 paramTrans.valueOLD <- NULL
                 logLik.valueOLD <- NULL
                 cv <- -2
@@ -314,25 +314,25 @@
                 break 
             }else{ #### in progress: estimate should be improved according to the score ####
                 
-                ## *** possible update (fisher scoring)
-                update.param.Omega <- as.double(score.value[param.Omega2] %*% moment$vcov[param.Omega2,param.Omega2,drop=FALSE])
+                ## *** possible update (fisher scoring)                
+                update.param.Omega <- as.double(score.value[param.Omega2] %*% iMoment$vcov[param.Omega2,param.Omega2,drop=FALSE])
 
                 ## *** is the update acceptable? Otherwise backtrack
                 valueNEW <- paramTrans.value
                 cv.backtrack <- FALSE
                 
-                for(iBacktrack in 0:n.backtracking){ ## iBacktrack <- 0
+                for(iBacktrack in 0:n.backtracking){ ## iBacktrack <- 0                   
                     valueNEW[param.Omega] <- paramTrans.value[param.Omega] + alpha.backtracking^iBacktrack * update.param.Omega
 
                     ## GLS estimator for mean parameters + log-likelihood
-                    momentNEW <- .moments.lmm(value = valueNEW, Y = Y, design = design, Omega = NULL, method.fit = method.fit, type.information = type.information,
-                                              precompute.weights = precompute.weights, precompute.XX = precompute.XXY$XX, precompute.XY = precompute.XXY$XY, pair.vcov = pair.vcov,
-                                              transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
-                                              updateGLS = TRUE, logLik = TRUE, score = FALSE, information = FALSE, vcov = FALSE, df = FALSE, indiv = FALSE,
-                                              effects = c("variance","correlation"), robust = FALSE,
-                                              trace = FALSE, transform.names = FALSE)
+                    iMomentNEW <- .moments.lmm(value = valueNEW, Y = Y, design = design, Omega = NULL, method.fit = method.fit, type.information = type.information,
+                                               precompute.weights = precompute.weights, precompute.XX = precompute.XXY$XX, precompute.XY = precompute.XXY$XY, pair.vcov = pair.vcov,
+                                               transform.sigma = transform.sigma, transform.k = transform.k, transform.rho = transform.rho,
+                                               updateGLS = TRUE, logLik = TRUE, score = FALSE, information = FALSE, vcov = FALSE, df = FALSE, indiv = FALSE,
+                                               effects = c("variance","correlation"), robust = FALSE,
+                                               trace = FALSE, transform.names = FALSE)
 
-                    if(!is.na(momentNEW$logLik) && (momentNEW$logLik > logLik.value)){
+                    if(!is.na(iMomentNEW$logLik) && (iMomentNEW$logLik > logLik.value)){
                         cv.backtrack <- TRUE
                         backtrack <- iBacktrack
                         break
@@ -342,9 +342,9 @@
                 if(cv.backtrack){ ## update parameter and log-likelihood
                     update <- update+1 
                     paramTrans.valueOLD <- paramTrans.value
-                    paramTrans.value <- momentNEW$value
+                    paramTrans.value <- iMomentNEW$value
                     logLik.valueOLD <- logLik.value
-                    logLik.value <- momentNEW$logLik
+                    logLik.value <- iMomentNEW$logLik
 
                     ## ## check wolfe condition
                     ## test.wolfe <- .wolfe(update,

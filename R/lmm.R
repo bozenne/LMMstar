@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt  7 2020 (11:12) 
 ## Version: 
-## Last-Updated: dec  3 2026 (15:12) 
+## Last-Updated: dec  4 2026 (18:44) 
 ##           By: Brice Ozenne
-##     Update #: 3588
+##     Update #: 3598
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -237,7 +237,7 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
                                  initialize.cluster = initialize.cluster,
                                  initialize.time = setdiff(outArgs$ranef$vars, outArgs$var.cluster),
                                  na.rm = 0.5)
-    out$data <- outData$data
+    out$data <- outData$data[c(intersect(names(data),names(outData$data)),setdiff(names(outData$data),names(data)))]
     
     var.cluster <- outData$var.cluster
     var.cluster.original <- attr(var.cluster,"original")
@@ -415,6 +415,7 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
                                  type.information = outArgs$type.information,
                                  df = outArgs$df),
                       as.data.frame(outArgs$control))
+    out$args$sep <- list(options$sep[c("lp","pattern")])
     if(trace>=1){cat("\n")}
 
     ## ** 4. Compute likelihood derivatives
@@ -949,7 +950,7 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
              "Could not find column \"",paste(var.time, collapse = "\" \""),"\" indicating the time in argument \'data\'. \n", sep="")
     }
     if(any(!is.na(var.time)) && any(sapply(var.time, function(iVar){sum(is.na(data[[iVar]]))})>0)){
-        stop("The cluster variable (here ",paste(var.time, collapse=", ")," should not contain any missing value. \n")
+        stop("The repetition variable (here ",paste(var.time, collapse=", "),") should not contain any missing value. \n")
     }
     if(length(var.strata)>1){
         stop("Incorrect specification of argument \'structure\': too many strata variables. \n",

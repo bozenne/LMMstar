@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Apr 21 2021 (18:12) 
 ## Version: 
-## Last-Updated: nov 30 2026 (12:08) 
+## Last-Updated: dec  4 2026 (18:19) 
 ##           By: Brice Ozenne
-##     Update #: 706
+##     Update #: 710
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -80,8 +80,8 @@
         Upattern <- object$structure$pattern2param
     }
     n.Upattern <- NROW(Upattern)
-    X.var <- object$var$Xpattern
-    X.cor <- object$cor$Xpattern
+    X.var <- object$variance$Xpattern
+    X.cor <- object$correlation$Xpattern
 
     ## param
     param <- param[object$param$name] ## re-order and possibly remove mu parameters
@@ -186,8 +186,8 @@
         Upattern <- object$Upattern
     }
     n.Upattern <- NROW(Upattern)
-    X.var <- object$var$Xpattern
-    X.cor <- object$cor$Xpattern
+    X.var <- object$variance$Xpattern
+    X.cor <- object$correlation$Xpattern
     regressor <- stats::setNames(object$param[object$param$type=="rho","code"],object$param[object$param$type=="rho","name"])
     
     Omega <- stats::setNames(lapply(1:n.Upattern, function(iPattern){ ## iPattern <- 1

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: maj 11 2023 (11:02) 
 ## Version: 
-## Last-Updated: nov 27 2026 (14:48) 
+## Last-Updated: dec  4 2026 (17:48) 
 ##           By: Brice Ozenne
-##     Update #: 120
+##     Update #: 121
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -35,8 +35,8 @@
 
     ## ** extract information
     strata.var <- structure$name$strata
-    X.var <- structure$var$X
-    lp2X.var <- structure$var$lp2X
+    X.var <- structure$variance$X
+    lp2X.var <- structure$variance$lp2X
     if(NCOL(X.var)==0){
         n.strata <- 0
     }else{
@@ -87,8 +87,8 @@
     code.sigma <- stats::setNames(rownames(X.Usigma), apply(X.Usigma, 1, function(iRow){names(which(iRow==1))}))
 
     ## ** update
-    structure$var$lp2X <- lp2X.var
-    structure$var$X <- X.var
+    structure$variance$lp2X <- lp2X.var
+    structure$variance$X <- X.var
     df.sigma <- data.frame(name = param.sigma,
                            type = rep("sigma",length=n.sigma),
                            term = level.sigma,

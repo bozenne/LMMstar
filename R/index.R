@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 16 2026 (15:26) 
 ## Version: 
-## Last-Updated: dec  3 2026 (14:46) 
+## Last-Updated: dec  4 2026 (14:27) 
 ##           By: Brice Ozenne
-##     Update #: 195
+##     Update #: 198
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -202,7 +202,7 @@ index.lmm <- function(x, variable, format = "both", type = "original", na.rm = F
 
     ## ** export according to format
     if(format == "observation"){
-        attr(out, "vectorwise") <- index.obs
+        out <- index.obs
     }else if(format %in% c("cluster","both")){
         out <- index.cluster
         if(table.variables["cluster","original"] && na.rm==TRUE){

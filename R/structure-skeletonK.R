@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: maj 11 2023 (11:55) 
 ## Version: 
-## Last-Updated: nov 27 2026 (14:48) 
+## Last-Updated: dec  4 2026 (17:48) 
 ##           By: Brice Ozenne
-##     Update #: 130
+##     Update #: 131
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -44,8 +44,8 @@
 
     ## ** extract information
     strata.var <- structure$name$strata
-    X.var <- structure$var$X
-    lp2X.var <- structure$var$lp2X
+    X.var <- structure$variance$X
+    lp2X.var <- structure$variance$lp2X
     if(NCOL(X.var)==0){
         n.strata <- 0
     }else{
@@ -89,8 +89,8 @@
     }
 
     ## ** update
-    structure$var$X <- X.var
-    structure$var$lp2X <- lp2X.var
+    structure$variance$X <- X.var
+    structure$variance$lp2X <- lp2X.var
     structure.k <- data.frame(name = param.k,
                               type = rep("k",length=n.k),
                               term = level.k,

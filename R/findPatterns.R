@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: apr 13 2022 (10:06) 
 ## Version: 
-## Last-Updated: dec  2 2026 (13:47) 
+## Last-Updated: dec  4 2026 (18:52) 
 ##           By: Brice Ozenne
-##     Update #: 1089
+##     Update #: 1100
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -15,7 +15,7 @@
 ## 
 ### Code:
 
-`.findUpatterns` <-function(structure, 
+`.findUpatterns` <- function(structure, 
                             index.time, U.time,
                             index.cluster, U.cluster,
                             index.clusterStrata, U.strata,
@@ -38,11 +38,11 @@
 
     ## ** summarize variance patterns
     ## variance pattern per cluster
-    pattern.var <- structure$var$pattern
+    pattern.var <- structure$variance$pattern
     ## linear predictors associated to each variance pattern
-    pattern2lp.var <- structure$var$pattern2lp
+    pattern2lp.var <- structure$variance$pattern2lp
     ## correspondance between linear predictors and design matrix
-    lp2X.var <- structure$var$lp2X
+    lp2X.var <- structure$variance$lp2X
     ## number of variance patterns
     n.pattern.var <- length(pattern2lp.var)
     ## name of the variance pattern
@@ -67,15 +67,15 @@
 
     ## ** characterize each variance pattern
     Xpattern.var <- lapply(1:NROW(Upattern), function(iP){ ## iP <- 1
-        
-        iLp <- structure$var$pattern2lp[[iP]]
-        iSigma <- apply(structure$var$lp2X[iLp,param.sigma,drop=FALSE], MARGIN = 1, function(iRow){param.sigma[iRow>0]})
+
+        iLp <- structure$variance$pattern2lp[[iP]]
+        iSigma <- apply(structure$variance$lp2X[iLp,param.sigma,drop=FALSE], MARGIN = 1, function(iRow){param.sigma[iRow>0]})
         if(length(unique(iSigma))!=1){
             stop("Something went wrong when identifying the sigma parameters in the residual covariance patterns. \n",
                  "Consider contacting the package manager with a reproducible example. \n")
         }
         if(length(param.k)>0){
-            iK <- apply(structure$var$lp2X[iLp,param.k,drop=FALSE], MARGIN = 1, function(iRow){c(param.k[iRow>0],"one")[1]})
+            iK <- apply(structure$variance$lp2X[iLp,param.k,drop=FALSE], MARGIN = 1, function(iRow){c(param.k[iRow>0],"one")[1]})
             iOut <- cbind(sigma = iSigma, k = iK)
         }else{
             iOut <- cbind(sigma = iSigma)
@@ -88,11 +88,11 @@
     ## ** export
     structure$pattern <- data.frame(all = Upattern.var[pattern.var], vcov = Upattern.var[pattern.var])
     structure$Upattern <- Upattern
-    structure$var$Xpattern <- stats::setNames(Xpattern.var, Upattern$var)
-    structure$var$X <- NULL
-    structure$var$pattern <- NULL
-    structure$var$lp <- NULL
-    names(structure$var$pattern2lp) <- Upattern$var
+    structure$variance$Xpattern <- stats::setNames(Xpattern.var, Upattern$var)
+    structure$variance$X <- NULL
+    structure$variance$pattern <- NULL
+    structure$variance$lp <- NULL
+    names(structure$variance$pattern2lp) <- Upattern$var
     return(structure)
 }
 
@@ -130,12 +130,12 @@
     ## *** (to later work on a single representative cluster per pattern)
 
     ## linear predictor per observation
-    lp.cor <- structure$cor$lp
-    n.lp.cor <- NROW(structure$cor$lp2X)
+    lp.cor <- structure$correlation$lp
+    n.lp.cor <- NROW(structure$correlation$lp2X)
     ## correlation pattern per cluster
-    pattern.cor <- structure$cor$pattern
+    pattern.cor <- structure$correlation$pattern
     ## linear predictors  associated to each correlation pattern
-    pattern2lp.cor <- structure$cor$pattern2lp
+    pattern2lp.cor <- structure$correlation$pattern2lp
     ## list of cluster per correlation pattern
     ls.indexPatternCluster.cor <- tapply(1:n.cluster,pattern.cor,identity)
     ## representative cluster for each correlation pattern
@@ -195,13 +195,13 @@
     })
 
     ## ** joint variance and correlation patterns
-    vec.pattern <- paste0(UpatternVar$var[structure$var$pattern],sep["pattern"],UpatternCor$cor[structure$cor$pattern])
+    vec.pattern <- paste0(UpatternVar$var[structure$variance$pattern],sep["pattern"],UpatternCor$cor[structure$correlation$pattern])
     test.Upattern <- !duplicated(vec.pattern)
     index.Upattern <- which(test.Upattern)[order(vec.pattern[test.Upattern])] ## re-order index so patterns appears in alphabetic order (instead of order driven by the dataset)
 
     Upattern <- data.frame(name = vec.pattern[index.Upattern],
-                           var = UpatternVar$var[structure$var$pattern[index.Upattern]],
-                           cor = UpatternCor$cor[structure$cor$pattern[index.Upattern]],
+                           var = UpatternVar$var[structure$variance$pattern[index.Upattern]],
+                           cor = UpatternCor$cor[structure$correlation$pattern[index.Upattern]],
                            index.strata = NA,
                            n.time = NA,
                            index.cluster = NA,
@@ -218,15 +218,15 @@
     structure$pattern <- data.frame(all = vec.pattern, vcov = vec.pattern)
     structure$Upattern <- Upattern
     attr(structure$Upattern,"sep") <- sep["pattern"]
-    structure$var$X <- NULL
-    structure$var$Xpattern <- Xpattern.var
-    structure$var$pattern <- NULL
-    structure$var$lp <- NULL
-    names(structure$var$pattern2lp) <- names(Upatterns.init$var$pattern2lp)
-    structure$cor$Xpattern <- stats::setNames(Xpattern.cor,UpatternCor$cor)
-    structure$cor$pattern <- NULL
-    structure$cor$lp <- NULL
-    names(structure$cor$pattern2lp) <- Upattern$cor
+    structure$variance$X <- NULL
+    structure$variance$Xpattern <- Xpattern.var
+    structure$variance$pattern <- NULL
+    structure$variance$lp <- NULL
+    names(structure$variance$pattern2lp) <- names(Upatterns.init$variance$pattern2lp)
+    structure$correlation$Xpattern <- stats::setNames(Xpattern.cor,UpatternCor$cor)
+    structure$correlation$pattern <- NULL
+    structure$correlation$lp <- NULL
+    names(structure$correlation$pattern2lp) <- Upattern$cor
     return(structure)
 }
 

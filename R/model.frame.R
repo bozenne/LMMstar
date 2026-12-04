@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Jun  7 2021 (14:57) 
 ## Version: 
-## Last-Updated: dec  2 2026 (13:36) 
+## Last-Updated: dec  4 2026 (14:59) 
 ##           By: Brice Ozenne
-##     Update #: 281
+##     Update #: 380
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -21,15 +21,15 @@
 ##' @param formula a \code{lmm} object.
 ##' @param newdata [data.frame] dataset relative to which the model frame should be constructed.
 ##' @param type [character] dataset to be output: \itemize{
-##' \item \code{"processed"}: dataset used to fit the Linear Mixed Model
 ##' \item \code{"original"}: original dataset provided by the user
-##' \item \code{"unique"}: unique sets of covariates with respect to the mean structure.
-##' \item \code{"extended"}: \code{"processed"} dataset where rows relative to missing repetitions have been added.
+##' \item \code{"processed"}: dataset used to fit the Linear Mixed Model (rows with missing values excluded)
+##' \item \code{"extended"}: rows relative to missing repetitions are added to the dataset.
+##' \item \code{"unique"}: rows corresponding to unique sets of covariates with respect to the mean structure.
+##' \item \code{"unique(id)"}: rows corresponding to the clusters containing the unique sets of covariates with respect to the mean structure.
+##' \item \code{"unique(vcov)"}: rows corresponding to the clusters containing the unique sets of covariates with respect to the variance-covariance structure.
 ##' }.
 ##' @param add.index [logical] should columns indexing the row number from the original dataset, time variable, cluster variable, strata variable
 ##' be added to the output?
-##' @param na.rm [logical] should rows containing missing values for the variables used in the linear mixed model be removed?
-##' Not relevant when argument type is \code{"unique"}.
 ##' @param ... not used. For compatibility with the generic method.
 ##'
 ##' @details Column \code{"XXindexXX"} refers to the row of the original dataset (i.e. passed to argument \code{data} when calling \code{\link{lmm.formula}}).
@@ -53,19 +53,21 @@
 
 ## * model.frame.lmm (code)
 ##' @export
-model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.index = type %in% c("processed","extended"), na.rm = TRUE, ...){
+model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.index = FALSE, ...){
 
 
     mycall <- match.call()
-
+    
     ## ** extract from object
     table.variables <- stats::model.tables(formula, effects = "variables")
     var.outcome <- table.variables["outcome","var"]
     var.cluster <- table.variables["cluster","var"]
     var.time <- table.variables["time","var"]
     var.strata <- table.variables["strata","var"]
+    var.manifest <- stats::variable.names(formula)
+    var.latent <- c("XXindexXX","XXclusterXX","XXtimeXX","XXstrataXX","XXcluster.indexXX","XXtime.indexXX","XXstrata.indexXX")
     n.time <- table.variables["time","n"]
-    browser()
+    
     index.cluster <- index(formula, variable = "cluster", type = "factor")
 
     ## ** normalize user imput
@@ -93,205 +95,186 @@ model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.ind
     if(length(type)!=1){
         stop("Argument \'type\' should have length 1. \n")
     }
-    if(type %in% c("processed","original","unique","extended") == FALSE){
-        stop("Argument \'type\' should be one of \"processed\", \"original\", \"unique\", \"extended\". \n",
+    if(type %in% c("processed","original","unique","unique(id)","unique(vcov)","extended") == FALSE){
+        stop("Argument \'type\' should be one of  \"original\", \"processed\", \"extended\", \"unique\", \"unique(id)\", \"unique(vcov)\". \n",
              "Proposed value: \"",type,"\".")
     }
-
-    ## *** na.rm
-    if(type=="extended"){
-        if("na.rm" %in% names(mycall) && mycall$na.rm){
-            stop("Argument \'na.rm\' must be FALSE when arguement \'type\' equals \"add.NA\". \n")
-        }
-        na.rm <- FALSE        
+    if(!is.null(newdata) || type == "extended"){
+        varO.cluster <- if(table.variables["cluster","original"]){var.cluster}else{NULL}
+        varO.time <- if(table.variables["time","original"]){var.time}else{NULL}
+        varO.strata <- if(table.variables["strata","original"]){var.strata}else{NULL}
     }
 
-    ## ** retrieve original data.frame
-    if(is.null(newdata)){
-        test.newdata <- FALSE
-        newdata <- formula$data
-        index.na <- NULL
-    }else{
-        test.newdata <- TRUE
-        index.na <- stats::na.omit(formula)
-    }
-    browser()
-    ## ** add index
-    if(add.index){
-        if(test.newdata){
-        }else{
-            index.cluster <- formula$design$index.cluster
-
-            index.nna <- setdiff(1:NROW(newdata), index.na)
-            out$XXindexXX <- 1:NROW(newdata)
-            browser()
-            
-            if(table.variables["strata","original"]){
-                out$XXclusterXX <- newdata[[var.cluster]]
-            }else{
-                out$XXclusterXX <- 1
-            }
-            if(table.variables["time","original"]){
-                out$XXtimeXX <- newdata[[var.time]]
-            }else{
-                out$XXtimeXX <- 1
-            }            
-            if(table.variables["strata","original"]){
-                out$XXstrataXX <- newdata[[var.strata]]
-            }else{
-                out$XXstrataXX <- 1
-            }
-            out$XXcluster.indexXX <- 1
-            out$XXtime.indexXX <- 1
-            out$XXstrata.indexXX <-1             
-        }
-        
-    }
-
-    if(type == "original"){
-        
-
-        
-        
-    }else if(type %in% c("processed","extended")){
-
-        ## *** reformat newdata
-        if(is.null(newdata) && (is.null(formula$index.na) || na.rm)){
-            out <- formula$data
-            index.na <- formula$index.na
-            index.data <- formula$design[c("index.cluster","index.time","index.clusterStrata")]
-        }else{ ## new data or obtain model frame without removing the row with missing values
-            
-            if(is.null(newdata)){
-                newdata <- formula$data
-            }else if(any(setdiff(var.manifest,var.outcome) %in% names(newdata) == FALSE)){
-                missing.col <- setdiff(var.manifest,var.outcome)[setdiff(var.manifest,var.outcome) %in% names(newdata)]
-                stop("Incorrect argument \'newdata\' due to missing column(s): \"",paste(missing.col, collapse = "\", \""),"\". \n")
-            }
-            index.data <- stats::model.matrix(formula, newdata = newdata, effects = "index", na.rm = na.rm, simplify = FALSE)
-            out <- index.data$data
-            if(na.rm){
-                index.na <- index.data$index.na
-            }else{
-                index.na <- NULL
-            }
-        }
-        
-    }else if(type=="unique"){
-
-        if(length(type)==1){
-            effects <- "mean"
-        }else{
-            effects <- type[-1]
-            if(length(effects) == 1 && effects == "all"){
-                effects <- c("mean","variance","correlation")            
-            }else{
-                effects <- match.arg(effects, c("mean","variance","correlation"), several.ok = TRUE)
-            }
-        }   
-
-        if(is.null(newdata)){
-            design <- formula$design
-        }else{
-            design <- stats::model.matrix(formula, newdata = newdata, effects = "index")
-        }
-        var.cluster <- formula$cluster$var
-        var.time <- formula$time$var
-
-        
-        ## *** reorder data by cluster and time
-        newdata.index.cluster <- attr(design$index.cluster,"vectorwise")
-        newdata.index.time <- attr(design$index.time,"vectorwise")                    
-        vec.reorder <- order(newdata.index.cluster, newdata.index.time)
-        if(is.null(newdata)){
-            newdata <- formula$data[vec.reorder,,drop=FALSE]
-        }
-
-        ## *** keep unique mean and/or covariance pattern
-        if("variance" %in% effects || "correlation" %in% effects){
-            keep.cluster <- sapply(attr(design$vcov$pattern,"list"),"[[",1)
-            newdata.row <- which(newdata$XXcluster.indexXX %in% keep.cluster)
-            var.vcov <- stats::variable.names(formula, effects = setdiff(effects, "mean"))
-            newdata.col <- stats::na.omit(unique(c(attr(var.cluster,"original"),unlist(var.vcov))))
-        }else{
-            newdata.row <- NULL
-            newdata.col <- NULL
-        }
-
-        if("mean" %in% effects){
-            var.mean <- stats::variable.names(formula, effects = "mean")
-
-            ## but putting first clusters (possibly) kept for the covariance covariates
-            vec.reorder2 <- c(newdata.row,setdiff(vec.reorder,newdata.row))
-            ## extract unique mean covariate sets
-            newdata.row <- sort(union(newdata.row, which(!duplicated(newdata[,names(newdata) %in% var.mean,drop=FALSE]))))
-            newdata.col <- union(newdata.col, var.mean)
-        }
-        ## *** subset
-        out <- newdata[newdata.row,,drop=FALSE]
-        index.na <- NULL
-        
-    }
-
-    ## ** add missing row (NA outcome)
     if(type == "extended"){
+        sep <- "._,_."
+        if(any(grepl(sep,var.manifest,fixed = TRUE))){
+            stop("Some of the variable names contain the character string \"",sep,"\". \n",
+                 "Cannot move to the wide format to add missing observations. \n")
+        }
+    }
 
-        n.clusterTime <- lengths(index.data$index.time)
-        incomplete.cluster <- which(n.clusterTime!=n.time)
+    ## ** retrieve data.frame and add index
+    if(is.null(newdata)){
 
-        if(length(incomplete.cluster)>0){
-
-            if(all(is.na(attr(var.time,"original")))){
-                stop("Cannot add rows relative to missing repetitions without time variable. \n",
-                     "Consider specifying the argument \'repetiton\' when calling lmm() with something like ~time|id. \n")
+        if(type %in% c("processed","unique","unique(id)","unique(vcov)")){
+            index.na <- stats::na.omit(formula)
+            if(length(index.na)>0){
+                out <- formula$data[-index.na,,drop=FALSE]
+                out$XXcluster.indexXX <- as.numeric(droplevels(out$XXclusterXX))
+                out$XXtime.indexXX <- as.numeric(droplevels(out$XXtimeXX))
+                out$XXstrata.indexXX <- as.numeric(droplevels(out$XXstrataXX))
+            }else{
+                out <- formula$data
             }
+        }else{ 
+            index.na <- NULL
+            out <- formula$data
+        }
+
+    }else{
+        index.na <- NULL
+
+        test.unique <- type %in% c("unique","unique(id)","unique(vcov)")
+        test.extended <- type == "extended" && (!table.variables["time","original"] || !table.variables["cluster","original"])
+        if(add.index || test.unique || test.extended){
+            out <- .lmmNormalizeData(as.data.frame(newdata)[var.manifest],
+                                     var.outcome = var.outcome, 
+                                     var.cluster = varO.cluster,
+                                     var.time = varO.time,
+                                     var.strata = varO.strata,                         
+                                     droplevels = TRUE,
+                                     initialize.cluster = NULL,
+                                     initialize.time = NULL,
+                                     na.rm = (type %in% c("processed","unique","unique(id)","unique(vcov)")))$data
+        }else{
+            out <- newdata
+        }
+
+    }
+
+    ## ** extend dataset
+    if(type == "extended"){
+        n.obs_cluster <- table(out[[var.cluster]])
+
+        if(all(n.obs_cluster == table.variables["time","n"])){
+            type <- "original"
+        }else{
 
             ## *** classify covariates
-            mean.type <- stats::variable.names(formula, effects = "mean.type")
-            var.meanBaseline <- names(mean.type)[mean.type=="baseline"] ## baseline covariate
-            var.meanTime <- names(mean.type)[mean.type=="time"] ## time covariate or simple transformation of time
-            var.meanTimeVar <- names(mean.type)[mean.type=="timevar"] ## time varying covariate
-            ls.tableTime.var <- attr(mean.type,"table") ## conversion from time variable to covariate 
+            meanvar.type <- stats::variable.names(formula, effects = "mean.type")
+            meanvar.baseline <- names(meanvar.type)[meanvar.type=="baseline"]
+            meanvar.time <- setdiff(names(meanvar.type)[meanvar.type=="time"], var.time)
+            meanvar.timevar <- names(meanvar.type)[meanvar.type=="timevar"]
             
-            ## *** augment dataset
-            var2.meanBaseline <- unique(stats::na.omit(c(var.meanBaseline, attr(var.cluster, "original"), attr(var.strata, "original"), "XXclusterXX", "XXstrataXX", "XXcluster.indexXX", "XXstrata.indexXX")))
-            var2.meanTime <- unique(stats::na.omit(c(var.meanTime, attr(var.time, "original"))))
-            if(any(var2.meanTime %in% names(ls.tableTime.var) == FALSE)){
-                var.newtime <- var2.meanTime[var2.meanTime %in% names(ls.tableTime.var) == FALSE]
-                ls.tableTime.var[var.newtime] <- lapply(var.newtime, function(iVar){ ## iVar <- var.newtime
-                    attr(formula$time$level,"original")[,iVar]
-                })
+            ## *** move to the wide format
+            if(table.variables["time","original"] & table.variables["cluster","original"]){
+                level.time <- table.variables["time","levels"][[1]]
+                outW <- stats::reshape(out[var.manifest], direction = "wide",
+                                       idvar = c(var.cluster, meanvar.baseline, varO.strata),
+                                       timevar = var.time, times = level.time,
+                                       v.names = c(var.outcome, meanvar.time, meanvar.timevar), sep = "._,_.")
+            }else if(table.variables["time","original"]){
+                level.time <- table.variables["time","levels"][[1]]
+                outW <- stats::reshape(out[c(var.manifest,"XXcluster.indexXX")], direction = "wide",
+                                       idvar = c("XXcluster.indexXX", meanvar.baseline, varO.strata),
+                                       timevar = var.time, times = level.time,
+                                       v.names = c(var.outcome, meanvar.time, meanvar.timevar), sep = ".XX.")
+            }else if(table.variables["cluster","original"]){
+                level.time <- 1:table.variables["time","n"]
+                outW <- stats::reshape(out[c(var.manifest,"XXtime.indexXX")], direction = "wide",
+                                       idvar = c(var.cluster, meanvar.baseline, varO.strata),
+                                       timevar = "XXtime.indexXX", times = level.time,
+                                       v.names = c(var.outcome, meanvar.time, meanvar.timevar), sep = ".XX.")
+            }else{
+                level.time <- 1:table.variables["time","n"]
+                outW <- stats::reshape(out[c(var.manifest,"XXcluster.indexXX","XXtime.indexXX")], direction = "wide",
+                                       idvar = c("XXcluster.indexXX", meanvar.baseline, varO.strata),
+                                       timevar = "XXtime.indexXX", times = level.time,
+                                       v.names = c(var.outcome, meanvar.time, menavar.timevar), sep = ".XX.")
             }
 
-            ls.newrow <- lapply(incomplete.cluster, function(iC){ ## iC <- 1
-                iDF <- out[index.data$index.cluster[[iC]],,drop=FALSE]
-                iN.missingTime <- n.time - NROW(iDF)
+            ## *** fill predictable variables
+            if(any(is.na(outW)) && length(meanvar.time)>0){
 
-                iOut <- stats::setNames(vector(mode = "list", length = NCOL(iDF)), colnames(iDF))
-                iOut[[var.outcome]] <- rep(as.numeric(NA), iN.missingTime)
-                iOut$XXindexXX <- rep(as.numeric(NA), iN.missingTime)
-                iOut$XXtime.indexXX <- setdiff(1:n.time,iDF$XXtime.indexXX)
-                iOut$XXtimeXX <- formula$time$levels[iOut$XXtime.indexXX]
-                
-                iOut[var2.meanBaseline] <-  lapply(var2.meanBaseline, function(iVar){
-                    rep(iDF[1,iVar], iN.missingTime)
-                })
-                iOut[var2.meanTime] <-  lapply(var2.meanTime, function(iVar){ ## iVar <- meanTime.var
-                    ls.tableTime.var[[iVar]][iOut$XXtime.indexXX]
-                })
-                iOut[var.meanTimeVar] <-  lapply(var.meanTimeVar, function(iVar){
-                    rep(NA, iN.missingTime)
-                })
-                return(as.data.frame(iOut))
-            })
-            out <- rbind(out, do.call(rbind,ls.newrow))
-            out[is.na(out$XXindexXX),"XXindexXX"] <- -(1:sum(is.na(out$XXindexXX)))
+                for(iVar in meanvar.time){ ## iVar <- meanvar.time[1]
+                    iTableTime.var <- attr(meanvar.type,"table")[[iVar]]
+                    iVarTime <- paste(iVar,level.time,sep=sep)
+                    iCoords.na <- which(is.na(outW[iVarTime]),arr.ind=TRUE)
+                    if(NROW(iCoords.na)>0){
+                        for(iTime in unique(iCoords.na[,"col"])){
+                            outW[iCoords.na[iCoords.na[,"col"]==iTime,"row"],iVarTime[iTime]] <- iTableTime.var[iTime]
+                        }
+                    }
+                }
+
+            }    
+            
+            ## *** move back to the long format
+            varying <- list(paste(var.outcome, level.time, sep = sep))
+            v.names <- var.outcome
+            if(length(meanvar.time)>0){
+                varying <- c(varying,
+                             sapply(meanvar.time, paste, level.time, sep = sep, simplify = FALSE))
+                v.names <- c(v.names,meanvar.time)
+            }
+            if(length(meanvar.timevar)>0){
+                varying <- c(varying,
+                             sapply(meanvar.timevar, paste, level.time, sep = sep, simplify = FALSE))
+                v.names <- c(v.names,meanvar.timevar)
+            }
+            out <- stats::reshape(outW, direction = "long",
+                                  idvar = c(var.cluster, varO.strata), timevar = var.time,
+                                  varying = varying,
+                                  v.names = v.names)
+            rownames(out) <- NULL
         }
+    }
+
+    ## ** condense dataset to unique combinations
+    if(type %in% c("unique","unique(id)","unique(vcov)")){
+
+        
+        ## *** keep unique mean and/or covariance pattern
+        if(type %in% c("unique","unique(id)")){
+            ## start with cluster with the largest number of observations
+            n.obs_cluster <- table(out$XXcluster.indexXX)
+            out$XXcluster.indexXX <- factor(out$XXcluster.indexXX, levels = order(as.vector(n.obs_cluster), decreasing = TRUE))
+            out.order <- out[order(out$XXcluster.indexXX,out$XXtime.indexXX),,drop=FALSE]
+            
+            index.row <- which(!duplicated(out.order[,names(out.order) %in% attr(var.manifest,"mean"),drop=FALSE]))
+            if(type == "unique(id)"){
+                index.row <- which(out.order$XXcluster.indexXX %in% out.order[index.row,"XXcluster.indexXX"])
+            }
+            out <- out.order[index.row,,drop=FALSE]
+            index.row.original <- out.order[index.row,"XXindexXX"] ## restaure original order (before reordering and removing NAs)
+        }else if(type == "unique(vcov)"){
+
+            if(is.null(newdata)){
+                index.cluster <- which(!duplicated(formula$design$index.clusterPattern$vcov))
+                index.row <- which(out$XXcluster.indexXX %in% index.cluster)
+            }else{
+                browser()
+                model.matrix(out)                
+            }
+
+            out <- out[index.row,,drop=FALSE]
+            index.row.original <- out[index.row,"XXindexXX"] ## restaure original order (before removing NAs)
+        }
+
+        
+    }else{
+        index.row <- NULL
     }
 
     ## ** export
+    if(add.index==FALSE){
+        out <- out[setdiff(names(out),var.latent)]
+    }
     if(length(index.na)>0){
         attr(out,"index.na") <- index.na
+    }
+    if(length(index.row)>0){
+        attr(out,"index.row") <- index.row.original
     }
     return(out)
 

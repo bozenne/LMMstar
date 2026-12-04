@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep  8 2021 (17:56) 
 ## Version: 
-## Last-Updated: dec  2 2026 (13:36) 
+## Last-Updated: dec  4 2026 (17:58) 
 ##           By: Brice Ozenne
-##     Update #: 2639
+##     Update #: 2642
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -67,10 +67,10 @@
     if(is.null(indexData)){
         indexData <- .extractIndexData(data = data, structure = structure)
     }
-    if(is.null(structure$var) && is.null(structure$cor)){
+    if(is.null(structure$variance) && is.null(structure$correlation)){
         outDesign <- .vcov.matrix.lmm(structure = structure, data = data, index.cluster = index.cluster, drop.X = options$drop.X, sep = options$sep["lp"])
         structure$xfactor <- outDesign$xfactor
-        structure$var <- outDesign$var
+        structure$variance <- outDesign$var
     }
 
     ## ** prepare
@@ -86,7 +86,7 @@
     ## ** export
     structure$param <- structure$param[order(structure$param$order),,drop=FALSE]
     rownames(structure$param) <- NULL
-    structure$var$X <- NULL
+    structure$variance$X <- NULL
     return(structure)
 }
 
@@ -101,11 +101,11 @@
     if(is.null(indexData)){
         indexData <- .extractIndexData(data = data, structure = structure)
     }
-    if(is.null(structure$var) && is.null(structure$cor)){
+    if(is.null(structure$variance) && is.null(structure$correlation)){
         outDesign <- .vcov.matrix.lmm(structure = structure, data = data, index.cluster = index.cluster, drop.X = options$drop.X, sep = options$sep["lp"])
         structure$xfactor <- outDesign$xfactor
-        structure$var <- outDesign$var
-        structure$cor <- outDesign$cor
+        structure$variance <- outDesign$var
+        structure$correlation <- outDesign$cor
     }
 
 
@@ -134,7 +134,7 @@
     name.cov <- na.omit(setdiff(structure$name$cor[[1]], c(structure$name$strata,structure$name$time)))
 
     ## *** identify unique pairs of linear predictors
-    XpairPattern <- .pairPatternX(structure$cor,
+    XpairPattern <- .pairPatternX(structure$correlation, structure$correlation.cross,
                                   name.cov = name.cov, name.time = structure$name$time,
                                   U.cluster = U.cluster, index.cluster = index.cluster,
                                   U.strata = U.strata, index.clusterStrata = index.clusterStrata)
@@ -185,15 +185,15 @@
     ## ***  retrieve k
     if(length(param.k)>0){
         ## from linear predictor (variance) to k parameter
-        lp2param.k <- structure$param$name[match(rownames(structure$var$lp2X),unlist(structure$param$level))]
+        lp2param.k <- structure$param$name[match(rownames(structure$variance$lp2X),unlist(structure$param$level))]
         lp2param.k[lp2param.k %in% param.sigma] <- NA
         
         ## from observation used to create the correlation parameter to k parameter
-        k.xW <- lapply(outDiagBlock$indexObs, function(iM){lp2param.k[structure$var$lp[iM[,1]]]})
-        k.yW <- lapply(outDiagBlock$indexObs, function(iM){lp2param.k[structure$var$lp[iM[,2]]]})
+        k.xW <- lapply(outDiagBlock$indexObs, function(iM){lp2param.k[structure$variance$lp[iM[,1]]]})
+        k.yW <- lapply(outDiagBlock$indexObs, function(iM){lp2param.k[structure$variance$lp[iM[,2]]]})
         
-        k.xB <- lapply(outCrossBlock$indexObs, function(iM){lp2param.k[structure$var$lp[iM[,1]]]})
-        k.yB <- lapply(outCrossBlock$indexObs, function(iM){lp2param.k[structure$var$lp[iM[,2]]]})
+        k.xB <- lapply(outCrossBlock$indexObs, function(iM){lp2param.k[structure$variance$lp[iM[,1]]]})
+        k.yB <- lapply(outCrossBlock$indexObs, function(iM){lp2param.k[structure$variance$lp[iM[,2]]]})
     }else{
         k.xW <- rep(NA, length(outDiagBlock$indexObs))
         k.yW <- rep(NA, length(outDiagBlock$indexObs))
@@ -221,7 +221,7 @@
     ## *** export
     structure$param <- rbind(structure$param, structure.rho)
     rownames(structure$param) <- NULL
-    structure$cor$X <- NULL
+    structure$correlation$X <- NULL
     return(structure)
 }
 

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (17:26) 
 ## Version: 
-## Last-Updated: dec  2 2026 (13:04) 
+## Last-Updated: dec  4 2026 (18:13) 
 ##           By: Brice Ozenne
-##     Update #: 573
+##     Update #: 584
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -47,7 +47,7 @@ logLik.lmm <- function(object, newdata = NULL, p = NULL, indiv = FALSE, ...){
         stop("Unknown argument(s) \'",paste(names(dots),collapse="\' \'"),"\'. \n")
     }
     dots$options <- NULL
-    
+
     ## ** extract or recompute log-likelihood
     if(is.null(newdata) && is.null(p) && indiv == FALSE){
 
@@ -57,32 +57,48 @@ logLik.lmm <- function(object, newdata = NULL, p = NULL, indiv = FALSE, ...){
     }else{
 
         ## normalize newdata argument
+        browser()
+        table.variables <- model.tables(object, effects = "variables")
         if(!is.null(newdata)){
             design <- stats::model.matrix(object, newdata = newdata, effects = "all", simplify = FALSE)
         }else{
             design <- object$design
+            Y <- object$data[setdiff(1:NROW(object$data),object$index.na),table.variables["outcome","var"]]
         }
 
         ## normalize p argument
         if(!is.null(p)){
             object.transform <- transform(object)
+            table.param <- stats::model.tables(object, effects = "param")
+            if(any(lengths(table.param$variable)==0)){
+                table.param$variable[lengths(table.param$variable)==0] <- NA
+            }
+            paramTrans.sigma <- stats::setNames(sapply(table.param$variable,"[","sigma"), table.param$name)
+            paramTrans.k.x <- stats::setNames(sapply(table.param$variable,"[","k.x"), table.param$name)
+            paramTrans.k.y <- stats::setNames(sapply(table.param$variable,"[","k.y"), table.param$name)
+
             theta <- .reparametrize(p,
-                                   type = object$design$param$type,
-                                   sigma = object$design$param$sigma,
-                                   k.x = object$design$param$k.x,
-                                   k.y = object$design$param$k.y,
-                                   Jacobian = FALSE, dJacobian = FALSE, inverse = FALSE,
-                                   transform.sigma = object.transform$sigma, transform.k = object.transform$k, transform.rho = object.transform$rho,
-                                   transform.names = TRUE)$p
+                                    type = table.param$type,
+                                    level = stats::setNames(sapply(table.param$level,"[[",1),table.param$name),
+                                    ## NOTE: for interaction mean parameter level may be a vector (not relevant for reparametrize)
+                                    sigma = paramTrans.sigma,
+                                    k.x = paramTrans.k.x,
+                                    k.y = paramTrans.k.y,
+                                    Jacobian = FALSE, dJacobian = FALSE, inverse = FALSE,
+                                    transform.sigma = object.transform$sigma, transform.k = object.transform$k, transform.rho = object.transform$rho,
+                                    transform.names = TRUE)$p
         }else{
             theta <- transform(object, type = "value(originalName)")
         }
 
         ## evaluate log-lik
-        out <- .moments.lmm(value = theta, design = design, time = object$time, method.fit = object$args$method.fit, type.information = object$args$type.information,
+        browser()
+        out <- .moments.lmm(value = theta, Y = , design = design, Omega = ,
+                            precompute.XX, precompute.XY, pair.vcov,
+                            method.fit = object$args$method.fit, type.information = object$args$type.information,
                             transform.sigma = object.transform$sigma, transform.k = object.transform$k, transform.rho = object.transform$rho,
-                            updateGLS = FALSE, logLik = TRUE, score = FALSE, information = FALSE, vcov = FALSE, df = FALSE, robust = FALSE, indiv = indiv, 
-                            trace = FALSE)$logLik
+                            updateGLS = FALSE, logLik = TRUE, score = FALSE, information = FALSE, vcov = FALSE, df = FALSE,
+                            indiv = indiv, robust = FALSE, trace = FALSE, method.numDeriv = NULL, transform.names = FALSE)$logLik
 
     } 
 
@@ -176,7 +192,7 @@ logLik.mlmm <- function(object, newdata = NULL, p = NULL, indiv = FALSE, ...){
     n.cluster <- length(pattern) 
     log2pi <- log(2*pi)
     n.mucoef <- NCOL(X)
-    
+
     ## ** prepare output
     if(indiv){
         ll <- rep(NA, n.cluster)

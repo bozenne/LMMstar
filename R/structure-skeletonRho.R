@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: maj 11 2023 (13:27) 
 ## Version: 
-## Last-Updated: dec  2 2026 (10:53) 
+## Last-Updated: dec  4 2026 (18:02) 
 ##           By: Brice Ozenne
-##     Update #: 1700
+##     Update #: 1703
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -42,7 +42,7 @@
     out <- .skeletonRho.CS(structure, XpairPattern = XpairPattern, U.strata = U.strata, name.cov = name.cov, block = block, sep = sep)
 
     ## ** add constraint
-    lp2data <- structure$cor$lp2data
+    lp2data <- structure$correlation$lp2data
     lpB <- XpairPattern$lpB
 
     diffS.nesting <- rowSums(lp2data[lpB[,1],name.cov,drop=FALSE]==lp2data[lpB[,2],name.cov,drop=FALSE], as.factor = FALSE)
@@ -60,7 +60,7 @@
     lp <- XpairPattern[[paste0("lp",block)]]
     strata <- XpairPattern[[paste0("strata",block)]]
     index <- XpairPattern[[paste0("index",block)]]
-    lp2data <- structure$cor$lp2data
+    lp2data <- structure$correlation$lp2data
     name.cor <- unlist(structure$name$cor)
     name.strata <-  structure$name$strata
     name.cluster <- attr(structure$name$cluster,"original")
@@ -238,10 +238,10 @@
     lp <- XpairPattern[[paste0("lp",block)]]
     strata <- XpairPattern[[paste0("strata",block)]]
     index <- XpairPattern[[paste0("index",block)]]
-    if(block=="B" && "lp2data.cross" %in% names(structure$cor)){
-        lp2data <- structure$cor$lp2data.cross
+    if(block=="B" && !is.null(structure$correlation.cross)){
+        lp2data <- structure$correlation.cross$lp2data
     }else{ ## block W or same design matrix for both blocks
-        lp2data <- structure$cor$lp2data
+        lp2data <- structure$correlation$lp2data
     }
     
     name.cor <- unlist(structure$name$cor)
@@ -299,10 +299,10 @@
     lp <- XpairPattern[[paste0("lp",block)]]
     strata <- XpairPattern[[paste0("strata",block)]]
     index <- XpairPattern[[paste0("index",block)]]
-    if(block=="B" && "lp2data.cross" %in% names(structure$cor)){
-        lp2data <- structure$cor$lp2data.cross
+    if(block=="B" && !is.null(structure$correlation.cross)){
+        lp2data <- structure$correlation.cross$lp2data
     }else{ ## block W or same design matrix for both blocks
-        lp2data <- structure$cor$lp2data
+        lp2data <- structure$correlation$lp2data
     }
     
     name.cor <- unlist(structure$name$cor)
@@ -364,10 +364,10 @@
     lp <- XpairPattern[[paste0("lp",block)]]
     strata <- XpairPattern[[paste0("strata",block)]]
     index <- XpairPattern[[paste0("index",block)]]
-    if(block=="B" && "lp2data.cross" %in% names(structure$cor)){
-        lp2data <- structure$cor$lp2data.cross
+    if(block=="B" && !is.null(structure$correlation.cross)){
+        lp2data <- structure$correlation.cross$lp2data
     }else{ ## block W or same design matrix for both blocks
-        lp2data <- structure$cor$lp2data
+        lp2data <- structure$correlation$lp2data
     }
     
     name.cor <- unlist(structure$name$cor)
@@ -479,11 +479,11 @@
 ##'               index.cluster = tapply(1:NROW(gastricbypassL), gastricbypassL$id, identity),
 ##'               U.strata = "1", index.clusterStrata = rep(1, length(unique(gastricbypassL$id))),
 ##'               blockwise = TRUE)
-.pairPatternX <- function(object, name.cov, name.time,
+.pairPatternX <- function(object, object.cross = NULL, name.cov, name.time,
                           U.cluster, index.cluster,
                           U.strata, index.clusterStrata,
                           sep = c("")){
-
+    
     ## ** normalize user input
     n.strata <- length(U.strata)
     
@@ -493,7 +493,7 @@
     cluster <- list(within = NULL, between = NULL)
     strata <- list(within = NULL, between = NULL)
 
-    if("X.cross" %in% names(object)){
+    if(!is.null(object.cross)){
         blocks <- c("within","between")
     }else{
         blocks <- "within"
@@ -563,6 +563,8 @@
             cluster$between <- cluster$within
             strata$between <- strata$within
             object$X.cross <- object$X
+        }else{
+            object$X.cross <- object.cross$X
         }
         
         if(all(is.na(name.time)) || name.time %in%  attr(object$X,"variable") == FALSE){ ## time not in the design matrix

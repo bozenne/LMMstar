@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:53) 
 ## Version: 
-## Last-Updated: dec  3 2026 (15:12) 
+## Last-Updated: dec  4 2026 (15:56) 
 ##           By: Brice Ozenne
-##     Update #: 343
+##     Update #: 350
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -41,6 +41,9 @@ formula.lmm <- function(x, effects = "mean", simplify = TRUE, ...){
     out <- list()
     if("mean" %in% effects){
         out$mean <- attr(x$design$mean,"formula")
+        ## x.terms <- stats::terms(x)
+        ## out$mean <- reformulate(attr(x.terms, "term.labels"),
+        ##                         response = model.tables(x, effects = "variables")["outcome","var"])
     }
     if("variance" %in% effects){
         out$variance <- ls.formula$variance
