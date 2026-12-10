@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:50) 
 ## Version: 
-## Last-Updated: dec  4 2026 (18:47) 
+## Last-Updated: dec 10 2026 (14:25) 
 ##           By: Brice Ozenne
-##     Update #: 4434
+##     Update #: 4599
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -23,10 +23,10 @@
 ##' @param newdata [data.frame] dataset relative to which the design matrix should be constructed.
 ##' @param effects [character] design matrix relative to the mean model (\code{"mean"}), variance model (\code{"variance"}), correlation model (\code{"correlation"}),
 ##' or all the previous (\code{"all"}).
-##' Can also be \code{"index"} to only output the normalize data and the cluster, time, strata indexes.
+##' Can also be \code{"index"} to only output the cluster, time, strata indexes.
 ##' @param simplify [logical] simplify the data format of the output (matrix instead of a list of matrix) when possible.
 ##' @param add.Y [logical] should the response variable be added to the design matrix for the mean structure?
-##' @param na.rm [logical] Should row containing missing values for the variables used in the linear mixed model be removed?
+##' @param na.rm [logical] Should row containing missing values for covariate be removed in the design matrix for the mean structure?
 ##' @param ... Not used. For compatibility with the generic method.
 ##' 
 ##' @return When \code{simplify} is \code{FALSE}, a list with the followin elements: \itemize{
@@ -51,7 +51,7 @@
 
 ## * model.matrix.lmm (code)
 ##' @export
-model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify = TRUE, add.Y = FALSE, na.rm = FALSE, ...){
+model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify = TRUE, add.Y = FALSE, na.rm = NULL, ...){
 
     ## ** normalize user input
     ## *** dots
@@ -102,12 +102,20 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
 
     ## *** add.Y
     table.variables <- stats::model.tables(object, effects = "variables")
-    if(!is.null(newdata) & table.variables["outcome","var"] %in% names(newdata) == FALSE){
+    if(add.Y && !is.null(newdata) & table.variables["outcome","var"] %in% names(newdata) == FALSE){
         stop("Argument \'add.Y\' cannot be TRUE when the column \"",table.variables["outcome","var"],"\" is not part of argument \"newdata\". \n")
+    }
+
+    ## *** na.rm
+    if(is.null(na.rm)){
+        na.rm <- ("variance" %in% effects) || ("correlation" %in% effects)
+    }else if(na.rm == FALSE && ("variance" %in% type || "correlation" %in% type)){
+        stop("Argument \'na.rm\' must be TRUE when \'type\' equals \"variance\" and/or \"correlation\". \n")
     }
 
     ## ** update design matrix with new dataset
     design <- object$design
+    sep <- object$args$sep[[1]]
     if(!is.null(newdata) || (!is.null(object$index.na) && na.rm==FALSE)){
 
         ## *** clean-up design with what should be updated
@@ -123,11 +131,11 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
 
         ## *** variables involved
         var.manifest <- stats::variable.names(object)
-        var.cluster <- table.variables["cluster","var"]
-        var.time <- table.variables["time","var"]
-        var.strata <- table.variables["strata","var"]
-        var.outcome <- table.variables["outcome","var"]
-        
+        var.cluster <- table.variables["cluster","var"][[1]]
+        var.time <- table.variables["time","var"][[1]]
+        var.strata <- table.variables["strata","var"][[1]]
+        var.outcome <- table.variables["outcome","var"][[1]]
+
         ## *** mean structure
         if("mean" %in% effects){
 
@@ -161,6 +169,9 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
                 design$mean <- cbind(newdata.mean[[var.outcome]][as.integer(rownames(data.mf.mean))],
                                      X[,colnames(object$design$mean),drop=FALSE])
                 colnames(design$mean)[1] <- var.outcome
+                if(na.rm && any(is.na(design$mean[,var.outcome]))){
+                    design$mean <- design$mean[!is.na(design$mean[,var.outcome]),,drop=FALSE]
+                }
             }else{
                 design$mean <- X[,colnames(object$design$mean),drop=FALSE]
             }
@@ -172,68 +183,273 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
         if(any(c("index","variance","correlation") %in% effects)){
             
             if(is.null(newdata)){
-                newdata <- stats::model.frame(object, type = ifelse(na.rm,"processed","original"), add.index = TRUE)
+                design$index.cluster <- index(object, variable = "cluster", format = "both", type = "index", na.rm = na.rm)
+                design$index.time <- index(object, variable = "time", format = "both", type = "index", na.rm = na.rm)
+                design$index.clusterStrata <- sapply(index(object, variable = "strata", format = "cluster", type = "index", na.rm = na.rm),"[",1)
             }else{
-                newdata <- stats::model.frame(object, newdata = newdata, type = ifelse(na.rm,"processed","original"), add.index = TRUE)
-                if(any(var.manifest %in% names(newdata))){
-                    stop("Argument \'newdata\' should contain columns named \"",paste(setdiff(var.manifest, names(newdata)), collapse = "\", \""),"\". \n",
-                         "as these are involved in the model for the residual variance-covariance. \n")
+                if(!is.null(attr(var.manifest,"cluster")) && any(var.cluster %in% names(newdata) == FALSE)){
+                    stop("Argument \'newdata\' should contain a column named \"",paste(var.cluster, collapse = "\", \""),"\". \n",
+                         "The column identifying the clusters is needed for the residual variance-covariance structure. \n")
                 }
+                if(!is.null(attr(var.manifest,"time"))){
+                    if(any(var.time %in% names(newdata) == FALSE)){
+                        stop("Argument \'newdata\' should contain a column named \"",paste(var.time, collapse = "\", \""),"\". \n",
+                             "The column identifying the repetitions is needed for the residual variance-covariance structure. \n")
+                    }
+                    if(any(newdata[[var.time]] %in% table.variables["time","levels"][[1]] == FALSE)){
+                        stop("Unknown repetition value in argument \'newdata\', column \"",paste(var.time, collapse = "\", \""),"\". \n",
+                             "Valid value(s): ",paste(table.variables["time","levels"][[1]], collapse = ", "),". \n",
+                             "Invalid value(s): ",paste(setdiff(newdata[[var.time]],table.variables["time","levels"][[1]]), collapse = ", "),". \n")
+                    }
+                    if(!is.factor(newdata[[var.time]])){
+                        newdata[[var.time]] <- factor(newdata[[var.time]], levels = table.variables["time","levels"][[1]])
+                    }else if(any(levels(newdata[[var.time]])!=table.variables["time","levels"][[1]])){
+                        stop("Levels in the repetition variable in argument \'newdata\', column \"",paste(var.time, collapse = "\", \""),"\" do not match those internally stored. \n",
+                             "Valid levels(s): ",paste(table.variables["time","levels"][[1]], collapse = ", "),". \n",
+                             "Invalid level(s): ",paste(setdiff(levels(newdata[[var.time]]),table.variables["time","levels"][[1]]), collapse = ", "),". \n")
+                    }
+                }
+                if(!is.null(attr(var.manifest,"strata"))){
+                    if(any(var.strata %in% names(newdata) == FALSE)){
+                        stop("Argument \'newdata\' should contain a column named \"",paste(var.strata, collapse = "\", \""),"\". \n",
+                             "The column identifying the strata is needed for the residual variance-covariance structure. \n")
+                    }
+                    if(any(newdata[[var.strata]] %in% table.variables["strata","levels"][[1]] == FALSE)){
+                        stop("Unknown repetition value in argument \'newdata\', column \"",paste(var.strata, collapse = "\", \""),"\". \n",
+                             "Valid value(s): ",paste(table.variables["strata","levels"][[1]], collapse = ", "),". \n",
+                             "Invalid value(s): ",paste(setdiff(newdata[[var.strata]],table.variables["strata","levels"][[1]]), collapse = ", "),". \n")
+                    }
+                    if(!is.factor(newdata[[var.strata]])){
+                        newdata[[var.strata]] <- factor(newdata[[var.strata]], levels = table.variables["strata","levels"][[1]])
+                    }else if(any(levels(newdata[[var.strata]])!=table.variables["strata","levels"][[1]])){
+                        stop("Levels in the repetition variable in argument \'newdata\', column \"",paste(var.strata, collapse = "\", \""),"\" do not match those internally stored. \n",
+                             "Valid levels(s): ",paste(table.variables["strata","levels"][[1]], collapse = ", "),". \n",
+                             "Invalid level(s): ",paste(setdiff(levels(newdata[[var.strata]]),table.variables["strata","levels"][[1]]), collapse = ", "),". \n")
+                    }
+                }
+
+                newdata <- .lmmNormalizeData(as.data.frame(newdata)[intersect(var.manifest,names(newdata))],
+                                             var.outcome = var.outcome, 
+                                             var.cluster = attr(var.manifest,"cluster"),
+                                             var.time = attr(var.manifest,"time"),
+                                             var.strata = attr(var.manifest,"strata"),                         
+                                             droplevels = FALSE,
+                                             initialize.cluster = NULL,
+                                             initialize.time = NULL,
+                                             na.rm = na.rm,
+                                             sep = sep["lp"])$data
+                outIndex <- .extractIndexData(data = newdata, var.cluster = var.cluster, var.time = var.time, var.strata = var.strata)
+                design$index.cluster <- outIndex$index.cluster
+                design$index.time <- outIndex$index.time
+                design$index.clusterStrata <- outIndex$index.clusterStrata
             }
-
-
-            outInit <- .extractIndexData(data = newdata, var.cluster = var.cluster, var.time = var.time, var.strata = var.strata)
-            design$index.clusterStrata <- outInit$index.clusterStrata
-            design$index.time <- attr(outInit$index.time,"vectorwise")
-            design$index.cluster <- attr(outInit$index.cluster,"vectorwise")
+            
         }
 
         ## *** variance-covariance
-        if(any(c("variance","correlation") %in% effects)){
-            
-            ## check dataset
-            var.vcov <- unlist(lapply(stats::formula(object, effects = c("variance","correlation")), all.vars))
-            if(length(var.vcov) && any(var.vcov %in% names(newdata) == FALSE)){
-                stop("Incorrect argument \'newdata\': missing variable(s) for the variance-covariance structure \"",paste(setdiff(var.vcov, names(newdata)), collapse = "\" \""),"\".\n")
-            }
+        if(!is.null(newdata) && any(c("variance","correlation") %in% effects)){
 
+            ## check variables in dataset
+            if("variance" %in% effects){
+                var.variance <- all.vars(stats::formula(object, effects = "variance"))
+                if(length(var.variance)>0 && any(var.variance %in% names(newdata) == FALSE)){
+                    stop("Argument \'newdata\' should contain column(s) named \"",paste(setdiff(var.variance, names(newdata)), collapse = "\", \""),"\". \n",
+                         "These column(s) identify covariates needed in the residual variance structure. \n")
+                }
+            }
+            if("correlation" %in% effects && !is.null(object$design$correlation)){
+                var.correlation <- all.vars(stats::formula(object, effects = "correlation"))
+                if(length(var.correlation)>0 && any(var.correlation %in% names(newdata) == FALSE)){
+                    stop("Argument \'newdata\' should contain column(s) named \"",paste(setdiff(var.correlation, names(newdata)), collapse = "\", \""),"\". \n",
+                         "These column(s) identify covariates needed in the residual correlation structure. \n")
+                }
+            }
             ## update levels
             drop.X <- attr(object$design$mean,"drop.X")
             structure <- design$structure
             class(structure) <- class(design)
 
             ## find linear predictors and patterns
-            ## TODO: handle new linear predictors when having something not UN
             outDesign <- .vcov.matrix.lmm(structure = structure, data = newdata, index.cluster = design$index.cluster,
-                                          covariance = design[c("variance","correlation")], drop.X = drop.X, sep = object$args$sep[[1]]["lp"])
-            design$variance <- outDesign$variance
-            design$correlation <- outDesign$correlation
-            design$correlation.cross <- outDesign$correlation.cross
-
-            ## handle the case where structure is UN even though each cluster contain a single observation
-            if(is.null(object$design$correlation$X) && !is.null(outDesign$correlation$X)){
-                stop("Cannot build the design matrix for the covariance structure of clusters containing several obserations. \n",
-                     "When fitting the model there were not replicates within cluster, so the correlation structure is unknown. \n")
-            }
+                                          covariance = design[c("variance","correlation")], drop.X = drop.X, sep = sep["lp"])
 
             ## find covariance patterns
-            ## TODO: modify .findUpatterns to read existing patterns and only assemble except with UN
-            browser() 
-            design$vcov <- .findUpatterns(design,
-                                          index.time = outInit$index.time, U.time = outInit$U.time,
-                                          index.cluster = outInit$index.cluster, U.cluster = outInit$U.cluster,
-                                          index.clusterStrata = outInit$index.clusterStrata, U.strata = outInit$U.strata,
-                                          sep = object$args$sep[[1]]["pattern"])
+            existing.pattern <- list(variance = NULL, correlation = NULL, cross.correlation = NULL)
+            newdata.pattern <- NULL
+            test.newpattern <- NULL
+            if("variance" %in% effects){
+                existing.pattern$variance <- sapply(design$variance$pattern2lp, FUN = paste, collapse = ".")
+                newdata.pattern <- rbind(newdata.pattern,
+                                         variance = sapply(design$index.cluster, function(iVec){paste(outDesign$variance$lp[iVec], collapse = ".")})
+                                         )
+                test.newpattern <- rbind(test.newpattern,
+                                         variance = newdata.pattern["variance",] %in% existing.pattern$variance == FALSE)
+            }
+            if("correlation" %in% effects && !is.null(object$design$correlation)){
+                existing.pattern$correlation <- sapply(design$correlation$pattern2lp, FUN = paste, collapse = ".")
+                newdata.pattern <- rbind(newdata.pattern,
+                                         correlation = sapply(design$index.cluster, function(iVec){paste(outDesign$correlation$lp[iVec], collapse = ".")})
+                                         )
+                test.newpattern <- rbind(test.newpattern,
+                                         correlation = newdata.pattern["correlation",] %in% existing.pattern$correlation == FALSE)
+                if(!is.null(design$correlation.cross)){
+                    browser() ## something should be done here, not clear what
+                    existing.pattern$cross.correlation <- sapply(design$correlation.cross$pattern2lp, FUN = paste, collapse = ".")
+                    newdata.pattern <- rbind(newdata.pattern,
+                                             cross.correlation = sapply(design$index.cluster, function(iVec){paste(outDesign$cross.correlation$lp$lp[iVec], collapse = ".")})
+                                             )
+                    test.newpattern <- rbind(test.newpattern,
+                                             cross.correlation = newdata.pattern["cross.correlation",] %in% existing.pattern$cross.correlation == FALSE)
+                    
+                }
+            }
 
+            ## match to existing patterns
+            if("variance" %in% effects){
+                index.oldVarPattern <- which(test.newpattern["variance",]==FALSE)
+                design$index.clusterPattern <- rbind(design$index.clusterPattern,
+                                                     data.frame(variance = rep(NA, length(design$index.clusterStrata))))
+                design$index.clusterPattern[index.oldVarPattern,"variance"] <- names(existing.pattern$variance)[match(newdata.pattern["variance",index.oldVarPattern], existing.pattern$variance)]
+            }
+            if("correlation" %in% effects & !is.null(object$design$correlation)){
+                index.oldCorPattern <- which(test.newpattern["correlation",]==FALSE)
+                design$index.clusterPattern <- cbind(design$index.clusterPattern,
+                                                     data.frame(correlation = rep(NA, length(design$index.clusterStrata))))
+                design$index.clusterPattern[index.oldCorPattern,"correlation"] <- names(existing.pattern$correlation)[match(newdata.pattern["correlation",index.oldCorPattern], existing.pattern$correlation)]
+            }
+            if("variance" %in% effects & "correlation" %in% effects){
+                if(is.null(object$design$correlation)){
+                    newdata.pattern <- rbind(newdata.pattern,
+                                             vcov = design$index.clusterPattern$variance)
+                }else{
+                    newdata.pattern <- rbind(newdata.pattern,
+                                             vcov = paste(design$index.clusterPattern$variance,design$index.clusterPattern$correlation, sep = sep["pattern"]))
+                }
+                design$index.clusterPattern <- cbind(design$index.clusterPattern,
+                                                     data.frame(vcov = rep(NA, length(design$index.clusterStrata))))
+                if(any(newdata.pattern["vcov",] %in% design$structure$pattern2param$name)){
+                    design$index.clusterPattern[index.oldCorPattern,"vcov"] <- newdata.pattern["vcov",newdata.pattern["vcov",] %in% design$structure$pattern2param$name]
+                }
+            }
+            
+            ## create new patterns
+            if(any(is.na(design$index.clusterPattern))){
 
+                ## find cluster(s) that do not match existing pattern
+                clusterNewPattern <- which(rowSums(is.na(design$index.clusterPattern))>0)
+                newdata.newPattern <- newdata[newdata[[var.cluster]] %in% clusterNewPattern,,drop=FALSE]
+
+                ## shorten linear predictor and variance-specific/correlation-specific linear predictors to those patterns
+                outIndex.newPattern <- .extractIndexData(data = newdata.newPattern, var.cluster = var.cluster, var.time = var.time, var.strata = var.strata)                
+                outDesign.newPattern <- .vcov.matrix.lmm(structure = structure, data = newdata.newPattern, index.cluster = outIndex.newPattern$index.cluster,
+                                                         covariance = design[c("variance","correlation")], drop.X = drop.X, sep = sep["lp"])
+
+                ## generate new patterns
+                design.newpattern <- design
+                design.newpattern[c("variance","correlation","cross.correlation")] <- outDesign.newPattern[c("variance","correlation","cross.correlation")]
+                newdata.findPattern <- .findUpatterns(design.newpattern,
+                                                      index.time = outIndex.newPattern$index.time, U.time = outIndex$U.time,
+                                                      index.cluster = outIndex.newPattern$index.cluster, U.cluster = outIndex$U.cluster[clusterNewPattern],
+                                                      index.clusterStrata = outIndex.newPattern$index.clusterStrata, U.strata = outIndex$U.strata,
+                                                      sep = sep[c("pattern","rho.name")])
+
+                ## merge with old patterns (variance)
+                lpdots.oldPattern_var <- sapply(object$design$variance$pattern2lp, paste, collapse = ".") ## linear predictor at each timepoint collapsed via .
+                lpdots.newPattern_var <- sapply(newdata.findPattern$variance$pattern2lp, paste, collapse = ".")
+                if(any(lpdots.newPattern_var %in% lpdots.oldPattern_var == TRUE)){                    
+                    ## make sure to restaure the name of the old pattern (may change when not all pattern were recomputed)
+                    name.oldPattern <- names(lpdots.newPattern_var[lpdots.newPattern_var %in% lpdots.oldPattern_var == TRUE])
+                    names(name.oldPattern) <- names(lpdots.oldPattern_var)[match(lpdots.newPattern_var[name.oldPattern], lpdots.oldPattern_var)]
+                    
+                    names(newdata.findPattern$variance$pattern2lp)[match(name.oldPattern,names(newdata.findPattern$variance$pattern2lp))] <- names(name.oldPattern)
+                    names(newdata.findPattern$variance$Xpattern) <- names(newdata.findPattern$variance$pattern2lp)
+                    newdata.findPattern$Upattern$var[match(newdata.findPattern$Upattern$var,name.oldPattern)] <- names(name.oldPattern)
+                }
+                if(any(lpdots.newPattern_var %in% lpdots.oldPattern_var == FALSE)){
+                    name.newPattern <- names(lpdots.newPattern_var[lpdots.newPattern_var %in% lpdots.oldPattern_var == FALSE])
+                    names(newdata.findPattern$variance$pattern2lp) <- ifelse(names(newdata.findPattern$variance$pattern2lp) %in% name.newPattern,
+                                                                             paste0("new",names(newdata.findPattern$variance$pattern2lp)),
+                                                                             names(newdata.findPattern$variance$pattern2lp))
+                    names(newdata.findPattern$variance$Xpattern) <- names(newdata.findPattern$variance$pattern2lp)
+                    newdata.findPattern$Upattern$var[match(name.newPattern,newdata.findPattern$Upattern$var)] <- paste0("new",name.newPattern)
+                    names(lpdots.newPattern_var)[match(names(lpdots.newPattern_var),name.newPattern)] <- paste0("new",name.newPattern)
+                    
+                }
+                design$variance$Xpattern <- c(design$variance$Xpattern,
+                                              newdata.findPattern$variance$Xpattern)
+                design$variance$pattern2lp <- c(design$variance$pattern2lp,
+                                                newdata.findPattern$variance$pattern2lp)
+                newdata.findPattern$Upattern$name <- newdata.findPattern$Upattern$var
+                
+                ## merge with old patterns (correlation)
+                if(!is.null(object$design$correlation)){
+                    lpdots.oldPattern_cor <- sapply(object$design$correlation$pattern2lp, paste, collapse = ".") ## linear predictor at each timepoint collapsed via .
+                    lpdots.newPattern_cor <- sapply(newdata.findPattern$correlation$pattern2lp, paste, collapse = ".")
+                    if(any(lpdots.newPattern_cor %in% lpdots.oldPattern_cor == TRUE)){                    
+                        ## make sure to restaure the name of the old pattern (may change when not all pattern were recomputed)
+                        name.oldPattern <- names(lpdots.newPattern_cor[lpdots.newPattern_cor %in% lpdots.oldPattern_cor == TRUE])
+                        names(name.oldPattern) <- names(lpdots.oldPattern_cor)[match(lpdots.newPattern_cor[name.oldPattern], lpdots.oldPattern_cor)]
+                        
+                        names(newdata.findPattern$correlation$pattern2lp)[match(name.oldPattern,names(newdata.findPattern$correlation$pattern2lp))] <- names(name.oldPattern)
+                        names(newdata.findPattern$correlation$Xpattern) <- names(newdata.findPattern$correlation$pattern2lp)
+                        newdata.findPattern$Upattern$cor[match(newdata.findPattern$Upattern$cor,name.oldPattern)] <- names(name.oldPattern)
+                    }
+                    if(any(lpdots.newPattern_cor %in% lpdots.oldPattern_cor == FALSE)){
+                        name.newPattern <- names(lpdots.newPattern_cor[lpdots.newPattern_cor %in% lpdots.oldPattern_cor == FALSE])
+                        names(newdata.findPattern$correlation$pattern2lp) <- ifelse(names(newdata.findPattern$correlation$pattern2lp) %in% name.newPattern,
+                                                                                    paste0("new",names(newdata.findPattern$correlation$pattern2lp)),
+                                                                                    names(newdata.findPattern$correlation$pattern2lp))
+                        names(newdata.findPattern$correlation$Xpattern) <- names(newdata.findPattern$correlation$pattern2lp)
+                        newdata.findPattern$Upattern$cor[match(name.newPattern,newdata.findPattern$Upattern$cor)] <- paste0("new",name.newPattern)
+                        names(lpdots.newPattern_cor)[match(names(lpdots.newPattern_cor),name.newPattern)] <- paste0("new",name.newPattern)
+                    }
+                    design$correlation$Xpattern <- c(design$correlation$Xpattern,
+                                                     newdata.findPattern$correlation$Xpattern)
+                    design$correlation$pattern2lp <- c(design$correlation$pattern2lp,
+                                                       newdata.findPattern$correlation$pattern2lp)
+                    newdata.findPattern$Upattern$name <- paste(newdata.findPattern$Upattern$name,newdata.findPattern$Upattern$cor, sep = sep["pattern"])
+                }
+
+                ## export
+                if("variance" %in% effects){
+                    indexNA.pattern <- which(is.na(design$index.clusterPattern$variance))
+                    design$index.clusterPattern$variance[indexNA.pattern] <- stats::setNames(names(lpdots.newPattern_var),lpdots.newPattern_var)[newdata.pattern["variance",indexNA.pattern]]
+                }
+                if("correlation" %in% effects && !is.null(object$design$correlation)){
+                    indexNA.pattern <- which(is.na(design$index.clusterPattern$correlation))
+                    design$index.clusterPattern$correlation[indexNA.pattern] <- stats::setNames(names(lpdots.newPattern_cor),lpdots.newPattern_cor)[newdata.pattern["correlation",indexNA.pattern]]
+                }
+                if("variance" %in% effects & "correlation" %in% effects){
+                    indexNA.pattern <- which(is.na(design$index.clusterPattern$vcov))
+                    if(is.null(object$design$correlation)){
+                        design$index.clusterPattern$vcov <- design$index.clusterPattern$variance
+                    }else{
+                        design$index.clusterPattern$vcov <- paste(design$index.clusterPattern$variance, design$index.clusterPattern$correlation, sep = sep["pattern"])
+                    }
+                }
+            }
+            
             
             ## *** weights
             if(!simplify){
-                if(!is.na(object$weight$var["likelihood"]) && object$weight$var["likelihood"] %in% names(newdata)){
-                    design$weight.likelihood <- newdata[[object$weight$var["likelihood"]]]
-                }
-                if(!is.na(object$weight$var["Omega"]) && object$weight$var["Omega"] %in% names(newdata)){
-                    design$weight.Omega <- newdata[[object$weight$var["Omega"]]]
+
+                if(is.null(newdata) && na.rm == FALSE){
+
+                    design$weight$likelihood <- rep(0, table.variables["cluster","n"])
+                    design$weight$likelihood[which(!is.na(table.variables["cluster","index"][[1]]))] <-  object$design$weight$likelihood[stats::na.omit(table.variables["cluster","index"][[1]])]
+
+                    design$weight$Omega <- rep(NA, table.variables["cluster","n"])
+                    design$weight$Omega[which(!is.na(table.variables["cluster","index"][[1]]))] <-  object$design$weight$Omega[stats::na.omit(table.variables["cluster","index"][[1]])]
+
+                }else if(!is.null(newdata)){
+
+                    if(!is.na(table.variables["weight.likelihood","var"]) && table.variables["weight.likelihood","var"] %in% names(newdata)){
+                        design$weight$likelihood <- newdata[[table.variables["weight.likelihood","var"]]]
+                    }
+                    if(!is.na(table.variables["weight.Omega","var"]) && table.variables["weight.Omega","var"] %in% names(newdata)){
+                        design$weight$Omega <- newdata[[table.variables["weight.Omega","var"]]]
+                    }
+
                 }
             }
         }
@@ -271,7 +487,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
     var.time <- structure$name$time
     var.strata <- structure$name$strata
     U.cluster <- sort(unique(data[[var.cluster]]))
-    
+
     structure.CUSTOM <- inherits(structure,"CUSTOM")
     structure.timeFormat <- attr(time(structure),"format")
 
@@ -424,8 +640,15 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
         }
 
         ## *** pattern for each cluster
-        iPattern <- as.numeric(as.factor(sapply(index.cluster, function(iC){paste(iLp.num[iC], collapse = ".")})))
-        if(!test.newdata){
+        if(test.newdata){
+            iOld.LPpattern <- sapply(covariance[[paste0(iMoment,iSuffix)]]$pattern2lp, paste, collapse = ".")
+            iNew.LPpattern <- sapply(index.cluster, function(iC){paste(iLp.num[iC], collapse = ".")})
+            test.newpattern <- any(iNew.LPpattern %in% iOld.LPpattern == FALSE)
+        }else{
+            test.newpattern <- TRUE
+        }
+        if(test.newpattern){
+            iPattern <- as.numeric(as.factor(sapply(index.cluster, function(iC){paste(iLp.num[iC], collapse = ".")})))
             ## position of the cluster with distinct patterns
             iIndex.pattern <- which(!duplicated(iPattern))
             iIndex.pattern <- iIndex.pattern[order(iPattern[iIndex.pattern], decreasing = FALSE)] ## re-order
@@ -472,7 +695,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
 
     ## ** mean
     ## use stats::model.frame to handle splines
-    data.mf <- stats::model.frame(formula.mean,data)
+    data.mf <- stats::model.frame(formula.mean, data)
     outMean <- .model.matrix_regularize(formula.mean, data = data.mf, augmodel = TRUE, type = "mean", drop.X = drop.X)
 
     ## ** variance
@@ -659,7 +882,7 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
         test.factor <- sapply(var.factor, function(iVar){all(levels(data[[iVar]]) %in% data[[iVar]])})
         if(any(test.factor==FALSE)){
             type <- switch(type, "var" = "variance", "cor" = "correlation", type)
-            message("Factor variable(s) with empty level: \"",paste(name.factor[test.factor==FALSE], collapse = "\" \""),"\"\n ",
+            message("Factor variable(s) with empty level: \"",paste(names(test.factor)[test.factor==FALSE], collapse = "\" \""),"\"\n ",
                     "The empty level(s) will be remove internally for the ",type," structure.\n",
                     "Consider applying droplevels to avoid this warning. \n",
                     sep = "")

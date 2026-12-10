@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 16 2026 (15:26) 
 ## Version: 
-## Last-Updated: dec  4 2026 (14:27) 
+## Last-Updated: dec 10 2026 (14:19) 
 ##           By: Brice Ozenne
-##     Update #: 198
+##     Update #: 214
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -66,6 +66,10 @@ index.lmm <- function(x, variable, format = "both", type = "original", na.rm = F
     table.variables <- stats::model.tables(x, effects = "variables")
     if(variable == "pattern"){
         x$design$index.clusterPattern$vcov.num <- as.numeric(factor(x$design$index.clusterPattern$vcov, levels = x$design$structure$pattern2param$name))
+    }
+    if(type == "original" && table.variables[variable,"original"] == FALSE){
+        stop("No ",variable," variable defined by the user. \n",
+             "Cannot output the original format. Consider setting the argument \'type\' to \"index\". \n")
     }
     
     ## *** long format: as a vector (one value per observation)
@@ -143,38 +147,53 @@ index.lmm <- function(x, variable, format = "both", type = "original", na.rm = F
 
     ## ** extract encoding for the output
     if(variable == "pattern"){
+        if(type == "original"){
+            type <- "character"
+        }
         if(type %in% c("numeric","index")){
             newlevel <- 1:length(x$design$structure$pattern2param$name)
-        }else if(type %in% c("original","character","factor")){
+        }else if(type %in% c("character","factor")){
             newlevel <- x$design$structure$pattern2param$name
         }        
     }else{
         if(type == "numeric"){
             newlevel <- 1:table.variables[variable,"n"] 
         }else{
-            if(type == "original"){
-                if(is.factor(x$data[[table.variables[variable,"var"]]])){
+            if(type == "original"){                
+                name.variable <- attr(table.variables[variable,"var"][[1]],"original")
+                if(all(unlist(lapply(x$data[name.variable], is.factor)))){
                     type <- "factor"
                 }else { ## whether the variable is numeric or character
                     type <- "character" 
                 }
-            }
-            if(is.null(attr(table.variables[variable,"levels"][[1]],"original"))){ 
-                newlevel <- table.variables[variable,"levels"][[1]] 
+                newlevel <- table.variables[variable,"levels"][[1]]
+                if(!is.null(attr(newlevel, "original"))){
+                    if(NCOL(attr(newlevel, "original"))>1){
+                        newlevel <- attr(newlevel, "original")
+                    }else{
+                        newlevel <- attr(newlevel, "original")[,1]
+                    }
+                }
             }else{
-                newlevel <- attr(table.variables[variable,"levels"][[1]],"original") 
+                newlevel <- table.variables[variable,"levels"][[1]]
+                attr(newlevel, "original") <- NULL
             }
         }
-
         if(na.rm){
-            newlevel <- newlevel[which(!is.na(table.variables[variable,"index"][[1]]))]
+            if(is.data.frame(newlevel)){
+                newlevel <- newlevel[which(!is.na(table.variables[variable,"index"][[1]])),,drop=FALSE]
+            }else{
+                newlevel <- newlevel[which(!is.na(table.variables[variable,"index"][[1]]))]
+            }
         }
     }
-
+    
     ## ** apply encoding to the output
     ## *** long format: as a vector (one value per observation)
     if(format %in% c("observation","both") && type != "index"){
-        if(type %in% c("original","character")){
+        if(is.data.frame(newlevel)){
+            index.obs <- newlevel[index.obs,,drop=FALSE]
+        }else if(type == "character"){            
             index.obs <- newlevel[index.obs]
         }else if(type == "factor"){
             index.obs <- factor(index.obs, labels = newlevel)
@@ -185,14 +204,17 @@ index.lmm <- function(x, variable, format = "both", type = "original", na.rm = F
     if(format %in% c("cluster","both")){
         
         if(variable == "cluster"){
-            
-            if(type %in% c("original","character","numeric")){
+            if(is.data.frame(newlevel)){
+                index.cluster <- mapply(iT = lengths(index.cluster), iV = 1:NROW(newlevel), FUN = function(iT,iV){newlevel[rep(iV,times = iT),,drop=FALSE]},SIMPLIFY = FALSE)
+            }else if(type %in% c("character","numeric")){
                 index.cluster <- mapply(iT = lengths(index.cluster), iV = newlevel, FUN = function(iT,iV){rep(iV,times = iT)},SIMPLIFY = FALSE)
             }else if(type == "factor"){
-                index.cluster <- mapply(iT = lengths(index.cluster), iV =  newlevel, FUN = function(iT,iV){factor(rep(iV,times = iT), levels = newlevel)},SIMPLIFY = FALSE)
+                index.cluster <- mapply(iT = lengths(index.cluster), iV = newlevel, FUN = function(iT,iV){factor(rep(iV,times = iT), levels = newlevel)},SIMPLIFY = FALSE)
             }
         }else{
-            if(type %in% c("original","character")){
+            if(is.data.frame(newlevel)){
+                index.cluster <- lapply(index.cluster, FUN = function(iVec){newlevel[iVec,,drop=FALSE]})
+            }else if(type == "character"){
                 index.cluster <- lapply(index.cluster, FUN = function(iVec){newlevel[iVec]})
             }else if(type == "factor"){
                 index.cluster <- lapply(index.cluster, FUN = function(iVec){factor(newlevel[iVec], levels = newlevel)})                    

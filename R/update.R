@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: jul 17 2025 (11:39) 
 ## Version: 
-## Last-Updated: nov 27 2026 (13:04) 
+## Last-Updated: dec 10 2026 (13:44) 
 ##           By: Brice Ozenne
-##     Update #: 244
+##     Update #: 251
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -68,14 +68,7 @@ update.IND <- function(object, var.cluster, var.time, var.strata, ...){
 
     ## *** prepare formula
     update.time <- attr(object$formula,"update.time")    
-    if(update.time["variance"]){
-        if(!is.null(attr(var.time,"original")) && any(!is.na(attr(var.time,"original")))){
-            var.time <- stats::na.omit(attr(var.time,"original"))            
-        }else if(any(!is.na(var.time))){
-            var.time <- stats::na.omit(var.time)
-        }        
-        
-    }else{
+    if(update.time["variance"]==FALSE){
         var.time <- NULL
     }
 
@@ -121,19 +114,16 @@ update.CS <- function(object, var.cluster, var.time, var.strata, ...){
     update.strata <- sum(!is.na(setdiff(var.strata,object$name$strata)))>0
 
     ## *** time
-    update.time <- attr(object$formula,"update.time")    
-    if(update.time["correlation"] || update.time["correlation.cross"]){
-        if(!is.null(attr(var.time,"original")) && any(!is.na(attr(var.time,"original")))){
-            object$name$time <- stats::na.omit(attr(var.time,"original"))
-        }else if(any(!is.na(var.time))){
-            object$name$time <- stats::na.omit(var.time)
+    update.time <- attr(object$formula,"update.time")
+    if(!is.null(attr(var.time,"original")) && (update.time["correlation"] || update.time["correlation.cross"])){
+        if(length(attr(var.time,"original"))==1){
+            object$name$time <- attr(var.time,"original")
+        }else{
+            object$name$time <- var.time
         }        
     }
 
     ls.time <- stats::setNames(vector(mode = "list",length = 3), c("variance","correlation","correlation.cross"))
-    if(!is.null(attr(var.time,"original")) && any(!is.na(attr(var.time,"original")))){
-        var.time <- stats::na.omit(attr(var.time,"original"))
-    }
     for(iMoment in c("variance","correlation","correlation.cross")){
         if(update.time[iMoment]){
             if(any(var.time %in% object$name[[iMoment]][[1]])){
@@ -166,7 +156,7 @@ update.CS <- function(object, var.cluster, var.time, var.strata, ...){
         ## If both repetition and structure contained a strata, it ought to be the same (see check in .lmmNormalizeArgs)
         outCov <- .formulaStructure(list(variance = formula.variance, correlation = formula.correlation, correlation.cross = formula.correlation.cross),
                                     ls.time = ls.time, correlation = TRUE)
-   
+
         if(update.time["variance"] || update.strata){
             object$formula$variance <- outCov$formula$variance
             object$name$variance <- list(outCov$name$variance)

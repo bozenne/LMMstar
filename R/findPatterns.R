@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: apr 13 2022 (10:06) 
 ## Version: 
-## Last-Updated: dec  4 2026 (18:52) 
+## Last-Updated: dec  9 2026 (18:23) 
 ##           By: Brice Ozenne
-##     Update #: 1100
+##     Update #: 1140
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -56,8 +56,8 @@
                            index.cluster = NA,
                            param  = NA)
 
-    Upattern$index.strata <- unname(tapply(index.clusterStrata, factor(pattern.var, labels = Upattern.var), unique)[Upattern$var])
-    Upattern$index.cluster <- unname(tapply(U.cluster, factor(pattern.var, labels = Upattern.var), unique)[Upattern$var])
+    Upattern$index.strata <- unname(tapply(index.clusterStrata, factor(pattern.var, levels = 1:n.pattern.var, labels = Upattern.var), unique)[Upattern$var])
+    Upattern$index.cluster <- unname(tapply(U.cluster, factor(pattern.var, levels = 1:n.pattern.var, labels = Upattern.var), unique)[Upattern$var])
     Upattern$n.time <- lengths(pattern2lp.var) ## some patterns may be the same but for different combinations of times (e.g. CS for 3 timepoints but could be 1:3 or 2:4)
 
     ## find param with non-0 value in the design matrix
@@ -171,14 +171,21 @@
                               n.time = NA,
                               index.cluster = NA,
                               param = NA)
-    
-    UpatternCor$index.strata <- unname(tapply(index.clusterStrata, factor(pattern.cor, labels = Upattern.cor), unique)[UpatternCor$cor])
-    UpatternCor$index.cluster <- unname(tapply(U.cluster, factor(pattern.cor, labels = Upattern.cor), unique)[UpatternCor$cor])
+
+    ## convert lp patterns to factor 
+    if(all(pattern.cor %in% 1:length(pattern2lp.cor))){
+        pattern.cor.f <- factor(pattern.cor, levels = 1:length(pattern2lp.cor), labels = Upattern.cor)
+        patternPairwise.f <- factor(pattern.pairwise$pattern, levels = 1:length(pattern2lp.cor), labels = Upattern.cor)
+    }else{ ## when using model.matrix: may only pass part of the patterns
+        pattern.cor.f <- factor(pattern.cor, labels = Upattern.cor)
+        patternPairwise.f <- factor(pattern.pairwise$pattern, labels = Upattern.cor)
+    }
+    UpatternCor$index.strata <- unname(tapply(index.clusterStrata, INDEX = pattern.cor.f, FUN = unique)[UpatternCor$cor])
+    UpatternCor$index.cluster <- unname(tapply(U.cluster, INDEX = pattern.cor.f, FUN = unique)[UpatternCor$cor])
     UpatternCor$n.time <- lengths(pattern2lp.cor)
 
     ## use intersect instead of unique to keep common ordering of the model parameters, i.e. avoid to have rho1, rho2 in one pattern and rho2, rho1 in the other
-    UpatternCor$param <- tapply(pattern.pairwise$param.rho, INDEX = factor(pattern.pairwise$pattern, labels = Upattern.cor),
-                                FUN = function(iVec){intersect(structure.param$name,iVec)},simplify=FALSE) 
+    UpatternCor$param <- tapply(pattern.pairwise$param.rho, INDEX = patternPairwise.f, FUN = function(iVec){intersect(structure.param$name,iVec)},simplify=FALSE) 
 
     ## *** characterize each correlation pattern
     Xpattern.cor <- lapply(1:NROW(UpatternCor), function(iP){ ## iP <- 1

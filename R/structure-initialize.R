@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: sep 16 2021 (13:20) 
 ## Version: 
-## Last-Updated: dec  2 2026 (13:36) 
+## Last-Updated: dec  9 2026 (09:53) 
 ##           By: Brice Ozenne
-##     Update #: 847
+##     Update #: 853
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -328,9 +328,9 @@
         ## *** small sample correction?
         iDF.aggr$n1.obs <- iDF.aggr$n.obs - iDF.aggr$df1
         iDF.aggr$n2.obs <- iDF.aggr$n.obs - iDF.aggr$df2
-        
+
         ## *** evaluate correlation coefficient (method 1: by coordinate, method 2: overall)
-        iRho <- (iDF.aggr$prod - iDF.aggr$sum1*iDF.aggr$sum2)/sqrt((iDF.aggr$sums1-iDF.aggr$sum1^2)*(iDF.aggr$sums2-iDF.aggr$sum2^2))
+        iRho <- with(iDF.aggr, prod/sqrt(n1.obs*n2.obs) - (sum1/n1.obs)*(sum2/n2.obs)/sqrt((sums1/n1.obs-(sum1/n1.obs)^2)*(sums2/n2.obs-(sum1/n2.obs)^2)))
 
         ## Same as:
         ## iNum <- iDF.aggr$prod/sqrt(iDF.aggr$n1.obs*iDF.aggr$n2.obs)-(iDF.aggr$sum1/iDF.aggr$n1.obs)*(iDF.aggr$sum2/iDF.aggr$n2.obs)

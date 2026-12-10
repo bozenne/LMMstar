@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt  7 2020 (11:12) 
 ## Version: 
-## Last-Updated: dec  4 2026 (18:44) 
+## Last-Updated: dec 10 2026 (13:42) 
 ##           By: Brice Ozenne
-##     Update #: 3598
+##     Update #: 3663
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -221,7 +221,7 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
     if(!missing(structure) && inherits(structure,"structure")){
         var.all <- c(var.all, unlist(structure$name))
     }
-    if(is.null(outArgs$ranef$crossed) && is.na(outArgs$var.cluster) && ("XXclusterXX" %in% names(data)) && all(!duplicated(data$XXclusterXX))){
+    if(is.null(outArgs$ranef$crossed) && all(is.na(outArgs$var.cluster)) && ("XXclusterXX" %in% names(data)) && all(!duplicated(data$XXclusterXX))){
         ## for mlmm: no cluster variable but still want to have distinct values over lmm
         initialize.cluster <- data$XXclusterXX
     }else{
@@ -236,9 +236,10 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
                                  droplevels = TRUE,
                                  initialize.cluster = initialize.cluster,
                                  initialize.time = setdiff(outArgs$ranef$vars, outArgs$var.cluster),
-                                 na.rm = 0.5)
+                                 na.rm = 0.5,
+                                 sep = options$sep["lp"])
+    ## re-order columns, putting original columns first
     out$data <- outData$data[c(intersect(names(data),names(outData$data)),setdiff(names(outData$data),names(data)))]
-    
     var.cluster <- outData$var.cluster
     var.cluster.original <- attr(var.cluster,"original")
     var.time <- outData$var.time
@@ -260,21 +261,21 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
     ## *** identify cluster/time/strata
     ## cluster
     U.cluster <- levels(data.NNA$XXclusterXX) 
-    if(length(var.cluster.original)==1 && any(!is.na(var.cluster.original)) && any(U.cluster %in% outData$data[[var.cluster.original]] == FALSE)){
-        attr(U.cluster,"original") <- unique(outData$data[order(outData$data$XXcluster.indexXX),var.cluster.original])
+    if(length(var.cluster.original)>1 || (length(var.cluster.original)==1 && any(U.cluster %in% outData$data[[var.cluster.original[1]]] == FALSE))){
+        attr(U.cluster,"original") <- unique(outData$data[order(outData$data$XXcluster.indexXX),var.cluster.original,drop=FALSE])
     }
     n.cluster <- max(data.NNA$XXcluster.indexXX) ## may not match U.cluster in presence of missing values
 
     ## time
     U.time <- levels(data.NNA$XXtimeXX)
-    if(length(var.time.original)>=1 && any(!is.na(var.time.original)) && any(U.time %in% outData$data[[var.time.original]] == FALSE)){
+    if(length(var.time.original)>1 || (length(var.time.original)==1 && any(U.time %in% outData$data[[var.time.original[1]]] == FALSE))){
         attr(U.time,"original") <- unique(outData$data[order(outData$data$XXtime.indexXX),var.time.original,drop=FALSE])
     }
     n.time <- max(data.NNA$XXtime.indexXX) ## may not match U.time in presence of missing values
 
     ## strata
     U.strata <- levels(data.NNA$XXstrataXX)
-    if(length(var.strata.original)>=1 && any(!is.na(var.strata.original)) && any(U.strata %in% outData$data[[var.strata.original]] == FALSE)){
+    if(length(var.strata.original)>1 || (length(var.strata.original)==1 && any(U.strata %in% outData$data[[var.strata.original[1]]] == FALSE))){
         attr(U.strata,"original") <- unique(outData$data[order(outData$data$XXstrata.indexXX),var.strata.original,drop=FALSE])
     }
     n.strata <- max(data.NNA$XXstrata.indexXX) ## may not match U.strata in presence of missing values
@@ -311,18 +312,14 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
 
     out$index.na <- index.na
 
-    out$variables <- data.frame(var = c(var.outcome,
-                                        var.strata,
-                                        var.time,
-                                        var.cluster,
-                                        outArgs$var.weights["likelihood"],
-                                        outArgs$var.weights["Omega"]),
+    out$variables <- data.frame(var = NA,
                                 n = c(NA, length(U.strata), length(U.time), length(U.cluster), NA, NA),
-                                original = c(TRUE, !is.na(attr(var.strata,"original")), !is.na(attr(var.time,"original")), !is.na(attr(var.cluster,"original")),
+                                original = c(TRUE, length(attr(var.strata,"original"))>0, length(attr(var.time,"original"))>0, length(attr(var.cluster,"original"))>0,
                                              !is.na(outArgs$var.weights["likelihood"]), !is.na(outArgs$var.weights["Omega"])),
                                 levels = NA,
                                 index = NA)
 
+    out$variables$var <- list(var.outcome, var.strata, var.time, var.cluster, outArgs$var.weights["likelihood"], outArgs$var.weights["Omega"])
     out$variables$levels <- list(NULL, U.strata, U.time, U.cluster, NULL, NULL)
     out$variables$index <- list(NULL,
                                 dfNNA.Ustrata$XXstrata.indexXX[strata.matchNNA],
@@ -415,7 +412,7 @@ lmm.formula <- function(object, data, repetition, structure, weights = NULL,
                                  type.information = outArgs$type.information,
                                  df = outArgs$df),
                       as.data.frame(outArgs$control))
-    out$args$sep <- list(options$sep[c("lp","pattern")])
+    out$args$sep <- list(options$sep[c("lp","pattern","rho.name")])
     if(trace>=1){cat("\n")}
 
     ## ** 4. Compute likelihood derivatives
@@ -873,20 +870,21 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
 ## * .lmmNormalizeData
 ##' @description Normalize data argument for lmm
 ##'
+##' @param data [data.frame] 
+##' @param var.outcome,var.cluster,var.time,var.strata [character] name of the outcome, cluster, time, strata variables.
 ##' @param droplevels [logical] should un-used levels in cluster/time/strata be removed?
 ##' @param initalize.cluster [logical] when the cluster variable is NA/NULL,
 ##' should a different cluster per observation be used (0) or the same cluster for all observations (1)
 ##' @param initalize.time [logical] when the time variable is NA/NULL, ##' how should the observations be ordered
 ##' @param na.rm [logical] should row containing missing values be removed from the design matrix?
 ##' If strictly between 0 and 1, do not subset the dataset but output the index of rows to remove and set the indexes (cluster, time, strata) to NA in those rows.
+##' @param sep [character] element used to combine levels of several cluster/time/strata variables.
 ##'
 ##' @details Argument \code{var.outcome} is NA when the function is called by \code{model.matrix.lmm}
 ##' 
 ##' @noRd
-.lmmNormalizeData <- function(data,
-                              var.outcome, 
-                              var.cluster, var.time, var.strata, droplevels,
-                              initialize.cluster, initialize.time, na.rm){
+.lmmNormalizeData <- function(data, var.outcome, var.cluster, var.time, var.strata,
+                              droplevels, initialize.cluster, initialize.time, na.rm, sep){
 
     ## ** normalize
     if(length(var.outcome)==0){var.outcome <- NA}
@@ -897,15 +895,6 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
     out <- list(var.cluster = var.cluster,
                 var.time = var.time,
                 var.strata = var.strata)
-
-    if(is.list(droplevels)){
-        refLevel.strata <- droplevels$strata
-        refLevel.time <- droplevels$time
-        droplevels <- TRUE
-    }else{
-        refLevel.strata <- NULL
-        refLevel.time <- NULL
-    }
 
     ## ** test
     names.data <- names(data)
@@ -933,16 +922,12 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
     if("XXstrata.indexXX" %in% names.data){
         stop("Argument \'data\' should not contain a column named \"XXstrata.indexXX\" as this name is used internally by the lmm function. \n")
     }
- 
-    if(length(var.cluster)>1){
-        stop("Incorrect specification of argument \'repetition\': too many cluster variables. \n",
-             "There should be exactly one variable after the grouping symbol (|), something like: ~ time|cluster or strata ~ time|cluster. \n", sep = "")
-    }
+    
     if(any(!is.na(var.cluster)) && any(var.cluster %in% names.data == FALSE)){
         stop("Argument \'repetition\' is inconsistent with argument \'data\'. \n",
              "Could not find column \"",paste(var.cluster, collapse = "\" \""),"\" indicating the cluster in argument \'data\'. \n", sep="")
     }
-    if(any(!is.na(var.cluster)) && any(is.na(data[[var.cluster]]))){
+    if(any(!is.na(var.cluster)) && any(is.na(data[var.cluster]))){
         stop("The cluster variable (here ",var.cluster,") should not contain any missing value. \n")
     }
     if(any(!is.na(var.time)) && any(var.time %in% names.data == FALSE)){
@@ -951,10 +936,6 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
     }
     if(any(!is.na(var.time)) && any(sapply(var.time, function(iVar){sum(is.na(data[[iVar]]))})>0)){
         stop("The repetition variable (here ",paste(var.time, collapse=", "),") should not contain any missing value. \n")
-    }
-    if(length(var.strata)>1){
-        stop("Incorrect specification of argument \'structure\': too many strata variables. \n",
-             "There should be at most one strata variable. \n", sep = "")
     }
     if(any(!is.na(var.strata)) && any(var.strata %in% names.data == FALSE)){
         stop("Argument \'structure\' is inconsistent with argument \'data\'. \n",
@@ -979,7 +960,11 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
     ## }
 
     ## ** cluster
-    if(is.na(var.cluster)){
+    if(sum(!is.na(var.cluster))!=1){ ## if 0 or strictly more than 1 cluster variable
+        out$var.cluster <- "XXclusterXX"
+    }
+
+    if(all(is.na(var.cluster))){
         if(!is.null(initialize.cluster) && length(initialize.cluster)==NROW(data)){
             data$XXclusterXX <- as.factor(initialize.cluster)
         }else if(!is.null(initialize.cluster)  && initialize.cluster==1){
@@ -991,30 +976,35 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
         }else{
             data$XXclusterXX <- addLeading0(1:NROW(data), as.factor = TRUE, code = attr(var.cluster,"code"))
         }
-        out$var.cluster <- "XXclusterXX"
-        attr(out$var.cluster, "original") <- NA
     }else{
-        if(is.factor(data[[var.cluster]])){
-            if(droplevels){
-                data$XXclusterXX <- droplevels(data[[var.cluster]])
+        for(iVar in var.cluster){ ## iVar <- var.cluster[1]
+            if(is.factor(data[[iVar]])){
+                if(droplevels){
+                    iCluster <- droplevels(data[[iVar]])
+                }else{
+                    iCluster <- data[[iVar]]
+                }
+            }else if(is.numeric(data[[iVar]]) && all(data[[iVar]] %% 1 == 0)){
+                iCluster <- addLeading0(data[[iVar]], as.factor = TRUE, code = attr(var.cluster,"code"))
             }else{
-                data$XXclusterXX <- data[[var.cluster]]
+                iCluster <- factor(data[[iVar]], levels = sort(unique(data[[iVar]])))
             }
-        }else if(is.numeric(data[[var.cluster]]) && all(data[[var.cluster]] %% 1 == 0)){
-            data$XXclusterXX <- addLeading0(data[[var.cluster]], as.factor = TRUE, code = attr(var.cluster,"code"))
-        }else{
-            data$XXclusterXX <- factor(data[[var.cluster]], levels = sort(unique(data[[var.cluster]])))
+            if(iVar == var.cluster[1]){
+                data$XXclusterXX <- iCluster
+            }else{
+                data$XXclusterXX <- factor(paste(as.character(data$XXclusterXX),iCluster,sep=sep),
+                                           levels = as.character(interaction(expand.grid(levels(iCluster),levels(data$XXclusterXX))[,2:1], sep = sep)))
+            }
         }
         attr(out$var.cluster, "original") <- var.cluster
     }
 
     ## ** time
-    if(length(var.time)>1){
-        ## create new variable summarizing all variables
-        data$XXtimeXX <- nlme::collapse(lapply(var.time, function(iX){as.factor(data[[iX]])}), as.factor = is.null(refLevel.time))
+    if(sum(!is.na(var.time))!=1){ ## if 0 or strictly more than 1 time variable
         out$var.time <- "XXtimeXX"
-        attr(out$var.time, "original") <- var.time     
-    }else if(is.na(var.time)){
+    }
+
+    if(all(is.na(var.time))){
         if(length(initialize.time)==0){
             iSplit <- do.call(rbind,by(data, data$XXclusterXX, FUN = function(iDF){cbind(XXindexXX = iDF$XXindexXX, XXtimeXX = 1:NROW(iDF))}))
         }else{ ## re-order dataset according to variables defining the variance-covariance pattern to minimize the number of patterns
@@ -1024,53 +1014,58 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
             }))
         }
         data[iSplit[,"XXindexXX"],"XXtimeXX"] <- addLeading0(iSplit[,"XXtimeXX"], as.factor = TRUE, code = attr(var.time,"code"))
-        
-        out$var.time <- "XXtimeXX"
-        attr(out$var.time, "original") <- NA
     }else{
-        if(is.factor(data[[var.time]])){            
-            if(droplevels){
-                data$XXtimeXX <- droplevels(data[[var.time]])
+        for(iVar in var.time){ ## iVar <- var.time[1]
+            if(is.factor(data[[iVar]])){
+                if(droplevels){
+                    iTime <- droplevels(data[[iVar]])
+                }else{
+                    iTime <- data[[iVar]]
+                }
+            }else if(is.numeric(data[[iVar]]) && all(data[[iVar]] %% 1 == 0)){
+                iTime <- addLeading0(data[[iVar]], as.factor = TRUE, code = attr(var.time,"code"))
             }else{
-                data$XXtimeXX <- data[[var.time]]
+                iTime <- factor(data[[iVar]], levels = sort(unique(data[[iVar]])))
             }
-        }else if(is.numeric(data[[var.time]])){
-            if(all(data[[var.time]]>=0) && all(data[[var.time]] %% 1 == 0)){
-                data$XXtimeXX <- addLeading0(data[[var.time]], as.factor = TRUE, code = attr(var.time,"code"))
+            if(iVar == var.time[1]){
+                data$XXtimeXX <- iTime
             }else{
-                data$XXtimeXX <- factor(data[[var.time]], levels = unique(sort(data[[var.time]])))
+                data$XXtimeXX <- factor(paste(as.character(data$XXtimeXX),iTime,sep=sep),
+                                        levels = as.character(interaction(expand.grid(levels(iTime),levels(data$XXtimeXX))[,2:1], sep = sep)))
+                
             }
-        }else{
-            data$XXtimeXX <- factor(data[[var.time]], levels = sort(unique(data[[var.time]])))
         }
         attr(out$var.time, "original") <- var.time
     }
-    if(!is.null(refLevel.time)){  ## from model.matrix to restaure levels used when fitting the lmm
-        data$XXtimeXX <- factor(data$XXtimeXX, refLevel.time)
-    }
 
     ## ** strata
-    if(is.na(var.strata)){
-        data$XXstrataXX <- factor(1)
+    if(sum(!is.na(var.strata))!=1){ ## if 0 or strictly more than 1 strata variable
+        out$var.strata <- "XXstrataXX"
+    }
 
-        out$var.strata <- "XXstrata.indexXX"
-        attr(out$var.strata, "original") <- NA
+    if(all(is.na(var.strata))){
+        data$XXstrataXX <- factor(1)
     }else{
-        if(is.factor(data[[var.strata]])){
-            if(droplevels){
-                data$XXstrataXX <- droplevels(data[[var.strata]])
+        for(iVar in var.strata){ ## iVar <- var.strata[1]
+            if(is.factor(data[[iVar]])){
+                if(droplevels){
+                    iStrata <- droplevels(data[[iVar]])
+                }else{
+                    iStrata <- data[[iVar]]
+                }
+            }else if(is.numeric(data[[iVar]]) && all(data[[iVar]] %% 1 == 0)){
+                iStrata <- addLeading0(data[[iVar]], as.factor = TRUE, code = attr(var.strata,"code"))
             }else{
-                data$XXstrataXX <- data[[var.strata]]
+                iStrata <- factor(data[[iVar]], levels = sort(unique(data[[iVar]])))
             }
-        }else if(is.numeric(data[[var.strata]]) && all(data[[var.strata]] %% 1 == 0)){
-            data$XXstrataXX <- addLeading0(data[[var.strata]], as.factor = TRUE, code = attr(var.strata,"code"))
-        }else{
-            data$XXstrataXX <- factor(data[[var.strata]], levels = sort(unique(data[[var.strata]])))
+            if(iVar == var.strata[1]){
+                data$XXstrataXX <- iStrata
+            }else{
+                data$XXstrataXX <- factor(paste(as.character(data$XXstrataXX),iStrata,sep=sep),
+                                          levels = as.character(interaction(expand.grid(levels(iStrata),levels(data$XXstrataXX))[,2:1], sep = sep)))
+            }
         }
         attr(out$var.strata, "original") <- var.strata
-    }
-    if(!is.null(refLevel.strata)){ ## from model.matrix to restaure levels used when fitting the lmm
-        data$XXstrataXX <- factor(data$XXstrataXX, refLevel.strata)
     }
 
     ## ** indicators
@@ -1097,7 +1092,7 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
         if(any(test.sameStrata)){
             stop("Argument \'repetition\' is inconsistent with argument \'data\'. \n",
                  "When a variable is used to stratify the variance structure, all observations within a cluster must belong to same strata. \n")
-        
+            
         }
     }
 
@@ -1196,7 +1191,7 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
         if(!is.null(ranef$formula)){
             structure <- "RE"
         }else if(any(duplicated(data[["XXclusterXX"]]))){
-            if(all(is.na(var.time.original))){
+            if(sum(!is.na(var.time.original))==0){
                 structure <- "CS"
             }else{
                 structure <- "UN"
@@ -1216,20 +1211,13 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
     }
 
     ## ** update structure with cluster/time/strata variables
-    var.clusterS <- "XXcluster.indexXX"
-    attr(var.clusterS,"original") <- var.cluster.original
-
-    var.timeS <- "XXtime.indexXX"
-    attr(var.timeS,"original") <- var.time.original
-
     ## random effect not defined in formula or structure but can be guessed from repetition
     if(inherits(structure,"RE") && is.null(structure$ranef) && is.null(ranef) && !is.null(var.cluster.original)){
-        ranef <- formula2var(stats::as.formula(paste0("~(1|",var.cluster.original,")")))$ranef
+        ranef <- formula2var(stats::as.formula(paste0("~(1|",paste(var.cluster.original,collapse="/"),")")))$ranef
     }
     
-    
     ## exclude useless strata variables
-    if(any(!is.na(var.strata.original))){
+    if(length(var.strata.original)>0){
         test.uniqueStrata <- sapply(var.strata.original,function(iName){length(unique(data[[iName]]))})
         var.strata.original <- var.strata.original[test.uniqueStrata>1]
         if(all(test.uniqueStrata==1)){
@@ -1237,6 +1225,8 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
         }else if(any(test.uniqueStrata==1)){
             message("Remove strata variable \"",paste(var.strata.original[test.uniqueStrata==1], collapse = "\", \""),"\" as it takes a single distinct value. \n")
         }
+    }else{
+        var.strata <- NULL
     }
 
     ## simplify structure when a single timepoint: remove correlation structure or variance structure (single timepoint --> no need the dependence in time)
@@ -1282,7 +1272,7 @@ lmm.partialCor <- function(object, data, repetition, structure, weights,
     attr(structure$formula,"inherit.formula.arg") <- NULL
 
     ## update structure with cluster, ordering, and strata variables
-    structure <- stats::update(structure, var.cluster = var.clusterS, var.time = var.timeS, var.strata = var.strata.original, ranef = ranef)
+    structure <- stats::update(structure, var.cluster = var.cluster, var.time = var.time, var.strata = var.strata, ranef = ranef)
 
     ## ** Sanity checks
 

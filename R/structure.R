@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: May 31 2021 (15:28) 
 ## Version: 
-## Last-Updated: nov 27 2026 (18:02) 
+## Last-Updated: dec 10 2026 (13:29) 
 ##           By: Brice Ozenne
-##     Update #: 2013
+##     Update #: 2015
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -1359,7 +1359,7 @@ CUSTOM <- function(formula = ~1, var.time,
             ## skip when no model for this moment
             if(is.null(formula[[iMoment]]) || length(ls.time[[iMoment]])==0){ next }
             ## use original time variable when possible
-            if(!is.null(attr(ls.time[[iMoment]],"original")) && !is.na(attr(ls.time[[iMoment]],"original"))){
+            if(length(attr(ls.time[[iMoment]],"original"))==1){
                 ls.time[[iMoment]] <- attr(ls.time[[iMoment]],"original")
             }
             ## check that the time variable is not already in the formula

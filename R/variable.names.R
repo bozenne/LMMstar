@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 31 2022 (15:05) 
 ## Version: 
-## Last-Updated: dec  4 2026 (12:24) 
+## Last-Updated: dec 10 2026 (13:53) 
 ##           By: Brice Ozenne
-##     Update #: 152
+##     Update #: 172
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -39,11 +39,11 @@ variable.names.lmm <- function(object, effects = "all", original = TRUE, simplif
     ## ** extract information
     table.variables <- stats::model.tables(object, effects = "variables")
     table.param <- stats::model.tables(object, effects = "param")
-    var.outcome <- table.variables["outcome","var"]
-    var.cluster <- table.variables["cluster","var"]
-    var.time <- table.variables["time","var"]
-    var.strata <- table.variables["strata","var"]
-    n.time <- table.variables["time","n"]
+    var.outcome <- table.variables["outcome","var"][[1]]
+    var.cluster <- table.variables["cluster","var"][[1]]
+    var.time <- table.variables["time","var"][[1]]
+    var.strata <- table.variables["strata","var"][[1]]
+    n.time <- table.variables["time","n"][[1]]
 
     if("mean.type" %in% effects){
         xfactor <- object$xfactor
@@ -92,21 +92,28 @@ variable.names.lmm <- function(object, effects = "all", original = TRUE, simplif
     ## ** prepare output
     ls.out <- list(outcome = var.outcome,
                    mean = unique(unlist(table.param[table.param$type=="mu","variable"])),
-                   variance = object$design$structure$name$variance,
-                   correlation = object$design$structure$name$correlation,
+                   variance = object$design$structure$name$variance[[1]],
+                   correlation = object$design$structure$name$correlation[[1]],
                    time = var.time,
                    cluster = var.cluster,
                    strata = var.strata)
-    if(original & !table.variables["time","original"]){
-        ls.out$time <- attr(ls.out$time,"original")
+    for(iVar in c("cluster","time","strata")){
+        if(original){
+            if(table.variables[iVar,"original"]){
+                ls.out[[iVar]] <- attr(ls.out[[iVar]],"original")
+            }else{
+                ls.out[[iVar]] <- NULL
+            }
+        }else if(!is.null(attr(ls.out[[iVar]],"original"))){
+            attr(ls.out[[iVar]],"original") <- NULL
+        }
     }
-    if(original & !table.variables["cluster","original"]){
-        ls.out$cluster <- attr(ls.out$cluster,"original")
+    if(original && any(ls.out$variance == "XXtimeXX")){
+        ls.out$variance <- union(setdiff(ls.out$variance,"XXtimeXX"),ls.out$time)
     }
-    if(original & !table.variables["strata","original"]){
-        ls.out$strata <- attr(ls.out$strata,"original")
+    if(original && any(ls.out$correlation == "XXtimeXX")){
+        ls.out$correlation <- union(setdiff(ls.out$correlation,"XXtimeXX"),ls.out$time)
     }
-    
     ## normalize numeric(0) and NA into NULL
     ls.out[sapply(ls.out, function(iE){sum(!is.na(iE))==0})] <- list(NULL)
 
