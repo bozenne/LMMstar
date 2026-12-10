@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 16 2026 (15:26) 
 ## Version: 
-## Last-Updated: dec 10 2026 (14:19) 
+## Last-Updated: dec 10 2026 (14:46) 
 ##           By: Brice Ozenne
-##     Update #: 214
+##     Update #: 219
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -53,7 +53,7 @@ index.lmm <- function(x, variable, format = "both", type = "original", na.rm = F
     type <- match.arg(type, c("numeric","original","factor","character","index"))
     
     ## *** index.na
-    if(length(x$index.na)==0 && (variable != "pattern")){
+    if(length(x$index.na)==0){
         na.rm <- TRUE
     }else if(na.rm == TRUE){
         x$index.na <- NULL
@@ -113,7 +113,6 @@ index.lmm <- function(x, variable, format = "both", type = "original", na.rm = F
                 index.cluster <- tapply(x$data$XXindexXX,x$data$XXcluster.indexXX,identity)
             }
         }else if(variable == "pattern"){
-
             if(na.rm==TRUE){
                 index.cluster <- mapply(iValue = x$design$index.clusterPattern$vcov.num, iRep = table(x$design$index.cluster), function(iValue,iRep){rep(iValue, times = iRep)},  SIMPLIFY = FALSE)
             }else{

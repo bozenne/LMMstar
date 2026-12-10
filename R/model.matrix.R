@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:50) 
 ## Version: 
-## Last-Updated: dec 10 2026 (14:25) 
+## Last-Updated: dec 10 2026 (16:12) 
 ##           By: Brice Ozenne
-##     Update #: 4599
+##     Update #: 4608
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -647,8 +647,8 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
         }else{
             test.newpattern <- TRUE
         }
+        iPattern <- as.numeric(as.factor(sapply(index.cluster, function(iC){paste(iLp.num[iC], collapse = ".")})))
         if(test.newpattern){
-            iPattern <- as.numeric(as.factor(sapply(index.cluster, function(iC){paste(iLp.num[iC], collapse = ".")})))
             ## position of the cluster with distinct patterns
             iIndex.pattern <- which(!duplicated(iPattern))
             iIndex.pattern <- iIndex.pattern[order(iPattern[iIndex.pattern], decreasing = FALSE)] ## re-order
