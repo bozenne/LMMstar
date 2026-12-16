@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: May 31 2021 (15:28) 
 ## Version: 
-## Last-Updated: dec 10 2026 (13:29) 
+## Last-Updated: dec 16 2026 (11:59) 
 ##           By: Brice Ozenne
-##     Update #: 2015
+##     Update #: 2016
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -93,7 +93,7 @@ ID <- function(formula = ~1){
                                   ordering = NA,
                                   strata = if(length(outCov$strata)>0){outCov$strata}else{NA},
                                   time = NA,
-                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$strata))}else{NA},
+                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$strata))}else{I(list(NULL))},
                                   correlation = NA,
                                   stringsAsFactors = FALSE),
                 formula = list(variance = outCov$formula$variance,
@@ -223,7 +223,7 @@ IND <- function(formula = ~1, heterogeneous =  TRUE, time){
                                   ordering = NA,
                                   strata = if(length(outCov$strata)>0){outCov$strata}else{NA},
                                   time = NA,
-                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{NA},
+                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{I(list(NULL))},
                                   correlation = NA,                                  
                                   stringsAsFactors = FALSE),
                 formula = list(variance = outCov$formula$variance,
@@ -463,8 +463,8 @@ CS <- function(formula = ~1, heterogeneous = FALSE, cross = "CS", twin = TRUE, t
                                   ordering = NA,
                                   strata = if(length(outCov$strata)>0){outCov$strata}else{NA},
                                   time = time,
-                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{NA},
-                                  correlation = if(length(outCov$name$correlation)>0){I(list(outCov$name$correlation))}else{NA},                                  
+                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{I(list(NULL))},
+                                  correlation = if(length(outCov$name$correlation)>0){I(list(outCov$name$correlation))}else{I(list(NULL))},                                  
                                   stringsAsFactors = FALSE),
                 formula = list(variance = outCov$formula$variance,
                                correlation = outCov$formula$correlation,
@@ -849,8 +849,8 @@ TOEPLITZ <- function(formula = ~1, heterogeneous = TRUE, cross = "TOEPLITZ", twi
                                   ordering = NA,
                                   strata = if(length(outCov$strata)>0){outCov$strata}else{NA},
                                   time = time,
-                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{NA},
-                                  correlation = if(length(outCov$name$correlation)>0){I(list(outCov$name$correlation))}else{NA},
+                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{I(list(NULL))},
+                                  correlation = if(length(outCov$name$correlation)>0){I(list(outCov$name$correlation))}else{I(list(NULL))},
                                   stringsAsFactors = FALSE),
                 formula = list(variance = outCov$formula$variance,
                                correlation = outCov$formula$correlation,
@@ -961,8 +961,8 @@ UN <- function(formula = ~1, heterogeneous = TRUE, cross = "DUN", twin = FALSE, 
                                   ordering = NA,
                                   strata = if(length(outCov$strata)>0){outCov$strata}else{NA},
                                   time = time,
-                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{NA},
-                                  correlation = if(length(outCov$name$correlation)>0){I(list(outCov$name$correlation))}else{NA},
+                                  variance = if(length(outCov$name$variance)>0){I(list(outCov$name$variance))}else{I(list(NULL))},
+                                  correlation = if(length(outCov$name$correlation)>0){I(list(outCov$name$correlation))}else{I(list(NULL))},
                                   stringsAsFactors = FALSE),
                 formula = list(variance = outCov$formula$variance,
                                correlation = outCov$formula$correlation,
@@ -1214,8 +1214,8 @@ CUSTOM <- function(formula = ~1, var.time,
                                   ordering = NA,
                                   strata = if(!is.null(outCov$strata)){outCov$strata}else{NA},
                                   time = NA,
-                                  variance = if(length(outCov$X.var)>0){I(list(outCov$X.var))}else{NA},
-                                  correlation = if(length(outCov$X.cor)>0){I(list(outCov$X.cor))}else{NA},
+                                  variance = if(length(outCov$X.var)>0){I(list(outCov$X.var))}else{I(list(NULL))},
+                                  correlation = if(length(outCov$X.cor)>0){I(list(outCov$X.cor))}else{I(list(NULL))},
                                   stringsAsFactors = FALSE),
                 formula = list(variance = outCov$formula.var,
                                correlation = outCov$formula.cor),

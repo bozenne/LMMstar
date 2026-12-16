@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 31 2022 (15:05) 
 ## Version: 
-## Last-Updated: dec 10 2026 (13:53) 
+## Last-Updated: dec 16 2026 (12:01) 
 ##           By: Brice Ozenne
-##     Update #: 172
+##     Update #: 181
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -96,8 +96,8 @@ variable.names.lmm <- function(object, effects = "all", original = TRUE, simplif
                    correlation = object$design$structure$name$correlation[[1]],
                    time = var.time,
                    cluster = var.cluster,
-                   strata = var.strata)
-    for(iVar in c("cluster","time","strata")){
+                   strata = var.strata)    
+    for(iVar in c("cluster","time","strata")){ 
         if(original){
             if(table.variables[iVar,"original"]){
                 ls.out[[iVar]] <- attr(ls.out[[iVar]],"original")

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt  7 2020 (11:13) 
 ## Version: 
-## Last-Updated: dec  3 2026 (16:23) 
+## Last-Updated: dec 16 2026 (15:21) 
 ##           By: Brice Ozenne
-##     Update #: 1893
+##     Update #: 1910
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -219,6 +219,8 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
     ## *** type.cor
     if(!is.null(type.cor)){
         type.cor <- match.arg(type.cor, c("matrix","param"))
+    }else{
+        type.cor <- ifelse(n.time>10,"param","matrix")
     }
 
     ## *** hide
@@ -340,7 +342,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         }else if(inherits(design,"UN")){
             cat(txt.strata,"unstructured \n\n",sep="")
         }else if(inherits(design,"CS")){
-            if(all(is.na(design$structure$name$cor))){
+            if(is.null(design$structure$name$cor[[1]])){
                 cat(txt.strata,"compound symmetry \n\n",sep="")
             }else if(!design$structure$diagonal & design$structure$homogeneous){
                 cat(txt.strata,"block compound symmetry \n\n",sep="")
@@ -352,7 +354,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
                 cat(txt.strata,"crossed unstructured \n\n",sep="")
             }
         }else if(inherits(design$structure, "TOEPLITZ")){            
-            if(all(is.na(design$structure$name$cor))){
+            if(is.null(design$structure$name$cor[[1]])){
                 cat(txt.strata,"Toeplitz \n\n",sep="")
             }else if(design$structure$type == "heterogeneous"){
                 n.block <- length(unique(design$structure$X$cor[,3]))-1
@@ -374,10 +376,14 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         }
 
         ## find unique correlation patterns
-        if(identical(type.cor,"param") || (is.null(type.cor) && n.time>10)){
+        if(identical(type.cor,"param")){
             table.cor <- rbind(stats::coef(object, effect = "correlation", options = options))
         }else{
-            table.cor <- lapply(stats::sigma(object, simplify = FALSE, options = options), stats::cov2cor)
+            table.cor <- lapply(stats::sigma(object, unique = 2, simplify = 0.5, options = options), stats::cov2cor)
+            if(all(sapply(table.cor, NROW)<n.time)){
+                data.Upattern <- model.frame(object, type = "unique(vcov)")
+                table.cor <- lapply(stats::sigma(object, newdata = data.Upattern, unique = 2, simplify = 0.5, options = options), stats::cov2cor)
+            }
         }
         if(print){
             if(identical(type.cor,"param") || (is.null(type.cor) && n.time>10)){
@@ -413,51 +419,57 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         table.cor <- NULL
     }
 
+    browser()
+
     ## *** variance
     if(!hide.var || !hide.sd){
-        tableParam.var <- stats::model.tables(object, transform.k = "sd", effects = c("param","variance"), options = options)
-        name.sigma <- tableParam.var$trans.name
-        index.ref <- which(tableParam.var$type == "sigma")
-        if(print){
-            cat("  - variance structure:",deparse(ls.formula$var),"\n")
-        }
-    }
 
-    if(!hide.var){
-        table.var <- cbind(estimate = stats::coef(object, transform.k = "var", effects = "variance", options = options),
-                           estimate.ratio = stats::coef(object, transform.sigma = "none", transform.k = "square", effects = "variance", transform.names = FALSE, options = options))
-        table.var[index.ref,"estimate.ratio"] <- 1
-        test.k <- NROW(table.var) > length(index.ref)
-        rownames(table.var) <- name.sigma
+        if(!hide.var){
+            table.var <- cbind(estimate = stats::coef(object, transform.k = "var", effects = "variance", options = options),
+                               estimate.ratio = stats::coef(object, transform.sigma = "none", transform.k = "square", effects = "variance", transform.names = FALSE, options = options))
+            table.var[index.ref,"estimate.ratio"] <- 1
+            test.k <- NROW(table.var) > length(index.ref)
+            rownames(table.var) <- name.sigma
+        }else{
+            table.var <- NULL
+        }
+
+        if(!hide.sd){
+            table.sd <- cbind(estimate = stats::coef(object, transform.k = "sd", effects = "variance", options = options),
+                              estimate.ratio = stats::coef(object, transform.sigma = "none", transform.k = "none", effects = "variance", transform.names = FALSE, options = options))
+            table.sd[index.ref,"estimate.ratio"] <- 1
+            test.k <- NROW(table.sd) > length(index.ref)
+            rownames(table.sd) <- name.sigma
+        }else{
+            table.sd <- NULL
+        }
+
+        if(print){
+            printtable <- matrix(NA, ncol = 0, nrow = length(name.sigma))
+            if(!hide.var){
+                printtable <- cbind(printtable, data.frame(variance = unname(table.var[,"estimate"]),stringsAsFactors = FALSE))
+                if(test.k){
+                    printtable <- cbind(printtable, data.frame(ratio = unname(table.var[,"estimate.ratio"]),stringsAsFactors = FALSE))
+                }
+            }
+            if(!hide.sd){
+                printtable <- cbind(printtable, data.frame("standard deviation" = unname(table.sd[,"estimate"]),stringsAsFactors = FALSE))
+                if(test.k){
+                    printtable <- cbind(printtable, data.frame(ratio = unname(table.sd[,"estimate.ratio"]),stringsAsFactors = FALSE))
+                }
+            }
+            rownames(printtable) <- paste0("    ",name.sigma)
+            cat("  - variance structure:",deparse(ls.formula$var),"\n")
+            print(printtable, digits = digits)
+        }
+        
     }else{
         table.var <- NULL
-    }
-    if(!hide.sd){
-        table.sd <- cbind(estimate = stats::coef(object, transform.k = "sd", effects = "variance", options = options),
-                          estimate.ratio = stats::coef(object, transform.sigma = "none", transform.k = "none", effects = "variance", transform.names = FALSE, options = options))
-        table.sd[index.ref,"estimate.ratio"] <- 1
-        test.k <- NROW(table.sd) > length(index.ref)
-        rownames(table.sd) <- name.sigma
-    }else{
         table.sd <- NULL
     }
-    if(print && (!hide.var || !hide.sd)){
-        printtable <- matrix(NA, ncol = 0, nrow = length(name.sigma))
-        if(!hide.var){
-            printtable <- cbind(printtable, data.frame(variance = unname(table.var[,"estimate"]),stringsAsFactors = FALSE))
-            if(test.k){
-                printtable <- cbind(printtable, data.frame(ratio = unname(table.var[,"estimate.ratio"]),stringsAsFactors = FALSE))
-            }
-        }
-        if(!hide.sd){
-            printtable <- cbind(printtable, data.frame("standard deviation" = unname(table.sd[,"estimate"]),stringsAsFactors = FALSE))
-            if(test.k){
-                printtable <- cbind(printtable, data.frame(ratio = unname(table.sd[,"estimate.ratio"]),stringsAsFactors = FALSE))
-            }
-        }
-        rownames(printtable) <- paste0("    ",name.sigma)
-        print(printtable, digits = digits)
-    }
+
+    
+    
     if(print && !hide.re){
         if(n.strata==1){
             cat("  - variance decomposition: ",deparse(structure.ranef$formula),"\n",sep="")

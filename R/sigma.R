@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (12:57) 
 ## Version: 
-## Last-Updated: dec 10 2026 (17:01) 
+## Last-Updated: dec 16 2026 (15:38) 
 ##           By: Brice Ozenne
-##     Update #: 866
+##     Update #: 993
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -20,23 +20,24 @@
 ##' @description Extract the unique set of residuals variance-covariance matrices or the one relative to specific clusters.
 ##' 
 ##' @param object a \code{lmm} object.
-##' @param newdata [character, data.frame, NULL] identifier of the cluster(s) for which to extract the residual variance-covariance matrix.
-##' For clusters from the dataset used to fit the model, a character vector refering to which cluster(s) to consider or the character string \code{"all"} to consider all clusters.
-##' For new clusters, a dataset containing the information (cluster, time, strata, ...) to be used to generate the residual variance-covariance matrices.
-##' When \code{NULL}, will output complete data covariance patterns.
+##' @param newdata [character, data.frame, NULL] identifier of the cluster(s) relative for which the residual variance-covariance matrix should be extracted
+##' or a dataset containing the information (cluster, time, strata, ...) to be used to generate the residual variance-covariance matrices.
 ##' @param p [numeric vector] value of the model coefficients at which to evaluate the residual variance-covariance matrix. Only relevant if differs from the fitted values.
 ##' @param chol [logical] Output the cholesky factorization of the variance-covariance matrix.
 ##' @param inverse [logical] Output the matrix inverse of the variance-covariance matrix.
-##' @param simplify [integer: 0,1,2] Format of the output \itemize{
-##' \item 0 or FALSE: list with one matrix per cluster and attributes var, cor, pattern.
-##' \item 1 or TRUE: list with one matrix per cluster (no attributes)
-##' \item 2: matrix with same number of rows and columns as the number of observations.
+##' @param unique [integer 0-2] Covariance patterns to be output: \itemize{
+##' \item 0 or FALSE: one per cluster.
+##' \item 1 or TRUE: unique set of covariance patterns.
+##' \item 2: representative set of covariance patterns. Only covariance patterns with the largest number of timepoints per strata and/or covariate level (varying only across pattern) is output.
+##' }
+##' @param simplify [logical, extended] Format of the output: \itemize{
+##' \item 0 or FALSE: list of covariance matrices with attributes var, cor, pattern.
+##' \item 0.5: list of covariance (no attributes)
+##' \item 1 or TRUE: covariance matrix (same number of rows and columns as the number of observations).
 ##' }
 ##' @param ... Not used. For compatibility with the generic method.
 ##'
-##'
-##' @return A list where each element contains a residual variance-covariance matrix,
-##' unless the argument \code{simplify} is set to 2 where it outputs the overall residual variance-covariance matrix. 
+##' @return See \code{simplify} argument.
 ##'
 ##' @keywords methods
 ##' 
@@ -57,7 +58,7 @@
 
 ## * sigma.lmm
 ##' @export
-sigma.lmm <- function(object, newdata = NULL, p = NULL, chol = FALSE, inverse = FALSE, simplify = TRUE, ...){
+sigma.lmm <- function(object, newdata = NULL, p = NULL, chol = FALSE, inverse = FALSE, unique = FALSE, simplify = FALSE, ...){
 
     ## ** normalize user imput
     ## *** dots
@@ -74,12 +75,33 @@ sigma.lmm <- function(object, newdata = NULL, p = NULL, chol = FALSE, inverse = 
     
     ## *** newdata
     table.variables <- stats::model.tables(object, effects = "variables")
+    table.args <- stats::model.tables(object, effects = "args")
 
-    if(identical(unname(newdata),"all")){
+    if(is.null(newdata)){
         out.cluster <- table.variables["cluster","levels"][[1]]
-        newdata <- NULL
-    }else if(!is.null(newdata) && is.vector(newdata)){
-
+    }else if(is.data.frame(newdata)){
+        design <- stats::model.matrix(object, newdata = newdata, effect = c("variance","correlation"), simplify = FALSE, options = options)
+        if(table.variables["cluster","original"]){
+            if(length(table.variables["cluster","var"][[1]])==1 && is.null(attr(table.variables["cluster","levels"][[1]],"original"))){
+                out.cluster <- tapply(newdata[[table.variables["cluster","var"][[1]]]], attr(design$index.cluster,"vectorwise"), "[", 1)
+            }else{
+                XXclusterXX <- .lmmNormalizeData(as.data.frame(newdata),
+                                                 var.outcome = table.variables["outcome","var"][[1]], 
+                                                 var.cluster = table.variables["cluster","var"][[1]],
+                                                 var.time = NULL,
+                                                 var.strata = NULL,                         
+                                                 droplevels = FALSE,
+                                                 initialize.cluster = NULL,
+                                                 initialize.time = NULL,
+                                                 na.rm = TRUE,
+                                                 sep = table.args$sep["lp"])$data$XXclusterXX
+                out.cluster <- tapply(as.character(XXclusterXX), attr(design$index.cluster,"vectorwise"), "[", 1)
+            }
+        }else{
+            out.cluster <- 1:length(design$index.cluster)
+        }
+        
+    }else if(is.vector(newdata)){
         if(any(newdata %in% table.variables["cluster","levels"][[1]] == FALSE)){ 
             stop("When a vector, elements in argument \'newdata\' match the cluster. \n",
                  "Invalid levels:  ",paste(setdiff(newdata, table.variables["cluster","levels"][[1]]), collapse = ", "),".\n",
@@ -92,11 +114,8 @@ sigma.lmm <- function(object, newdata = NULL, p = NULL, chol = FALSE, inverse = 
         }
         out.cluster <- newdata
         newdata <- NULL
-    }else if(!is.null(newdata) && is.data.frame(newdata)){
-        out.cluster <- NULL
-        design <- stats::model.matrix(object, newdata = newdata, effect = c("variance","correlation"), simplify = FALSE, options = options)
     }else{
-        out.cluster <- NULL
+        stop("Unknown format for argument \'newdata\': should be a vector or a data.frame. \n")
     }
 
     ## *** p
@@ -109,7 +128,7 @@ sigma.lmm <- function(object, newdata = NULL, p = NULL, chol = FALSE, inverse = 
     }else{
         theta <- object$param
     }
-
+    
     ## *** simplify
     if(!is.numeric(simplify) && !is.logical(simplify)){
         stop("Argument \'simplify\' must be numeric or logical. \n")
@@ -117,247 +136,121 @@ sigma.lmm <- function(object, newdata = NULL, p = NULL, chol = FALSE, inverse = 
     if(length(simplify)!=1){
         stop("Argument \'simplify\' must have length 1. \n")
     }
-    if(simplify %in% c(0,1,2) == FALSE){
-        stop("Argument \'simplify\' must be FALSE/0, TRUE/1, or 2. \n")
+    if(simplify %in% c(0,0.5,1) == FALSE){
+        stop("Argument \'simplify\' must be FALSE/0, 0.5, or TRUE/1. \n")
     }
-browser()
-    ## ** unique variance-covariance matrix
-    if(is.null(newdata) && is.null(p)){
-        ## *** same covariance patterns as fitted, same parameters as fitted
+    
+    ## *** unique
+    if(!is.numeric(unique) && !is.logical(unique)){
+        stop("Argument \'unique\' must be numeric or logical. \n")
+    }
+    if(length(unique)!=1){
+        stop("Argument \'unique\' must have length 1. \n")
+    }
+    if(unique %in% 0:2 == FALSE){
+        stop("Argument \'unique\' must be FALSE/0, TRUE/1, or 2. \n")
+    }
+
+    ## ** evaluate unique set of variance-covariance matrices
+    if(is.null(newdata)){
+        ## *** same covariance patterns as fitted
+        newdesign <- object$design
+    }else{
+        ## *** identify possibly new covariance patterns
+        newdesign <- model.matrix(object, newdata = newdata, effects = c("variance","correlation"), simplify = FALSE)
+    }
+
+    if(is.null(p) && is.null(newdata)){
+        ## *** same parameters as fitted
         Omega <- object$Omega
     }else if(is.null(newdata)){
-        ## *** same covariance patterns as fitted, but update according to new parameters
-        Omega <- .calc_Omega(object = object.structure,
-                             param = theta,
-                             simplify = TRUE)
+        ## *** update according to new parameters
+        Omega <- .calc_Omega(object = newdesign, param = theta,
+                             transform.sigma = "none",
+                             transform.k = "none",
+                             transform.rho = "none",
+                             simplify = FALSE)
     }else{
-        ## *** identify covariance patterns
-        Omega <- .calc_Omega(object = newdesign$vcov,
-                             param = theta,
-                             simplify = TRUE)
-        ## identify timepoints
-        Unewpattern <- newdesign$vcov$Upattern
-        newdesign.index.time <- newdesign$index.time
-        newpattern.index.cluster1 <- sapply(attr(newdesign$vcov$pattern,"list")[names(Omega)],"[",1)
-        newpattern.Utime <- stats::setNames(lapply(newdesign.index.time[newpattern.index.cluster1], function(iIndex){U.time[iIndex]}),
-                                            Unewpattern$name)
-        Omega.time <- newpattern.Utime[names(Omega)]
-        ## identify index
-        pattern.cluster <- newdesign$vcov$pattern
-        index.cluster <- newdesign$index.cluster[cluster.num]
-        index.time <- newdesign$index.time[cluster.num]
+        ## *** update according to new dataset
+        pattern2param <- data.frame(name = tapply(newdesign$index.clusterPattern$vcov, INDEX = newdesign$index.clusterPattern$vcov, FUN = "[", 1),
+                                    var = tapply(newdesign$index.clusterPattern$variance, INDEX = newdesign$index.clusterPattern$vcov, FUN = "[", 1),
+                                    cor = tapply(newdesign$index.clusterPattern$correlation, INDEX = newdesign$index.clusterPattern$vcov, FUN = "[", 1),
+                                    index.strata = NA,
+                                    n.time = NA,
+                                    param = NA,
+                                    index.cluster1 = tapply(1:NROW(newdesign$index.clusterPattern), INDEX = newdesign$index.clusterPattern$vcov, FUN = min))
 
-    }
-
-    ## ** special case: existing patterns based on the fitted parameters
-    if(is.null(p) && is.null(newdata)){
+        pattern2param$index.strata <- newdesign$index.clusterStrata[pattern2param$index.cluster1]
+        pattern2param$n.time <- sapply(newdesign$variance$Xpattern[pattern2param$var], NROW)
+        ls.varparam <- lapply(newdesign$variance$Xpattern[pattern2param$var], function(x){unique(as.vector(x))})
+        ls.corparam <- lapply(newdesign$correlation$Xpattern[pattern2param$cor], function(x){unique(as.vector(x))})
+        pattern2param$param <- mapply(x = ls.varparam, y = ls.corparam, FUN = union, SIMPLIFY = FALSE)
         
-        index.clusterPattern <- unlist(lapply(index(object, variable = "pattern", type = "index", format = "cluster")[out.cluster],"[",1))
-        Omega <- object$Omega[index.clusterPattern]
-        
-        if(chol){
-            Omega <- lapply(Omega, chol)
-        }
-        if(inverse){
-            Omega <- lapply(Omega, solve)
-        }
-
-        if(simplify == 2){ ## make a single residual variance covariance matrix
-            pos.newcluster <- index(object, variable = "cluster", type = "index", format = "cluster")[out.cluster]
-            index.time.newcluster <- index(object, variable = "time", type = "index", format = "cluster")[out.cluster]
-            time.newcluster <- index(object, variable = "time", type = "character", format = "cluster")[out.cluster]
-            Upos <- sort(unlist(pos.newcluster))
-            out <- matrix(0, nrow = length(Upos), ncol = length(Upos),
-                          dimnames = list(1:length(Upos),1:length(Upos)))
-            for(iC in 1:length(pos.newcluster)){ ## iC <- 1
-                iPos <- match(pos.newcluster[[iC]],Upos)
-                iOrder <- order(index.time.newcluster[[iC]])
-                out[iPos[iOrder],iPos[iOrder]] <- Omega[[iC]]
-                colnames(out)[iPos] <- paste0(out.cluster[iC],"_",time.newcluster[[iC]])
-                rownames(out)[iPos] <- paste0(out.cluster[iC],"_",time.newcluster[[iC]])
-            }
-            return(out)
-        }else{
-            for(iC in 1:length(Omega)){
-                if(simplify){
-                    attr(Omega[[iC]],"sd") <- NULL
-                    attr(Omega[[iC]],"cor") <- NULL
-                }else{
-                    attr(Omega[[iC]],"pattern") <- names(Omega)[iC]
-                }
-            }
-            names(Omega) <- out.cluster
-            return(Omega)
-        }
-
+        Omega <- .calc_Omega(object = newdesign, param = theta, 
+                             transform.sigma = "none",
+                             transform.k = "none",
+                             transform.rho = "none",
+                             Upattern = pattern2param, simplify = FALSE)
     }
 
-    ## ** extract from object
-    browser()    
-    ## ***  param
-    table.param <- stats::model.tables(object, effects = "param")
-    param.type <- stats::setNames(table.param$type,table.param$name)
-    
-    ## *** variables
-    
-    ## outcome
-    outcome.var <- table.variables["outcome","var"][[1]]
-
-    ## cluster
-    if(table.variables["cluster","original"]){
-        cluster.var <- attr(table.variables["cluster","var"][[1]],"original")
-    }else{
-        cluster.var <- table.variables["cluster","var"][[1]]
-    }
-
-    ## time
-    if(table.variables["time","original"]){
-        time.var <- attr(table.variables["time","var"][[1]],"original")
-    }else{
-        time.var <- table.variables["time","var"][[1]]
-    }
+    ## ** find timepoints
+    ## attribute the timepoints of the first cluster
     U.time <- table.variables["time","levels"][[1]]
-    n.time <- table.variables["time","n"]
+    if(is.null(newdata)){
+        index.cluster1 <- setNames(newdesign$structure$pattern2param$index.cluster1, newdesign$structure$pattern2param$name)
+        ls.index.time <- tapply(U.time[newdesign$index.time],newdesign$index.cluster, identity, simplify = FALSE)
+    }else{
+        index.cluster1 <- setNames(pattern2param$index.cluster1, pattern2param$name)
+        ls.index.time <- tapply(U.time[attr(newdesign$index.time,"vectorwise")], attr(newdesign$index.cluster,"vectorwise"), identity, simplify = FALSE)
+    }
+    Omega.time <- stats::setNames(ls.index.time[index.cluster1], names(index.cluster1))
 
-    ## strata
-    strata.var <- table.variables["strata","var"]
-    n.strata <- table.variables["strata","n"]
-    U.strata <- table.variables["strata","levels"][[1]]
+    for(iPattern in names(Omega)){
+        dimnames(Omega[[iPattern]]) <- list(Omega.time[[iPattern]],Omega.time[[iPattern]])
+    }
 
-    ## *** design residual variance-covariance structure
-    object.design <- object$design
-    
-    Upattern <- object.design$structure$pattern2param
-    object.Omega <- object$Omega
-    
-    index.cluster <- index(object, variable = "cluster", type = "index")
-    index.time <- index(object, variable = "time", type = "index")
-    browser()
-    ## find cluster index associated to each pattern
-    pattern.index.cluster1 <- sapply(attr(object.structure$pattern,"list")[Upattern$name],"[",1)
-    ## find time associated to each pattern
-    pattern.Utime <- stats::setNames(lapply(object.index.time[pattern.index.cluster1], function(iIndex){U.time[iIndex]}),
-                                     Upattern$name)
-
-
-    ## ** rebuild residual variance-covariance matrix
-    if(is.null(cluster)){ ## representative covariance patterns
-
-        vec.ntime <- tapply(Upattern$n.time,Upattern$index.strata, max)
-        if(all(vec.ntime == n.time)){
-            ## Retrieve covariance from existing pattern
-
-            if(!is.null(p)){
-                Omega <- .calc_Omega(object = object.structure,
-                                     param = theta,
-                                     simplify = TRUE)
-            }else{
-                Omega <- object.Omega
-                for(iO in 1:length(Omega)){
-                    attr(Omega[[iO]], "sd") <- NULL
-                    attr(Omega[[iO]], "cor") <- NULL
-                }
-            }
-            Omega.time <- pattern.Utime[names(Omega)]
-
-        }else{            
-            ## find group pattern (ignoring the time variable)
-            Upattern$group <- .nameUpatterns(object$design$vcov, xfactor = object$xfactor, ignore.time = TRUE, sep = options$sep[c("Gpattern.var","Gpattern.level")])
-            Ugroup <- unique(Upattern$group)
-            vcov.var <- unique(stats::na.omit(c(attr(object$design$vcov$name$time,"original"),
-                                                object$design$vcov$name$strata,
-                                                object$design$vcov$name$var[[1]],
-                                                object$design$vcov$name$cor[[1]])))
-            
-            
-            ## Create artifical clusters containing all timepoints
-            ## --> agregating patterns
-            ## --> typically usefull in presence of missing values, e.g. only observe time A-B or time A-C but not A-B-C together
-            df.fulltime <- do.call(rbind,lapply(Ugroup, function(iGroup){ ## iGroup <- Ugroup[1]
-                iPattern <- Upattern[Upattern$group==iGroup,c("name","n.time")]
-                iCluster <- unlist(attr(object$design$vcov$pattern,"list")[iPattern$name])
-                iDF <- object$data[,c("XXcluster.indexXX","XXtime.indexXX",vcov.var),drop=FALSE]
-                iUDF <- iDF[!duplicated(iDF[c("XXtime.indexXX",vcov.var)]),,drop=FALSE]
-                if(any(duplicated(iUDF$rep))){ ## no obvious way to aggregate, e.g., when different sets of covariate are possible for the covariance pattern
-                    ## e.g. CS(~day) some individual got Baseline + Day1 and other Baseline + Day2
-                    iUDF <- iUDF[!duplicated(iUDF$rep),]
-                }
-                iUDF[[cluster.var]] <- iGroup
-                iOut <- iUDF[c(cluster.var,vcov.var)]
-                return(iOut)
-            }))
-            ## update structure
-            object$design <- stats::model.matrix(object, newdata = df.fulltime, effects = "variance", simplify = FALSE, options = options)
-            ## evaluate residual varince covariance matrix
-            Omega <- .calc_Omega(object = object$design$vcov,
-                                 param = theta,
-                                 simplify = TRUE)
-            ## identify timepoints
-            Omega.time <- lapply(object$design$index.time, function(iIndex){U.time[iIndex]})
+    ## ** expand to clusters
+    if(unique == FALSE){
+        Omega <- Omega[newdesign$index.clusterPattern$vcov]
+    }else if(unique == 1){ ## keep unique covariance pattern
+        index.Ucluster <- which(!duplicated(newdesign$index.clusterPattern$vcov))
+        names(index.Ucluster) <- newdesign$index.clusterPattern$vcov[index.Ucluster]
+        out.cluster <- out.cluster[index.Ucluster[names(Omega)]]
+        if(!is.null(newdata)){
+            newdesign$index.cluster <- newdesign$index.cluster[index.Ucluster[names(Omega)]]
+            newdesign$index.time <- newdesign$index.time[index.Ucluster[names(Omega)]]
         }
+    }else if(unique == 2){ ## Hidden: keep unique maximal size covariance pattern per between subject covariate
 
-        ## add groups
-        if("k" %in% param.type){
-            ## are the pattern with k multiplier [cluster 1] \sigma, \sigma k [cluster 2] \sigma, \sigma k   [cluster 3] \sigma [cluster 4] \sigma k
-            ## ------> cluster 1 sigma1, sigma2, cluster 2 sigma1, sigma2, ...
-            ## or hidden stratification          [cluster 1] \sigma, \sigma   [cluster 2] \sigma k, \sigma k [cluster 3] \sigma [cluster 4] \sigma k                
-            ## ------> cluster 1 sigma1, sigma1, cluster 2 sigma2, sigma2, ...
-            ## i.e. one should not ignore cluster/pattern 2 in the later case even if it contains fewer parameters
-            param.k <- names(which(param.type=="k"))
-            indexPattern.k <- sapply(Upattern$param, function(iParam){sum(iParam %in% param.k)}) 
-            pattern.k <- which(indexPattern.k>0) ## index of the patterns where k is involved
-            indexPattern.noSigmaAlone <- pattern.k[sapply(object.structure$var$Xpattern[Upattern$var[pattern.k]], function(iX){all(rowSums(iX)>1)})]
-            
-            if(length(indexPattern.noSigmaAlone)>0){
-                object.structure$Upattern$param[indexPattern.noSigmaAlone] <- lapply(Upattern$param[indexPattern.noSigmaAlone], setdiff, names(which(param.type=="sigma")))
-            }
-        }
-        Upattern$group <- .nameUpatterns(object.structure, xfactor = object$xfactor, ignore.time = FALSE,
-                                         sep = options$sep[c("Gpattern.var","Gpattern.level")])
-
-    }else if(test.clusterDF){ ## for new clusters/times
-
-        Omega <- .calc_Omega(object = newdesign$vcov,
-                             param = theta,
-                             simplify = TRUE)
-        ## identify timepoints
-        Unewpattern <- newdesign$vcov$Upattern
-        newdesign.index.time <- newdesign$index.time
-        newpattern.index.cluster1 <- sapply(attr(newdesign$vcov$pattern,"list")[names(Omega)],"[",1)
-        newpattern.Utime <- stats::setNames(lapply(newdesign.index.time[newpattern.index.cluster1], function(iIndex){U.time[iIndex]}),
-                                            Unewpattern$name)
-        Omega.time <- newpattern.Utime[names(Omega)]
-        ## identify index
-        pattern.cluster <- newdesign$vcov$pattern
-        index.cluster <- newdesign$index.cluster[cluster.num]
-        index.time <- newdesign$index.time[cluster.num]
-
-    }else{ ## for existing clusters and time
-
-        if(!is.null(p)){
-            Omega <- .calc_Omega(object = object.structure,
-                                 param = theta,
-                                 simplify = TRUE)
+        ## *** associate a covariate value and number of timepoints to each pattern
+        if(is.null(newdata)){
+            table.pattern <- .sigmaHierarchy(object, Omega = Omega, sort.ntime = TRUE)
         }else{
-            Omega <- object.Omega
-            for(iO in 1:length(Omega)){
-                attr(Omega[[iO]], "sd") <- NULL
-                attr(Omega[[iO]], "cor") <- NULL
-            }
+            table.pattern <- .sigmaHierarchy(object, Omega = Omega, design = newdesign, sort.ntime = TRUE)
         }
-        Omega.time <- pattern.Utime[names(Omega)]
-        pattern.cluster <- object.structure$pattern[cluster.num]
-        
+
+        ## *** subset to unique patterns
+        ## for a given covariate level, only keep the pattern with the largest number of timepoints (table.pattern)
+        ## remove column 1(name), 3(variance), 4(correlation). Uses index instead of variable names in case a variable is named name
+        if(NCOL(table.pattern)==4){
+            tableRed.pattern <- table.pattern[1,,drop=FALSE] 
+        }else{
+            tableRed.pattern <- table.pattern[!duplicated(table.pattern[-(1:4)]),,drop=FALSE] 
+        }        
+        Omega <- Omega[tableRed.pattern[[1]]]
+
+        ## find the corresponding clusters
+        index.Ucluster <- which(!duplicated(newdesign$index.clusterPattern$vcov) & newdesign$index.clusterPattern$vcov %in% tableRed.pattern$name)
+        names(index.Ucluster) <- newdesign$index.clusterPattern$vcov[index.Ucluster]
+        out.cluster <- out.cluster[index.Ucluster[names(Omega)]]
+
+        ## name them according to their covariate values
+        if(NCOL(tableRed.pattern)>4){
+            names(out.cluster) <- interaction(table.pattern[-(1:4)], sep = ", ")
+        }
     }
 
-    ## ** add time names    
-    if(!is.null(Omega.time)){
-        for(iP in 1:length(Omega)){ ## iP <- 1
-            dimnames(Omega[[iP]]) <- list(Omega.time[[iP]], Omega.time[[iP]])
-        }
-    }
-
-    ## ** inverse
+    ## ** possible transformation
     if(chol){
         Omega <- lapply(Omega, chol)
     }
@@ -365,54 +258,49 @@ browser()
         Omega <- lapply(Omega, solve)
     }
 
-    ## ** subset residual variance-covariance matrix
-    if(is.null(cluster)){ 
-
-        if(all(vec.ntime == n.time)){
-            ## find unique covariance patterns
-            vec.Upattern <- unlist(by(Upattern,Upattern$group,function(iDf){
-                iDf$name[which.max(iDf$n.time)]
-            }, simplify = FALSE))
-            
-            ## subset
-            out <- Omega[vec.Upattern]
-            if(!is.null(names(vec.Upattern))){
-                names(out) <- names(vec.Upattern)
-            }
-
-            ## keep track of which pattern has been exported
-            if(!simplify){
-                attr(out,"pattern") <- vec.Upattern
-            }
-
+    ## ** prepare for export
+    if(simplify == 1){ ## merge all covariance patterns into a single residual variance covariance matrix
+        if(is.null(newdata)){
+            pos.newcluster <- index(object, variable = "cluster", type = "index", format = "cluster")[out.cluster]
+            index.time.newcluster <- index(object, variable = "time", type = "index", format = "cluster")[out.cluster]
+            time.newcluster <- index(object, variable = "time", type = "character", format = "cluster")[out.cluster]
         }else{
-            out <- Omega
+            pos.newcluster <- newdesign$index.cluster
+            index.time.newcluster <- lapply(newdesign$index.time, as.numeric)
+            time.newcluster <- lapply(newdesign$index.time, as.character)
         }
-        
-    }else{ ## cluster specific covariance patterns
-
-        out <- stats::setNames(Omega[pattern.cluster],cluster)
-        if(!simplify){
-            attr(out, "pattern") <- stats::setNames(pattern.cluster, cluster.level)
+        Upos <- sort(unlist(pos.newcluster))
+        out <- matrix(0, nrow = length(Upos), ncol = length(Upos),
+                      dimnames = list(1:length(Upos),1:length(Upos)))
+        for(iC in 1:length(pos.newcluster)){ ## iC <- 1
+            iPos <- match(pos.newcluster[[iC]],Upos)
+            iOrder <- order(index.time.newcluster[[iC]])
+            out[iPos[iOrder],iPos[iOrder]] <- Omega[[iC]]
+            if(is.null(names(out.cluster))){
+                colnames(out)[iPos] <- paste0(out.cluster[iC],"_",time.newcluster[[iC]])
+                rownames(out)[iPos] <- paste0(out.cluster[iC],"_",time.newcluster[[iC]])
+            }else{
+                colnames(out)[iPos] <- paste0(names(out.cluster)[iC],"_",time.newcluster[[iC]])
+                rownames(out)[iPos] <- paste0(names(out.cluster)[iC],"_",time.newcluster[[iC]])
+            }
         }
-
-    }
-
-    ## ** export
-    if(!simplify){
-        attr(out,"design") <- newdesign
-    }else if(length(out)==1){
-        out <- out[[1]]
-    }else if(!is.null(cluster)){
-        out <- as.matrix(Matrix::bdiag(out))
-        if(test.clusterDF){
-            out.order <- order(unlist(index.cluster[cluster.num]))
+        return(out)
+    }else{ ## return a list of covariance patterns
+        for(iC in 1:length(Omega)){
+            if(simplify){
+                attr(Omega[[iC]],"sd") <- NULL
+                attr(Omega[[iC]],"cor") <- NULL
+            }else{
+                attr(Omega[[iC]],"pattern") <- names(Omega)[iC]
+            }
+        }
+        if(is.null(names(out.cluster))){
+            names(Omega) <- out.cluster
         }else{
-            out.order <- order(unlist(object.index.cluster[cluster.num]))
+            names(Omega) <- names(out.cluster)
         }
-        out <- out[out.order,out.order,drop=FALSE]            
+        return(Omega)
     }
-    return(out)
 }
 
 ## * sigma.clmm
@@ -422,6 +310,92 @@ sigma.clmm <- function(object, ...){
     object$Omega <- .calc_Omega(object$design$vcov, param = object$param, simplify = TRUE)
     out <- sigma.lmm(object, ...)
     return(out)
+
+}
+
+
+## * helper
+## ** structureHierarchy
+##' @description
+##' @param object [lmm] 
+##' @param Omega [list] covariance matrices
+##' @param design [list] mean/variance/correlation design
+##' @param sort.ntime [logical] should the pattern but sorted in increasing order w.r.t. number of repetitions within clusters.
+##' 
+##' @return data.frame with columns: \itemize{
+##' \item name: covariance pattern
+##' \item n.time: number of repetitions within clusters for the covariance pattern
+##' \item variance: variance pattern
+##' \item correlation: correlation pattern
+##' \item ...: covariate value (for those constant within cluster)
+##' }
+.sigmaHierarchy <- function(object, Omega = NULL, design = NULL, sort.ntime = TRUE){
+
+    ## *** find covariate(s) constant within cluster but varying across clusters
+    if(length(object$design$structure$name$variance[[1]])>0){
+        ## check whether the covariate is constant within each variance pattern
+        test.cstVar <- do.call(rbind,lapply(object$design$variance$pattern2lp, function(iL){
+            sapply(object$design$variance$lp2data[iL,], function(iVec){all(iVec==iVec[1])})
+        }))
+        structureVar.variable <- names(which(colSums(test.cstVar==FALSE)==0))
+    }else{
+        structureVar.variable <- NULL
+    }
+    
+    if(length(object$design$structure$name$correlation[[1]])>0){
+        ## check whether the covariate is constant within each covariance pattern
+        test.cstCor <- do.call(rbind,lapply(object$design$correlation$pattern2lp, function(iL){
+            sapply(object$design$correlation$lp2data[iL,], function(iVec){all(iVec==iVec[1])})
+        }))
+        structureCor.variable <- names(which(colSums(test.cstCor==FALSE)==0))
+    }else{
+        structureCor.variable <- NULL
+    }
+    
+    ## *** associate a covariate value and number of timepoints to each pattern
+    if(is.null(Omega)){
+        Omega <- object$Omega
+    }
+    
+    out <- data.frame(name = names(Omega), n.time = sapply(Omega,NROW), variance = NA, correlation = NA)
+
+    if(length(structureVar.variable) + length(structureCor.variable) > 0){
+
+        ## unique set of covariance pattern and their corresponding variance and correlation patterns
+        if(is.null(design)){
+            design <- object$design
+            pattern2param <- design$structure$pattern2param[c("name","var","cor")]
+            names(pattern2param) <- c("vcov","variance","correlation")
+        }else{
+            pattern2param <- unique(design$index.clusterPattern)            
+        }
+
+        if(length(structureVar.variable)>0){
+            ## find variance pattern corresponding to covariance pattern
+            out$variance <- stats::setNames(pattern2param$variance,pattern2param$vcov)[out$name]
+            ## extract covariate level
+            out <- cbind(out, do.call(rbind,lapply(design$variance$pattern2lp[out$variance], function(iLp){
+            unique(design$variance$lp2data[iLp,structureVar.variable,drop=FALSE]) 
+            })))
+        }
+        if(length(structureCor.variable)>0){
+            ## find correlation pattern corresponding to covariance pattern
+            out$correlation <- stats::setNames(pattern2param$correlation,pattern2param$vcov)[out$name]
+            if(length(setdiff(structureCor.variable,structureVar.variable))>0){
+                ## extract covariate levels
+                out <- cbind(out, do.call(rbind,lapply(design$correlation$pattern2lp[out$correlation], function(iLp){
+                    unique(design$correlation$lp2data[iLp,setdiff(structureCor.variable,structureVar.variable),drop=FALSE]) 
+                })))
+            }
+        }
+    }
+
+    ## *** export
+    if(sort.ntime){
+        return(out[order(out$n.time, decreasing = TRUE),])
+    }else{
+        return(out)
+    }
 
 }
 

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt 18 2021 (10:32) 
 ## Version: 
-## Last-Updated: dec  2 2026 (14:19) 
+## Last-Updated: dec 16 2026 (15:14) 
 ##           By: Brice Ozenne
-##     Update #: 32
+##     Update #: 37
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -39,13 +39,11 @@ levels.lmm <- function(x){
     ## ** find names of the variable(s) influencing the mean structure
     x.param <- stats::model.tables(x, effects = "param")
     name.X <- unique(unlist(x.param[x.param$type=="mu","variable"]))
-    if(any(x.param$reference)){
+    if(any(x.param[x.param$type=="mu","reference"])){
         out$reference <- x.param[which(x.param$reference),"level"][[1]]
     }
-    ## ** generate the contrast matrix
-    out$contrast <- lapply(x$data[name.X], function(iCol){
-        if(inherits(iCol,"factor")){stats::contrasts(iCol)}else if(inherits(iCol,"character")){stats::contrasts(as.factor(iCol))}
-    })
+
+    ## ** export
     return(out)
 }
 

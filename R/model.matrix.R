@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:50) 
 ## Version: 
-## Last-Updated: dec 10 2026 (16:12) 
+## Last-Updated: dec 16 2026 (15:36) 
 ##           By: Brice Ozenne
-##     Update #: 4608
+##     Update #: 4632
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -238,7 +238,8 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
                                              initialize.time = NULL,
                                              na.rm = na.rm,
                                              sep = sep["lp"])$data
-                outIndex <- .extractIndexData(data = newdata, var.cluster = var.cluster, var.time = var.time, var.strata = var.strata)
+
+                outIndex <- .extractIndexData(data = newdata, var.cluster = "XXcluster.indexXX", var.time = var.time, var.strata = var.strata)
                 design$index.cluster <- outIndex$index.cluster
                 design$index.time <- outIndex$index.time
                 design$index.clusterStrata <- outIndex$index.clusterStrata
@@ -331,16 +332,17 @@ model.matrix.lmm <- function(object, newdata = NULL, effects = "mean", simplify 
                     design$index.clusterPattern[index.oldCorPattern,"vcov"] <- newdata.pattern["vcov",newdata.pattern["vcov",] %in% design$structure$pattern2param$name]
                 }
             }
-            
+
             ## create new patterns
             if(any(is.na(design$index.clusterPattern))){
-
+                
                 ## find cluster(s) that do not match existing pattern
-                clusterNewPattern <- which(rowSums(is.na(design$index.clusterPattern))>0)
-                newdata.newPattern <- newdata[newdata[[var.cluster]] %in% clusterNewPattern,,drop=FALSE]
+                indexClusterNewPattern <- which(rowSums(is.na(design$index.clusterPattern))>0)
+                clusterNewPattern <- unique(newdata$XXclusterXX[unlist(design$index.cluster[indexClusterNewPattern])])
+                newdata.newPattern <- newdata[newdata$XXclusterXX %in% clusterNewPattern,,drop=FALSE]
 
                 ## shorten linear predictor and variance-specific/correlation-specific linear predictors to those patterns
-                outIndex.newPattern <- .extractIndexData(data = newdata.newPattern, var.cluster = var.cluster, var.time = var.time, var.strata = var.strata)                
+                outIndex.newPattern <- .extractIndexData(data = newdata.newPattern, var.cluster = "XXcluster.indexXX", var.time = var.time, var.strata = var.strata)                
                 outDesign.newPattern <- .vcov.matrix.lmm(structure = structure, data = newdata.newPattern, index.cluster = outIndex.newPattern$index.cluster,
                                                          covariance = design[c("variance","correlation")], drop.X = drop.X, sep = sep["lp"])
 

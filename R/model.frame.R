@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Jun  7 2021 (14:57) 
 ## Version: 
-## Last-Updated: dec 10 2026 (14:23) 
+## Last-Updated: dec 16 2026 (15:07) 
 ##           By: Brice Ozenne
-##     Update #: 416
+##     Update #: 448
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -239,6 +239,7 @@ model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.ind
 
         ## *** keep unique mean and/or covariance pattern
         if(type %in% c("unique","unique(id)")){
+
             ## start with cluster with the largest number of observations
             n.obs_cluster <- table(out$XXcluster.indexXX)
             out$XXcluster.indexXX <- factor(out$XXcluster.indexXX, levels = order(as.vector(n.obs_cluster), decreasing = TRUE))
@@ -250,15 +251,72 @@ model.frame.lmm <- function(formula, newdata = NULL, type = "processed", add.ind
             }
             out <- out.order[index.row,,drop=FALSE]
             index.row.original <- out.order[index.row,"XXindexXX"] ## restaure original order (before reordering and removing NAs)
+
         }else if(type == "unique(vcov)"){
+
             if(is.null(newdata)){
-                index.cluster <- which(!duplicated(formula$design$index.clusterPattern$vcov))
+                table.pattern <- .sigmaHierarchy(formula, sort.ntime = TRUE)
+
+                ## condense covariates into a single index
+                if(NCOL(table.pattern)==4){
+                    tableIndex.pattern <- cbind(index = 1, table.pattern[1:4])
+                }else{
+                    if(NCOL(table.pattern)==5){
+                        tableIndex.pattern <- cbind(index = match(table.pattern[[5]], unique(table.pattern[[5]])), table.pattern[1:4])
+                    }else{
+                        newcol <- interaction(lapply(table.pattern[-(1:4)], function(iVec){
+                            if(is.factor(iVec)){
+                                return(as.numeric(iVec))
+                            }else if(is.character(iVec)){
+                                return(as.numeric(as.factor(iVec)))
+                            }else {
+                                return(iVec)
+                            }
+                        }),sep=":")
+                        tableIndex.pattern <- cbind(index = match(newcol, unique(newcol)), table.pattern[1:4])
+                    }
+                }
+
+                ## only keep covariance patterns with the largest number of repetition wihtin cluster for a given level of between cluster variable.
+                tableIndex.Upattern <- tableIndex.pattern[!duplicated(tableIndex.pattern$index),,drop=FALSE]
+
+                ## unique patterns with all timepoints: extract the first subject for each pattern match the dataset
+                index.cluster <- which(!duplicated(formula$design$index.clusterPattern$vcov) & formula$design$index.clusterPattern$vcov %in% tableIndex.Upattern[tableIndex.Upattern$n.time==n.time,"name"])
                 index.row <- which(out$XXcluster.indexXX %in% index.cluster)
+
+                ## some patterns are incomplete, e.g. cross-over design A-B, A-C, B-C we need to reconstruct A-C
+                if(any(tableIndex.Upattern$n.time<n.time)){ 
+                    var.cluster <- attr(table.variables["cluster","var"][[1]],"original")
+                    indexRbuild.Upattern <- tableIndex.Upattern[tableIndex.Upattern$n.time<n.time,"index"]
+                    for(iIndex in indexRbuild.Upattern){ ## iIndex <- indexRbuild.Upattern[1]
+                        iName <- tableIndex.pattern[tableIndex.pattern$index == iIndex,"name"]
+                        iIndex.cluster <- which(formula$design$index.clusterPattern$vcov %in% iName)
+
+                        ## create dataset combining existing subjects
+                        iOut <- out[which(out$XXcluster.indexXX %in% iIndex.cluster),,drop=FALSE]
+                        iOut.order <- iOut[order(iOut$XXtime.indexXX),]
+                        iUout <- iOut.order[which(!duplicated(iOut.order[c("XXtime.indexXX",names(table.pattern)[-(1:4)])])),,drop=FALSE]
+                        iUout[c(var.cluster,"XXclusterXX")] <- lapply(unique(iUout[c(var.cluster,"XXclusterXX")]), paste, collapse = ":")                        
+                        iUout$XXcluster.indexXX <- as.numeric(factor(iUout$XXclusterXX, levels = c(unique(out$XXclusterXX),unique(iUout$XXclusterXX))))
+                        iUout$XXindexXX <- NROW(out)+(1:NROW(iUout))
+
+                        ## add extra dataset
+                        out <- rbind(out,iUout)
+                        index.cluster <- c(index.cluster, iUout$XXcluster.indexXX[1])
+                        index.row <- c(index.row, iUout$XXindexXX)
+                    }
+                }
             }else{
-                xxx <- model.matrix(formula, newdata = out, effects = c("variance","correlation"), add.Y = FALSE)
-                browser()
+                newdesign <- model.matrix(formula, newdata = out, effects = c("variance","correlation"), add.Y = FALSE, simplify = FALSE)
+                index.cluster <- which(!duplicated(newdesign$index.clusterPattern$vcov))
             }
-            out <- out[index.row,,drop=FALSE]
+            index.row <- which(out$XXcluster.indexXX %in% index.cluster)
+            
+            if(is.null(newdata)){
+                out <- out[index.row,,drop=FALSE]
+            }else{
+                out <- out[index.row,intersect(names(newdata),names(out)),drop=FALSE]            
+            }
             index.row.original <- out[index.row,"XXindexXX"] ## restaure original order (before removing NAs)
         }
 

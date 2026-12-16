@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: Jun 18 2021 (09:15) 
 ## Version: 
-## Last-Updated: dec  4 2026 (18:20) 
+## Last-Updated: dec 14 2026 (15:35) 
 ##           By: Brice Ozenne
-##     Update #: 1215
+##     Update #: 1216
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -15,6 +15,7 @@
 ## 
 ### Code:
 
+##' @param p [numeric vector] model parameters after transformation
 ##' @param df [TRUE,FALSE] should have an attribute method indicating how the degrees of freedom are to be computed.
 ##' @param robust [0,1,2] 0: model-based s.e. are computed and df are relative to model-based s.e.
 ##'                       1: robust s.e. are computed but df are relative to model-based s.e.

@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:39) 
 ## Version: 
-## Last-Updated: dec  2 2026 (13:30) 
+## Last-Updated: dec 16 2026 (12:02) 
 ##           By: Brice Ozenne
-##     Update #: 331
+##     Update #: 335
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -110,7 +110,7 @@ print.lmm <- function(x, ...){
             }else{
                 txt.strata <- "a stratified"
             }
-            if(all(is.na(structure$structure$name$cor))){
+            if(is.null(structure$structure$name$cor[[1]])){
                 cat("\t\tLinear Mixed Model with ",txt.strata," compound symmetry covariance matrix \n", sep = "")
             }else if(!structure$structure$diagonal & structure$homogeneous){
                 cat("\t\tLinear Mixed Model with ",txt.strata," block compound symmetry covariance matrix \n", sep = "")
@@ -127,7 +127,7 @@ print.lmm <- function(x, ...){
             }else{
                 txt.strata <- "a stratified"
             }
-            if(all(is.na(structure$structure$name$cor))){
+            if(is.null(structure$structure$name$cor[[1]])){
                 cat("\t\tLinear Mixed Model with ",txt.strata," Toeplitz covariance matrix \n", sep = "")
             }else if(structure$structure$type == "heterogeneous"){
                 cat("\t\tLinear Mixed Model with ",txt.strata," unstructured covariance matrix with constant subdiagonal \n", sep = "")                
