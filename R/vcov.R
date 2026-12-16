@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:28) 
 ## Version: 
-## Last-Updated: okt 15 2026 (12:21) 
+## Last-Updated: dec 16 2026 (16:01) 
 ##           By: Brice Ozenne
-##     Update #: 1263
+##     Update #: 1265
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -133,18 +133,12 @@ vcov.lmm <- function(object, effects = NULL, robust = FALSE, df = FALSE,
     }
 
     ## *** robust
-    if(length(df)>1){
-        stop("Argument \'robust\' must have length 1. \n")
-    }
-    if(((is.numeric(robust) && df %in% 0:2 == FALSE) && !is.logical(df)) || !is.vector(df)){
-        stop("Argument \'df\' must be a logical value or an integer 0, 1, or 2. \n")
-    }
 
     ## *** df
     if(length(df)>1){
         stop("Argument \'df\' must have length 1. \n")
     }
-    if(((is.numeric(df) && df %in% 0:1 == FALSE) && !is.logical(df)) || !is.vector(df)){
+    if(((robust & is.numeric(df) && df %in% 0:2 == FALSE) && !is.logical(df))){
         stop("Argument \'df\' must be a logical value. \n")
     }
     if(df && object$args$df==0){

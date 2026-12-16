@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: mar  5 2021 (21:30) 
 ## Version: 
-## Last-Updated: dec  3 2026 (17:50) 
+## Last-Updated: dec 16 2026 (15:51) 
 ##           By: Brice Ozenne
-##     Update #: 1430
+##     Update #: 1434
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -212,7 +212,7 @@ coef.lmm <- function(object, effects = NULL, p = NULL,
     }else if((transform.sigma == "none" || "variance" %in% effects2 == FALSE) && (transform.k == "none" || "variance" %in% effects2 == FALSE) && (transform.rho == "none" || "correlation" %in% effects2 == FALSE)){
         theta.trans <- theta
     }else{
-        reparam <- .reparametrize(p = theta[paramTrans.name],  
+        reparam <- .reparametrize(p = theta[names(paramTrans.value)],  
                                   type = paramTrans.type,
                                   sigma = paramTrans.sigma,
                                   k.x = paramTrans.k.x,
@@ -224,9 +224,9 @@ coef.lmm <- function(object, effects = NULL, p = NULL,
                                   transform.rho = transform.rho,
                                   transform.names = transform.names)
         theta.trans <- theta
-        theta.trans[match(paramTrans.name, names(theta))] <- reparam$p
+        theta.trans[match(names(paramTrans.value), names(theta))] <- reparam$p
         if(transform.names){
-            names(theta.trans)[match(paramTrans.name, names(theta))] <- reparam$newname
+            names(theta.trans)[match(names(paramTrans.value), names(theta))] <- reparam$newname
         }        
     }
 

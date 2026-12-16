@@ -3,9 +3,9 @@
 ## Author: Brice Ozenne
 ## Created: okt  7 2020 (11:13) 
 ## Version: 
-## Last-Updated: dec 16 2026 (15:21) 
+## Last-Updated: dec 16 2026 (16:02) 
 ##           By: Brice Ozenne
-##     Update #: 1910
+##     Update #: 1922
 ##----------------------------------------------------------------------
 ## 
 ### Commentary: 
@@ -419,11 +419,13 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         table.cor <- NULL
     }
 
-    browser()
 
     ## *** variance
     if(!hide.var || !hide.sd){
 
+        index.ref <- which(table.param[table.param$type %in% c("sigma","k"),"type"]=="sigma")
+        name.sigma <- table.param[table.param$type %in% c("sigma","k"),"name"]
+            
         if(!hide.var){
             table.var <- cbind(estimate = stats::coef(object, transform.k = "var", effects = "variance", options = options),
                                estimate.ratio = stats::coef(object, transform.sigma = "none", transform.k = "square", effects = "variance", transform.names = FALSE, options = options))
@@ -443,7 +445,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         }else{
             table.sd <- NULL
         }
-
+        
         if(print){
             printtable <- matrix(NA, ncol = 0, nrow = length(name.sigma))
             if(!hide.var){
@@ -468,7 +470,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
         table.sd <- NULL
     }
 
-    
+
     
     if(print && !hide.re){
         if(n.strata==1){
@@ -512,7 +514,7 @@ summary.lmm <- function(object, level = 0.95, robust = FALSE, df = NULL,
                                      options = options)
 
         if(print){
-            cat("Fixed effects:",deparse(formula$mean),"\n\n")
+            cat("Fixed effects:",deparse(ls.formula$mean),"\n\n")
             .printStatTable(table = table.mean, df = df, level = level, robust = robust,
                             method.p.adjust = NULL,
                             backtransform = NULL, transform.sigma = NULL, transform.k = NULL, transform.rho = NULL,
